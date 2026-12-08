@@ -112,7 +112,9 @@ button.go.cant:active{transform:none;box-shadow:0 4px 0 #b4c3ce}
 .shopTop h2{font-size:32px}
 button.back{width:40px;height:40px;border:0;border-radius:12px;background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer;touch-action:manipulation}
 button.back:active{background:rgba(22,50,74,.08)}
-.skins{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.skins{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.skins .skin .nm{font-size:16px;white-space:nowrap}
+.mini.kr{display:block}
 .skin{
   border:0;border-radius:16px;background:#fff;padding:12px 4px 10px;cursor:pointer;touch-action:manipulation;
   display:grid;justify-items:center;gap:6px;color:var(--ink);font-family:var(--body);
@@ -288,6 +290,7 @@ const SKINS={
   filda:{name:'Filda',tag:'The original',head:WHITE,cap:BLACK,beak:0xf4a81d,torso:WHITE,arms:BLACK,legIn:WHITE,legOut:WHITE,oval:null},
   beba:{name:'Beba',tag:'Green belly',head:WHITE,cap:WHITE,beak:0xd93a2b,torso:WHITE,arms:BLACK,legIn:0x2f6fd1,legOut:0x2f6fd1,oval:0x3fae4a},
   dyda:{name:'Dyda',tag:'Sunny legs',head:WHITE,cap:WHITE,beak:0xea5a0c,torso:BLACK,arms:BLACK,legIn:0xf28a1e,legOut:0xf7cf2a,oval:null},
+  kristalik:{name:'Kristalík',tag:'Crystal spikes',build:'crystal',head:0x7a4cc8,cap:0x7a4cc8,beak:0x3a86d0,torso:0x7a4cc8,arms:0x7a4cc8,legIn:0x7a4cc8,legOut:0x7a4cc8,oval:0x3a86d0},
 };
 const P={};
 ['head','cap','beak','torso','arms','legIn','legOut','oval'].forEach(k=>{
@@ -295,7 +298,7 @@ const P={};
 });
 P.eye=new THREE.MeshStandardMaterial({color:BLACK,roughness:.5});
 /* ---------- saved in this browser: fish bank + what's been bought ---------- */
-const PRICE={'skin:beba':410,'skin:dyda':410,'hat:tophat':240,'hat:bunny':240,'hat:alien':240,'hat:pumpkin':240};
+const PRICE={'skin:beba':410,'skin:dyda':410,'skin:kristalik':411,'hat:tophat':240,'hat:bunny':240,'hat:alien':240,'hat:pumpkin':240};
 let bank=0;try{bank=Math.max(0,parseInt(localStorage.getItem('filda-fish-bank'),10)||0);}catch(e){}
 const owned=new Set(['skin:filda','hat:none']);
 try{(JSON.parse(localStorage.getItem('filda-owned')||'[]')||[]).forEach(k=>owned.add(k));}catch(e){}
@@ -304,6 +307,7 @@ function saveBank(){try{localStorage.setItem('filda-fish-bank',String(bank));}ca
 function saveOwned(){try{localStorage.setItem('filda-owned',JSON.stringify([...owned]));}catch(e){}}
 let skin='filda';try{const s=localStorage.getItem('filda-skin');if(SKINS[s]&&isOwned('skin:'+s))skin=s;}catch(e){}
 let ovalMesh=null,solidLegs=[],splitLegs=[];
+let onBuild=()=>{},hatsReady=false; // set once both builds exist; shows the right body parts
 function applySkin(id){
   const k=SKINS[id];
   ['head','cap','beak','torso','arms','legIn','legOut'].forEach(p=>P[p].color.setHex(k[p]));
@@ -312,6 +316,7 @@ function applySkin(id){
   // only two-tone legs are built from halves; single-colour legs are one solid piece (no seam)
   const split=k.legIn!==k.legOut;
   solidLegs.forEach(m=>m.visible=!split);splitLegs.forEach(m=>m.visible=split);
+  onBuild(k.build||'block');
 }
 applySkin(skin);
 
@@ -418,6 +423,43 @@ const legGeo=rbox(.44,.684,.42,.04);
   const outer=mesh(halfLegGeo,P.legOut);outer.position.set(s*(.402+.11),-1.032,-.04);model.add(outer);
   splitLegs.push(inner,outer);
 });
+
+/* ---------- Kristalík: cone head, cone wings, pointed legs, crystal shoulder spikes ----------
+   He shares Filda's torso, oval and rig, so every animation and hat still works. */
+const crystalMat=new THREE.MeshStandardMaterial({color:0x5cb4ee,roughness:.25,metalness:.1,flatShading:true,emissive:0x0e3a63,emissiveIntensity:.25});
+const KR_H=.75,KR_R=.27,KR_HAT_Y=.36;
+const krRadius=y=>KR_R*(1-y/KR_H);
+const fildaOnly=[headCyl,band,dome,beak,...head.children.filter(o=>o.geometry===eyeGeo),...arms.map(p=>p.children[0])];
+const krParts=[];
+function kr(o,parent){parent.add(o);krParts.push(o);o.visible=false;return o;}
+// head: a cone rising from the top of the body
+const krHead=mesh(new THREE.ConeGeometry(KR_R,KR_H,40),P.head);krHead.position.y=KR_H/2;kr(krHead,head);
+// all-black triangle eyes pointing up, laid flat on the cone
+const krEyeGeo=new THREE.CylinderGeometry(.062,.062,.012,3);krEyeGeo.rotateX(Math.PI/2);krEyeGeo.rotateZ(Math.PI);
+const slope=Math.atan(KR_R/KR_H);
+[-1,1].forEach(s=>{
+  const y=.24,x=s*.075,r=krRadius(y),z=Math.sqrt(r*r-x*x);
+  const e=mesh(krEyeGeo,P.eye,false);e.position.set(x,y,z+.004);e.rotation.set(-slope,Math.atan2(x,z),0);kr(e,head);
+});
+// blue beak, same shape as Filda's
+const krBeak=mesh(beakGeo,P.beak);krBeak.position.set(0,.1,krRadius(.1)+.035);krBeak.rotation.x=-slope*.5;kr(krBeak,head);
+// cone wings hanging from the shoulder pivots (tip down)
+const krWingGeo=new THREE.ConeGeometry(.12,1.32,24);krWingGeo.rotateX(Math.PI); // same length as Filda's arms
+arms.forEach(p=>{const w=mesh(krWingGeo,P.arms);w.position.y=-.6;kr(w,p);});
+// pointed legs: wide at the hips, tip on the ground
+const krLegGeo=new THREE.ConeGeometry(.26,.684,32);krLegGeo.rotateX(Math.PI);
+[-1,1].forEach(s=>{const l=mesh(krLegGeo,P.legIn);l.position.set(s*.38,-1.032,-.04);kr(l,model);});
+// blue crystal pyramids on the shoulder edges, where the shoulders meet the wings
+const krSpikeGeo=new THREE.ConeGeometry(.13,.34,4);
+[-1,1].forEach(s=>{const c=mesh(krSpikeGeo,crystalMat);c.position.set(s*.76,.78,0);c.rotation.set(0,Math.PI/4,-s*.62);kr(c,model);});
+const HAT_Y_FILDA=.44;let hatY=HAT_Y_FILDA;
+onBuild=b=>{
+  const cr=b==='crystal';
+  fildaOnly.forEach(o=>o.visible=!cr);krParts.forEach(o=>o.visible=cr);
+  if(cr){solidLegs.forEach(m=>m.visible=false);splitLegs.forEach(m=>m.visible=false);}
+  hatY=cr?KR_HAT_Y:HAT_Y_FILDA;
+  if(typeof setHatY==='function')setHatY();
+};
 applySkin(skin);
 
 /* ---------- hats: sit on the cap, follow the head ---------- */
@@ -497,6 +539,8 @@ const HATS={
 const hatMeshes={};
 for(const [id,h] of Object.entries(HATS)){if(!h.build)continue;
   const m=h.build();m.position.y=HAT_Y;m.visible=false;head.add(m);hatMeshes[id]=m;}
+function setHatY(){if(!hatsReady)return;for(const k in hatMeshes)hatMeshes[k].position.y=hatY;}
+hatsReady=true;setHatY();
 let hat='none';try{const s=localStorage.getItem('filda-hat');if(HATS[s]&&isOwned('hat:'+s))hat=s;}catch(e){}
 function applyHat(id){for(const k in hatMeshes)hatMeshes[k].visible=k===id;}
 applyHat(hat);
@@ -663,10 +707,20 @@ function tagFor(kind,id,fallback){
   if(!isOwned(key))return `<span class="price">${FISH_SVG}${PRICE[key]}</span>`;
   return on?'Selected':fallback;
 }
+const KR_MINI='<path d="M8.5 17.5 L12.5 18.5 L3 45 Z" fill="#6a3fb0"/><path d="M37.5 17.5 L33.5 18.5 L43 45 Z" fill="#6a3fb0"/>'
+ +'<path d="M10 43 L22 43 L16 57.5 Z" fill="#6a3fb0"/><path d="M24 43 L36 43 L30 57.5 Z" fill="#6a3fb0"/>'
+ +'<path d="M15.5 17 L23 1 L30.5 17 Z" fill="#7a4cc8"/><rect x="9" y="16" width="28" height="28" rx="2.5" fill="#7a4cc8"/>'
+ +'<ellipse cx="23" cy="29" rx="8.5" ry="10.5" fill="#4aa3e6"/>'
+ +'<path d="M20 8.5 L21.6 11.6 L18.4 11.6 Z M26 8.5 L27.6 11.6 L24.4 11.6 Z" fill="#15131a"/>'
+ +'<path d="M21.3 13 L24.7 13 L23 16 Z" fill="#4aa3e6"/>'
+ +'<path d="M3.5 11 L7 20.5 L12 17 Z" fill="#9ad8ff"/><path d="M42.5 11 L39 20.5 L34 17 Z" fill="#9ad8ff"/>';
 function renderSkins(){
   const hex=n=>'#'+n.toString(16).padStart(6,'0'),cur=shown('skin');
   $('skins').innerHTML=Object.entries(SKINS).map(([id,k])=>{
     const on=id===cur,lock=!isOwned('skin:'+id);
+    if(k.build==='crystal')return `<button class="skin${lock?' locked':''}" type="button" role="radio" aria-checked="${on}" data-id="${id}" tabindex="${on?0:-1}" aria-label="${k.name}${lock?', costs '+PRICE['skin:'+id]+' fish':''}">
+      <svg class="mini kr" viewBox="0 0 46 58" width="46" height="58" aria-hidden="true">${KR_MINI}</svg>
+      <span class="nm">${k.name}</span><span class="tag">${tagFor('skin',id,k.tag)}</span></button>`;
     return `<button class="skin${lock?' locked':''}" type="button" role="radio" aria-checked="${on}" data-id="${id}" tabindex="${on?0:-1}" aria-label="${k.name}${lock?', costs '+PRICE['skin:'+id]+' fish':''}">
       <span class="mini" style="--w:${hex(k.head)};--c:${hex(k.cap)};--a:${hex(k.arms)};--b:${hex(k.beak)};--t:${hex(k.torso)};--li:${hex(k.legIn)};--lo:${hex(k.legOut)}" aria-hidden="true">
         <i class="ar l"></i><i class="ar r"></i><i class="lg l"></i><i class="lg r"></i><i class="bd"></i>${k.oval!=null?`<i class="ov" style="--o:${hex(k.oval)}"></i>`:''}<i class="hd"></i>
