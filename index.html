@@ -243,7 +243,7 @@ button.go.alt:active{box-shadow:0 1px 0 #2f7fb3}
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8L5 8Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M9 10V7a3 3 0 0 1 6 0v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
         Shop
       </button>
-    <div class="credit">Music: “Aurora” by Cal McEachern (Trex0n), CC0</div>
+    <div class="credit">Menu music: “Aurora” by Cal McEachern (Trex0n), CC0</div>
   </div>
 </div>
 
@@ -940,14 +940,25 @@ $('homeBtn').addEventListener('click',goHome);
 updateHome();
 
 /* ---------- music ---------- */
-// Played through Web Audio so the loop is sample-exact (an <audio loop> tag leaves a gap at the seam).
+// Played through Web Audio so each loop is sample-exact (an <audio loop> tag leaves a gap at the seam).
 // Safari only allows sound when the audio is started *inside* a tap/key handler, so the
-// AudioContext is created and resumed synchronously there; the file loads afterwards.
+// AudioContext is created and resumed synchronously there; the files load afterwards.
+// Each song lives in audio/ as .ogg and .mp3; sec is its exact loop length.
+const SONGS={
+  menu:{file:'aurora',sec:80},             // "Aurora" by Cal McEachern (Trex0n), CC0
+  meadow:{file:'race-meadow',sec:51.2},    // race themes made for Go Filda: 32 bars each
+  cave:{file:'race-cave',sec:384/7},
+  night:{file:'race-night',sec:1280/21},
+};
 const musicBtn=$('musicBtn');
-const MUSIC_VOL=.35,LOOP_SECONDS=80; // aurora is exactly 80 s and loops seamlessly
-const FROM_DISK=location.protocol==='file:'; // fetch is blocked there, so use a plain audio tag
+const MUSIC_VOL=.35,FADE=.8;
+const FROM_DISK=location.protocol==='file:'; // fetch is blocked there, so use plain audio tags
 let musicOn=true;try{musicOn=localStorage.getItem('filda-music')!=='off';}catch(e){}
-let actx=null,gain=null,src=null,buf=null,loading=null,fallback=null,unlocked=false;
+let actx=null,gain=null,unlocked=false;
+let song='menu';              // the song that should be playing now
+const bufs={},loads={};       // decoded songs and their loading promises
+let playing=null;             // {key,src,g}: the song coming out of the speakers
+const fallbacks={};let fbPlaying=null;
 // iPhone: play even when the ring/silent switch is on silent (Safari 17+)
 try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}
 function ensureCtx(){
@@ -960,30 +971,41 @@ function decode(url){
   return fetch(url).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();})
     .then(ab=>new Promise((ok,no)=>actx.decodeAudioData(ab,ok,no)));
 }
-function loadMusic(){
-  if(loading)return loading;
-  if(FROM_DISK||!ensureCtx()){loading=Promise.reject();return loading;}
-  const ogg=document.createElement('audio').canPlayType('audio/ogg; codecs="vorbis"');
-  loading=(ogg?decode('audio/aurora.ogg').catch(()=>decode('audio/aurora.mp3')):decode('audio/aurora.mp3'))
-    .then(b=>{buf=b;});
-  return loading;
+function loadSong(k){
+  if(loads[k])return loads[k];
+  if(FROM_DISK||!ensureCtx()){loads[k]=Promise.reject();loads[k].catch(()=>{});return loads[k];}
+  const f='audio/'+SONGS[k].file,ogg=document.createElement('audio').canPlayType('audio/ogg; codecs="vorbis"');
+  loads[k]=(ogg?decode(f+'.ogg').catch(()=>decode(f+'.mp3')):decode(f+'.mp3')).then(b=>{bufs[k]=b;});
+  loads[k].catch(()=>{delete loads[k];});
+  return loads[k];
 }
-function startSource(){
-  if(src||!buf)return;
-  src=actx.createBufferSource();src.buffer=buf;src.loop=true;
-  // if the decoder kept encoder padding, skip it so the loop stays exactly 80 s
-  const extra=buf.duration-LOOP_SECONDS;
-  if(extra>.002){src.loopStart=Math.min(extra,1105/buf.sampleRate);src.loopEnd=src.loopStart+LOOP_SECONDS;}
-  src.connect(gain);src.start(0,src.loopStart||0);
+function startSong(k){
+  if(playing&&playing.key===k)return;
+  const buf=bufs[k];if(!buf)return;
+  const now=actx.currentTime,fade=playing?FADE:.05;
+  if(playing){const o=playing.g.gain;o.cancelScheduledValues(now);o.setValueAtTime(o.value,now);o.linearRampToValueAtTime(0,now+FADE);
+    try{playing.src.stop(now+FADE+.05);}catch(e){}}
+  const src=actx.createBufferSource(),g=actx.createGain();src.buffer=buf;src.loop=true;
+  // if the decoder kept encoder padding, skip it so the loop stays exact
+  const extra=buf.duration-SONGS[k].sec;
+  if(extra>.002){src.loopStart=Math.min(extra,1105/buf.sampleRate);src.loopEnd=src.loopStart+SONGS[k].sec;}
+  g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(1,now+fade);
+  src.connect(g);g.connect(gain);src.start(now,src.loopStart||0);
+  playing={key:k,src,g};
+  // keep memory low on phones: only the menu song and the current race song stay decoded
+  for(const o in bufs)if(o!=='menu'&&o!==k){delete bufs[o];delete loads[o];}
 }
-function getFallback(){
-  if(!fallback){fallback=new Audio('audio/aurora.mp3');fallback.loop=true;fallback.volume=MUSIC_VOL;fallback.preload='auto';}
-  return fallback;
+function getFallback(k){
+  if(!fallbacks[k]){const a=new Audio('audio/'+SONGS[k].file+'.mp3');a.loop=true;a.volume=MUSIC_VOL;a.preload='auto';fallbacks[k]=a;}
+  return fallbacks[k];
 }
-function playFallback(){const p=getFallback().play();if(p&&p.catch)p.catch(()=>{});}
+function playFallback(){
+  const a=getFallback(song);if(fbPlaying&&fbPlaying!==a)fbPlaying.pause();fbPlaying=a;
+  const p=a.play();if(p&&p.catch)p.catch(()=>{});
+}
 // must run synchronously inside a user gesture
 function unlock(){
-  if(FROM_DISK){if(musicOn&&!document.hidden){playFallback();unlocked=!getFallback().paused||unlocked;}return;}
+  if(FROM_DISK){if(musicOn&&!document.hidden){playFallback();unlocked=!getFallback(song).paused||unlocked;}return;}
   if(!ensureCtx())return;
   if(actx.state!=='running'){const r=actx.resume();if(r&&r.catch)r.catch(()=>{});}
   // old iOS trick: playing a one-sample silent buffer in the gesture unlocks output
@@ -993,21 +1015,30 @@ function unlock(){
 function playMusic(){
   if(!musicOn||document.hidden)return;
   if(FROM_DISK){playFallback();return;}
-  loadMusic().then(()=>{
-    if(!musicOn||document.hidden)return;
+  const k=song;
+  loadSong(k).then(()=>{
+    if(!musicOn||document.hidden||k!==song)return;
     if(actx.state!=='running'){const r=actx.resume();if(r&&r.catch)r.catch(()=>{});}
-    startSource();
+    startSong(k);
     const g=gain.gain,now=actx.currentTime;
     g.cancelScheduledValues(now);g.setValueAtTime(g.value,now);g.linearRampToValueAtTime(MUSIC_VOL,now+.9);
-  }).catch(playFallback);
+  }).catch(()=>{if(k!==song)return;
+    // this song can't load: don't leave the previous one playing
+    if(playing){const now=actx.currentTime,o=playing.g.gain;o.cancelScheduledValues(now);o.setValueAtTime(o.value,now);o.linearRampToValueAtTime(0,now+FADE);
+      try{playing.src.stop(now+FADE+.05);}catch(e){}playing=null;}
+    playFallback();});
 }
 function stopMusic(ms){
-  if(fallback)fallback.pause();
+  if(fbPlaying)fbPlaying.pause();
   if(!actx||!gain)return;
   const g=gain.gain,now=actx.currentTime;
   g.cancelScheduledValues(now);g.setValueAtTime(g.value,now);g.linearRampToValueAtTime(0,now+ms/1000);
   setTimeout(()=>{if((!musicOn||document.hidden)&&actx.state==='running')actx.suspend();},ms+50);
 }
+// switch to another song (crossfades once it has loaded)
+function setSong(k){if(!SONGS[k]||k===song)return;song=k;playMusic();}
+// start loading a song early (e.g. while the race screen is open)
+function preloadSong(k){if(SONGS[k]&&!FROM_DISK&&actx&&musicOn)loadSong(k);}
 function syncMusicBtn(){musicBtn.setAttribute('aria-pressed',String(musicOn));musicBtn.setAttribute('aria-label',musicOn?'Mute music':'Play music');}
 function toggleMusic(){
   musicOn=!musicOn;try{localStorage.setItem('filda-music',musicOn?'on':'off');}catch(e){}
@@ -1021,7 +1052,7 @@ const GESTURES=['pointerdown','pointerup','touchend','click','keydown'];
 function onGesture(e){
   if(e.target&&e.target.closest&&e.target.closest('#musicBtn'))return; // the button handles itself
   unlock();playMusic();
-  const ok=FROM_DISK?(fallback&&!fallback.paused):(actx&&actx.state==='running');
+  const ok=FROM_DISK?(fbPlaying&&!fbPlaying.paused):(actx&&actx.state==='running');
   if(ok||!musicOn)GESTURES.forEach(g=>window.removeEventListener(g,onGesture,true));
 }
 GESTURES.forEach(g=>window.addEventListener(g,onGesture,true));
@@ -1403,7 +1434,7 @@ function thumbSVG(id){
 }
 const LOCK_SVG='<svg class="lk" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7.5" rx="1.6" fill="currentColor"/><path d="M5.2 7V5.2a2.8 2.8 0 0 1 5.6 0V7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
 function openRaceSetup(){
-  state='raceSetup';if(!isUnlocked(race.trackId))race.trackId='meadow';renderRaceSetup();show('raceSetup');
+  state='raceSetup';if(!isUnlocked(race.trackId))race.trackId='meadow';renderRaceSetup();show('raceSetup');preloadSong(TRACKS[race.trackId].theme);
   setTimeout(()=>$('raceGo').focus({preventScroll:true}),50);
 }
 function renderRaceSetup(){
@@ -1422,7 +1453,7 @@ function renderRaceSetup(){
   if(lock){go.className='go cant';go.textContent='Locked';go.setAttribute('aria-disabled','true');}
   else{go.className='go';go.textContent='Start race';go.removeAttribute('aria-disabled');}
 }
-function pickTrack(t){race.trackId=t;try{if(isUnlocked(t))localStorage.setItem('filda-race-track',t);}catch(e){}renderRaceSetup();
+function pickTrack(t){race.trackId=t;if(isUnlocked(t))preloadSong(TRACKS[t].theme);try{if(isUnlocked(t))localStorage.setItem('filda-race-track',t);}catch(e){}renderRaceSetup();
   const nb=document.querySelector('#tracks [data-id="'+t+'"]');nb&&nb.focus({preventScroll:true});}
 function pickDiff(d){race.diff=d;try{localStorage.setItem('filda-race-diff',d);}catch(e){}renderRaceSetup();
   const nb=document.querySelector('#diffs [data-id="'+d+'"]');nb&&nb.focus({preventScroll:true});}
@@ -1445,7 +1476,7 @@ function startRace(trackId){
   const {tr,w}=getTrack(race.trackId);race.track=tr;race.world=w;
   state='race';race.on=true;race.phase='count';$('countdown').textContent='';
   race.t=0;race.count=3.6;race.fish=0;race.doneT=0;race.finishOrder=[];race.input.l=race.input.r=0;race.unlocked=null;
-  applyEnv(ENVS[TRACKS[race.trackId].theme]);camera.far=600;camera.updateProjectionMatrix();
+  applyEnv(ENVS[TRACKS[race.trackId].theme]);camera.far=600;setSong(TRACKS[race.trackId].theme);camera.updateProjectionMatrix();
   endless.visible=false;raceGroup.visible=true;
   w.fish.forEach(f=>{f.back=0;f.o.visible=true;});
   // rivals in front, you start at the back left so there's someone to chase
@@ -1465,7 +1496,7 @@ function startRace(trackId){
   race.hintTimer=setTimeout(()=>{h.style.opacity='0';setTimeout(()=>h.hidden=true,700);},6000);
 }
 function endRaceMode(){
-  race.on=false;race.phase='';raceGroup.visible=false;endless.visible=true;applyEnv(ENV0);camera.far=220;
+  race.on=false;race.phase='';raceGroup.visible=false;endless.visible=true;applyEnv(ENV0);camera.far=220;setSong('menu');
   race.racers.forEach(r=>{if(!r.isMe)raceGroup.remove(r.obj);});race.racers=[];
   $('raceHint').hidden=true;$('countdown').hidden=true;$('toast').hidden=true;
   sun.position.set(7,14,8);sun.target.position.set(0,0,-6);
