@@ -112,8 +112,13 @@ button.go.cant:active{transform:none;box-shadow:0 4px 0 #b4c3ce}
 .shopTop h2{font-size:32px}
 button.back{width:40px;height:40px;border:0;border-radius:12px;background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer;touch-action:manipulation}
 button.back:active{background:rgba(22,50,74,.08)}
-.skins{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.skins .skin .nm{font-size:16px;white-space:nowrap}
+.skins{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.skins .skin .nm{font-size:14px;white-space:nowrap}
+.mini.rb{--c:transparent;--b:#f4a81d}
+.mini.rb i:not(.ov){background:linear-gradient(0deg,#ff4d6d,#ff9f1c,#ffd60a,#3ddc84,#29b6f6,#8e6cf0,#ff4d6d,#ff9f1c,#ffd60a);background-size:100% 400%;animation:rbflow 2.4s linear infinite}
+.mini.rb .lg{background-position-y:0}
+@keyframes rbflow{to{background-position:0 -133.3%}}
+@media (prefers-reduced-motion:reduce){.mini.rb i{animation:none}}
 .mini.kr{display:block}
 .skin{
   border:0;border-radius:16px;background:#fff;padding:12px 4px 10px;cursor:pointer;touch-action:manipulation;
@@ -126,7 +131,8 @@ button.back:active{background:rgba(22,50,74,.08)}
 .skin .tag{font-weight:800;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);min-height:12px}
 .skin[aria-checked="true"] .tag{color:#b8640a}
 /* tiny blocky penguin, same build as the 3D one */
-.hats{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.hats{display:flex;gap:5px;overflow-x:auto;padding:3px 3px 6px;margin:-3px -3px 0;scrollbar-width:thin}
+.hats .skin{flex:0 0 58px}
 .skin.hat{padding:8px 2px 8px;gap:4px;border-radius:14px}
 .skin.hat svg:not(.fi){width:34px;height:34px;display:block}
 .hats .skin{min-width:0}
@@ -418,6 +424,7 @@ const SKINS={
   beba:{name:'Beba',tag:'Green belly',head:WHITE,cap:WHITE,beak:0xd93a2b,torso:WHITE,arms:BLACK,legIn:0x2f6fd1,legOut:0x2f6fd1,oval:0x3fae4a},
   dyda:{name:'Dyda',tag:'Sunny legs',head:WHITE,cap:WHITE,beak:0xea5a0c,torso:BLACK,arms:BLACK,legIn:0xf28a1e,legOut:0xf7cf2a,oval:null},
   kristalik:{name:'Kristalík',tag:'Ice breaker',build:'crystal',head:0x7a4cc8,cap:0x7a4cc8,beak:0x3a86d0,torso:0x7a4cc8,arms:0x7a4cc8,legIn:0x7a4cc8,legOut:0x7a4cc8,oval:0x3a86d0},
+  rainbow:{name:'Rainbow Filda',short:'Rainbow',tag:'Colour flow',build:'rainbow',head:WHITE,cap:WHITE,beak:0xf4a81d,torso:WHITE,arms:WHITE,legIn:WHITE,legOut:WHITE,oval:null},
 };
 const P={};
 ['head','cap','beak','torso','arms','legIn','legOut','oval'].forEach(k=>{
@@ -425,7 +432,7 @@ const P={};
 });
 P.eye=new THREE.MeshStandardMaterial({color:BLACK,roughness:.5});
 /* ---------- saved in this browser: fish bank + what's been bought ---------- */
-const PRICE={'skin:beba':410,'skin:dyda':410,'skin:kristalik':411,'hat:tophat':240,'hat:bunny':240,'hat:alien':240,'hat:pumpkin':240};
+const PRICE={'skin:beba':410,'skin:dyda':410,'skin:kristalik':411,'skin:rainbow':411,'hat:tree':240,'hat:tophat':240,'hat:bunny':240,'hat:alien':240,'hat:pumpkin':240};
 let bank=0;try{bank=Math.max(0,parseInt(localStorage.getItem('filda-fish-bank'),10)||0);}catch(e){}
 const owned=new Set(['skin:filda','hat:none']);
 try{(JSON.parse(localStorage.getItem('filda-owned')||'[]')||[]).forEach(k=>owned.add(k));}catch(e){}
@@ -435,6 +442,26 @@ function saveBank(){try{localStorage.setItem('filda-fish-bank',String(bank));}ca
 function saveOwned(){try{localStorage.setItem('filda-owned',JSON.stringify([...owned]));}catch(e){}}
 let skin='filda';try{const s=localStorage.getItem('filda-skin');if(SKINS[s]&&isOwned('skin:'+s))skin=s;}catch(e){}
 let ovalMesh=null,solidLegs=[],splitLegs=[];
+/* Rainbow Filda: a shader on the standard material paints a rainbow that flows up through the body.
+   Colours come from the penguin's own coordinates, so they stay on the body whatever pose he's in. */
+let rbTargets=[],rbMat=null;const rainbowMats=[];
+function makeRainbowMat(root){
+  const u={uTime:{value:0},uInv:{value:new THREE.Matrix4()}};
+  const m=new THREE.MeshStandardMaterial({roughness:.42,metalness:.05});
+  m.onBeforeCompile=sh=>{
+    Object.assign(sh.uniforms,u);
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform mat4 uInv;\nvarying vec3 vRb;')
+      .replace('#include <project_vertex>','#include <project_vertex>\nvRb=(uInv*modelMatrix*vec4(transformed,1.0)).xyz;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uTime;\nvarying vec3 vRb;\n'+
+      'vec3 rbHue(float h){vec3 k=clamp(abs(mod(h*6.0+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.);return mix(vec3(1.),k*k*(3.-2.*k),.88);}')
+      .replace('#include <color_fragment>','#include <color_fragment>\nvec3 rb=rbHue(fract(vRb.y*.3+vRb.x*.12-uTime*.35));diffuseColor.rgb=rb;')
+      .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=rb*.18;');
+  };
+  m.customProgramCacheKey=()=>'rainbow-skin';
+  rainbowMats.push({u,root});return m;
+}
+function updateRainbow(time){for(const r of rainbowMats){if(!r.root.parent&&r.root!==model)continue;
+  r.u.uTime.value=time;r.root.updateWorldMatrix(true,false);r.u.uInv.value.copy(r.root.matrixWorld).invert();}}
 let onBuild=()=>{},hatsReady=false; // set once both builds exist; shows the right body parts
 function applySkin(id){
   const k=SKINS[id];
@@ -444,7 +471,8 @@ function applySkin(id){
   // only two-tone legs are built from halves; single-colour legs are one solid piece (no seam)
   const split=k.legIn!==k.legOut;
   solidLegs.forEach(m=>m.visible=!split);splitLegs.forEach(m=>m.visible=split);
-  onBuild(k.build||'block');
+  const rb=k.build==='rainbow';rbTargets.forEach(([m,orig])=>m.material=rb?rbMat:orig);
+  onBuild(k.build==='crystal'?'crystal':'block');
 }
 applySkin(skin);
 
@@ -625,6 +653,10 @@ onBuild=b=>{
   hatY=cr?KR_HAT_Y:HAT_Y_FILDA;
   if(typeof setHatY==='function')setHatY();
 };
+// body parts that turn rainbow (eyes and beak keep their colours)
+{const body=new Set([P.head,P.cap,P.torso,P.arms,P.legIn,P.legOut]);
+  model.traverse(o=>{if(o.isMesh&&body.has(o.material))rbTargets.push([o,o.material]);});
+  rbMat=makeRainbowMat(model);}
 applySkin(skin);
 
 /* ---------- hats: sit on the cap, follow the head ---------- */
@@ -659,6 +691,10 @@ const HAT_Y=.44; // top of Filda's cap
 Object.assign(HM,{
   gold:new THREE.MeshStandardMaterial({color:0xf5c542,roughness:.28,metalness:.55,emissive:0x3a2600,emissiveIntensity:.35,side:THREE.DoubleSide}),
   velvet:new THREE.MeshStandardMaterial({color:0xb8203a,roughness:.9}),
+  pine:new THREE.MeshStandardMaterial({color:0x2e8b57,roughness:.75,flatShading:true}),
+  bark:new THREE.MeshStandardMaterial({color:0x7a5236,roughness:.9}),
+  twinkle:new THREE.MeshStandardMaterial({color:0xfff2a8,emissive:0xffd24a,emissiveIntensity:1.2,roughness:.4}),
+  star:new THREE.MeshStandardMaterial({color:0xffd54a,emissive:0xffb300,emissiveIntensity:.8,roughness:.3,metalness:.4}),
   ruby:new THREE.MeshStandardMaterial({color:0xe0213a,roughness:.15,metalness:.2,emissive:0x400010,emissiveIntensity:.5}),
   sapphire:new THREE.MeshStandardMaterial({color:0x2f6fd1,roughness:.15,metalness:.2,emissive:0x0a1a40,emissiveIntensity:.5}),
   emerald:new THREE.MeshStandardMaterial({color:0x2fbf6a,roughness:.15,metalness:.2,emissive:0x053018,emissiveIntensity:.5}),
@@ -707,6 +743,23 @@ const HATS={
     const curl=mesh(new THREE.TorusGeometry(.04,.009,6,16,Math.PI*1.4),HM.stem,false);curl.position.set(-.06,.47,0);curl.rotation.y=.4;g.add(curl);
     addEyes(g,c,r,.095,.05,1.1);addSquiggle(g,c,r,.14,-.06);
     return g;}},
+  tree:{name:'Xmas tree',build(){
+    const g=new THREE.Group();
+    const pot=mesh(new THREE.CylinderGeometry(.12,.095,.09,20),HM.hatRed);pot.position.y=.045;g.add(pot);
+    const trunk=mesh(new THREE.CylinderGeometry(.035,.045,.07,10),HM.bark);trunk.position.y=.12;g.add(trunk);
+    const balls=[HM.ruby,HM.gold,HM.sapphire,HM.bunny];let n=0;
+    [[.27,.26,.27,7],[.21,.23,.42,6],[.145,.2,.56,5]].forEach(([r,h,y,cnt],L)=>{
+      const c=mesh(new THREE.ConeGeometry(r,h,24),HM.pine);c.position.y=y;g.add(c);
+      // baubles round the bottom of each layer, tiny lights higher up
+      for(let i=0;i<cnt;i++){const a=(i+L*.5)/cnt*Math.PI*2,yy=y-h/2+.045,rr=r*(h-.045)/h*1.03;
+        const b=mesh(new THREE.SphereGeometry(.03,12,10),balls[n++%balls.length],false);b.position.set(Math.sin(a)*rr,yy-.012,Math.cos(a)*rr);g.add(b);
+        const a2=a+Math.PI/cnt,y2=y-h/2+h*.5,r2=r*.5*1.06;
+        const l=mesh(new THREE.SphereGeometry(.016,8,6),HM.twinkle,false);l.position.set(Math.sin(a2)*r2,y2,Math.cos(a2)*r2);g.add(l);}
+    });
+    const st=new THREE.Shape();for(let i=0;i<10;i++){const a=i/10*Math.PI*2,r=i%2?.04:.095;i?st.lineTo(Math.sin(a)*r,Math.cos(a)*r):st.moveTo(0,r);}st.closePath();
+    const sg=new THREE.ExtrudeGeometry(st,{depth:.03,bevelEnabled:true,bevelThickness:.008,bevelSize:.008,bevelSegments:2});sg.center();
+    const star=mesh(sg,HM.star);star.position.y=.735;g.add(star);
+    return g;}},
   crown:{name:'Crown',build(){
     const g=new THREE.Group(),R=.255;
     const band=mesh(new THREE.CylinderGeometry(R,R*.97,.12,48,1,true),HM.gold);band.position.y=.06;g.add(band);
@@ -736,6 +789,7 @@ const HAT_ICONS={
   tophat:'<rect x="11" y="7" width="18" height="24" rx="2" fill="#1a1a1d"/><rect x="11" y="23" width="18" height="5" fill="#d3262e"/><rect x="4" y="29.5" width="32" height="4" rx="2" fill="#1a1a1d"/>',
   bunny:'<ellipse cx="14" cy="11" rx="4" ry="9.5" fill="#f29bbd" transform="rotate(-12 14 11)"/><ellipse cx="26" cy="11" rx="4" ry="9.5" fill="#f29bbd" transform="rotate(12 26 11)"/><ellipse cx="14" cy="12" rx="1.8" ry="6.5" fill="#ffc7da" transform="rotate(-12 14 12)"/><ellipse cx="26" cy="12" rx="1.8" ry="6.5" fill="#ffc7da" transform="rotate(12 26 12)"/><circle cx="20" cy="27" r="10.5" fill="#fff" stroke="#c9d6df" stroke-width="1.2"/><circle cx="16.3" cy="25.5" r="1.5" fill="#1c1c1f"/><circle cx="23.7" cy="25.5" r="1.5" fill="#1c1c1f"/><path d="M15.5 32Q17.75 26.5 20 32Q22.25 26.5 24.5 32" fill="none" stroke="#1c1c1f" stroke-width="1.2" stroke-linecap="round"/>',
   alien:'<path d="M16 19 11 6M24 19l5-13" stroke="#5aa83a" stroke-width="1.8" stroke-linecap="round"/><circle cx="11" cy="6" r="3.2" fill="#8ee05f"/><circle cx="29" cy="6" r="3.2" fill="#8ee05f"/><ellipse cx="20" cy="27" rx="12" ry="9.5" fill="#6cc24a"/><ellipse cx="15.5" cy="26.5" rx="2" ry="2.4" fill="#1c1c1f"/><ellipse cx="24.5" cy="26.5" rx="2" ry="2.4" fill="#1c1c1f"/>',
+  tree:'<rect x="16" y="33" width="8" height="5" rx="1" fill="#d3262e"/><path d="M20 9 L31 22 H26 L33 31 H7 L14 22 H9 Z" fill="#2e8b57"/><path d="M20 3.2l1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#ffc83a"/><circle cx="16" cy="20" r="1.7" fill="#e0213a"/><circle cx="24" cy="25" r="1.7" fill="#2f6fd1"/><circle cx="13" cy="29" r="1.7" fill="#ffd54a"/><circle cx="27" cy="29" r="1.7" fill="#e0213a"/><circle cx="21" cy="16" r="1.4" fill="#ffd54a"/>',
   crown:'<path d="M6 30 L8 12 L14 20 L20 8 L26 20 L32 12 L34 30 Z" fill="#f5c542" stroke="#c9952b" stroke-width="1.5" stroke-linejoin="round"/><rect x="6" y="28" width="28" height="5" rx="1.5" fill="#e0a92e"/><circle cx="20" cy="22" r="2.6" fill="#d3262e"/><circle cx="12.5" cy="24" r="1.8" fill="#2f6fd1"/><circle cx="27.5" cy="24" r="1.8" fill="#2f6fd1"/><circle cx="8" cy="11" r="1.7" fill="#f5c542"/><circle cx="20" cy="7" r="1.9" fill="#f5c542"/><circle cx="32" cy="11" r="1.7" fill="#f5c542"/>',
   pumpkin:'<path d="M20 15c.2-3 1.4-5 3-6" stroke="#4f8f2c" stroke-width="2.6" stroke-linecap="round" fill="none"/><path d="M22 12c3-2 6-1 7 0-2 2-5 2-7 0z" fill="#6dbb3c"/><ellipse cx="13.5" cy="26" rx="8" ry="10" fill="#e07c12"/><ellipse cx="26.5" cy="26" rx="8" ry="10" fill="#e07c12"/><ellipse cx="20" cy="26" rx="7.5" ry="10.5" fill="#f08a1c"/><circle cx="16.5" cy="24" r="1.5" fill="#1c1c1f"/><circle cx="23.5" cy="24" r="1.5" fill="#1c1c1f"/><path d="M15.5 31Q17.75 25.5 20 31Q22.25 25.5 24.5 31" fill="none" stroke="#1c1c1f" stroke-width="1.2" stroke-linecap="round"/>',
 };
@@ -980,6 +1034,9 @@ function renderSkins(){
     if(k.build==='crystal')return `<button class="skin${lock?' locked':''}" type="button" role="radio" aria-checked="${on}" data-id="${id}" tabindex="${on?0:-1}" aria-label="${k.name}${lock?', costs '+PRICE['skin:'+id]+' fish':''}">
       <svg class="mini kr" viewBox="0 0 46 58" width="46" height="58" aria-hidden="true">${KR_MINI}</svg>
       <span class="nm">${k.name}</span><span class="tag">${tagFor('skin',id,k.tag)}</span></button>`;
+    if(k.build==='rainbow')return `<button class="skin${lock?' locked':''}" type="button" role="radio" aria-checked="${on}" data-id="${id}" tabindex="${on?0:-1}" aria-label="${k.name}${lock?', costs '+PRICE['skin:'+id]+' fish':''}">
+      <span class="mini rb" aria-hidden="true"><i class="ar l"></i><i class="ar r"></i><i class="lg l"></i><i class="lg r"></i><i class="bd"></i><i class="hd"></i></span>
+      <span class="nm">${k.short}</span><span class="tag">${tagFor('skin',id,k.tag)}</span></button>`;
     return `<button class="skin${lock?' locked':''}" type="button" role="radio" aria-checked="${on}" data-id="${id}" tabindex="${on?0:-1}" aria-label="${k.name}${lock?', costs '+PRICE['skin:'+id]+' fish':''}">
       <span class="mini" style="--w:${hex(k.head)};--c:${hex(k.cap)};--a:${hex(k.arms)};--b:${hex(k.beak)};--t:${hex(k.torso)};--li:${hex(k.legIn)};--lo:${hex(k.legOut)}" aria-hidden="true">
         <i class="ar l"></i><i class="ar r"></i><i class="lg l"></i><i class="lg r"></i><i class="bd"></i>${k.oval!=null?`<i class="ov" style="--o:${hex(k.oval)}"></i>`:''}<i class="hd"></i>
@@ -988,7 +1045,7 @@ function renderSkins(){
   }).join('');
 }
 function renderHats(){
-  const cur=shown('hat');
+  const cur=shown('hat');requestAnimationFrame(()=>{const b=document.querySelector('#hats [aria-checked="true"]');if(b)b.scrollIntoView({block:'nearest',inline:'nearest'});});
   $('hats').innerHTML=Object.entries(HATS).map(([id,h])=>{
     const on=id===cur,lock=!isOwned('hat:'+id);
     return `<button class="skin hat${lock?' locked':''}" type="button" role="radio" aria-checked="${on}" data-id="${id}" tabindex="${on?0:-1}" aria-label="${h.name}${lock?(PRIZE['hat:'+id]?', prize for reaching '+PRIZE['hat:'+id]:', costs '+PRICE['hat:'+id]+' fish'):''}">
@@ -1211,7 +1268,8 @@ const DIFF={
   medium:{name:'Medium',speeds:[.89,.94,.98], slow:[.004,.14],catchUp:[.003,.1], line:.75,boost:.6, miss:.15,wobble:.06},
   hard:  {name:'Hard',  speeds:[.97,1.0,1.03],slow:[.0015,.06],catchUp:[.004,.12],line:1, boost:.9, miss:.04,wobble:.02},
 };
-const DOT={filda:'#16324a',beba:'#3fae4a',dyda:'#f28a1e',kristalik:'#7a4cc8'};
+const DOT={filda:'#16324a',beba:'#3fae4a',dyda:'#f28a1e',kristalik:'#7a4cc8',rainbow:'#e84393'};
+const rivalIds=()=>Object.keys(SKINS).filter(id=>id!==skin).slice(0,3);
 /* Tracks. Positions along the lap are fractions (0-1); d is sideways (+ left).
    widths: [from,to,full width]  splits: [from,to,half-width of the island in the middle]
    jumps: ramp tops  tunnels / bridges: [from,to]  fish: [at,d,height?] */
@@ -1504,7 +1562,9 @@ function makeRacerModel(id){
   const map=new Map(orig.map((o,i)=>[o,copy[i]]));
   const Q={};['head','cap','beak','torso','arms','legIn','legOut','oval'].forEach(p=>{Q[p]=P[p].clone();if(k[p]!=null)Q[p].color.setHex(k[p]);});
   const back=new Map(Object.entries(P).map(([p,m])=>[m,p]));
-  orig.forEach((o,i)=>{if(o.isMesh&&back.has(o.material)&&Q[back.get(o.material)])copy[i].material=Q[back.get(o.material)];});
+  const was=new Map(rbTargets);let rbm=null;
+  orig.forEach((o,i)=>{const mt=was.get(o)||o.material;if(!o.isMesh||!back.has(mt)||!Q[back.get(mt)])return;
+    if(k.build==='rainbow'&&was.has(o)){rbm=rbm||makeRainbowMat(clone);copy[i].material=rbm;}else copy[i].material=Q[back.get(mt)];});
   const cr=k.build==='crystal',split=k.legIn!==k.legOut;
   const vis=(list,v)=>list.forEach(o=>{const c=map.get(o);if(c)c.visible=v;});
   vis(fildaOnly,!cr);vis(krParts,cr);vis(solidLegs,!cr&&!split);vis(splitLegs,!cr&&split);
@@ -1554,7 +1614,7 @@ function renderRaceSetup(){
       ${thumbSVG(t)}<span class="nm">${TRACKS[t].name}</span><span class="tag">${lk?LOCK_SVG+'Locked':b?'Best '+ORD[b-1]:'New'}</span></button>`;}).join('');
   const i=TRACK_IDS.indexOf(id);
   $('trackInfo').textContent=lock?'Finish in the top 3 on '+TRACKS[TRACK_IDS[i-1]].name+' to unlock it':def.blurb+' · 3 laps';
-  const others=Object.keys(SKINS).filter(k=>k!==skin).map(k=>SKINS[k].name);
+  const others=rivalIds().map(k=>SKINS[k].name);
   $('raceRivals').textContent='Racing '+others.slice(0,-1).join(', ')+' and '+others[others.length-1];
   $('diffs').innerHTML=Object.entries(DIFF).map(([d,D])=>{const on=d===race.diff,b=raceBest[id+':'+d];
     return `<button class="diff" type="button" role="radio" aria-checked="${on}" tabindex="${on?0:-1}" data-id="${d}">
@@ -1591,7 +1651,7 @@ function startRace(trackId){
   w.fish.forEach(f=>{f.back=0;f.o.visible=true;});
   // rivals in front, you start at the back left so there's someone to chase
   race.racers.forEach(r=>{if(!r.isMe)raceGroup.remove(r.obj);});
-  const D=DIFF[race.diff],ids=Object.keys(SKINS).filter(id=>id!==skin);
+  const D=DIFF[race.diff],ids=rivalIds();
   const grid=[[-3,2.6],[-3,-2.6],[-8,2.6],[-8,-2.6]];
   race.racers=ids.map((id,i)=>{const m=makeRacerModel(id);raceGroup.add(m.obj);
     return newRacer({...m,isMe:false,maxV:PLAYER_V*D.speeds[i],pref:[-1.4,1.4,0][i]},id,i,grid[i][0],grid[i][1]);});
@@ -1974,7 +2034,7 @@ function update(dt){
 }
 function frame(){
   const dt=Math.min(.05,clock.getDelta());
-  update(dt);renderer.render(scene,camera);
+  update(dt);updateRainbow(t);renderer.render(scene,camera);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
