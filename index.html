@@ -126,12 +126,12 @@ button.back:active{background:rgba(22,50,74,.08)}
 .skin .tag{font-weight:800;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);min-height:12px}
 .skin[aria-checked="true"] .tag{color:#b8640a}
 /* tiny blocky penguin, same build as the 3D one */
-.hats{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.hats{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
 .skin.hat{padding:8px 2px 8px;gap:4px;border-radius:14px}
-.skin.hat svg:not(.fi){width:40px;height:40px;display:block}
+.skin.hat svg:not(.fi){width:34px;height:34px;display:block}
 .hats .skin{min-width:0}
 .skins .skin{min-width:0}
-.skin.hat .nm{font-size:13px;white-space:nowrap}
+.skin.hat .nm{font-size:12px;white-space:nowrap}
 .skin.hat .tag{min-height:13px}
 .mini{position:relative;width:46px;height:58px}
 .mini i{position:absolute;display:block}
@@ -206,6 +206,11 @@ button.go.alt:active{box-shadow:0 1px 0 #2f7fb3}
 .toast{top:24%;font-size:40px}
 .countdown.pop,.toast.pop{animation:bigpop .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes bigpop{0%{transform:translateX(-50%) scale(.4);opacity:0}100%{transform:translateX(-50%) scale(1);opacity:1}}
+.toast small{display:block;font-size:20px;text-align:center;margin-top:2px}
+.prize{place-items:center}
+.prize .card{gap:10px}
+.prize svg.big{width:110px;height:110px;justify-self:center;animation:bigpop .6s cubic-bezier(.2,1.6,.4,1)}
+.prize p{margin:0;font-weight:700;font-size:15px;color:var(--muted)}
 #raceHint{white-space:normal;text-align:center;width:max-content;max-width:min(320px,86vw)}
 .roList{list-style:none;margin:0;padding:0;display:grid;gap:4px;text-align:left}
 .roList li{display:grid;grid-template-columns:42px 14px 1fr;align-items:center;gap:8px;padding:7px 12px;border-radius:12px;background:#fff;font-weight:700;font-size:15px}
@@ -220,6 +225,7 @@ button.go.alt:active{box-shadow:0 1px 0 #2f7fb3}
 
 <div class="hud" id="hud" hidden>
   <div class="chip"><span id="dist">0</span><small>m</small></div>
+  <div class="chip"><small>Level</small><span id="lvl">1</span></div>
   <div class="chip"><small>Fish</small><span id="fish">0</span></div>
 </div>
 
@@ -279,6 +285,18 @@ button.go.alt:active{box-shadow:0 1px 0 #2f7fb3}
     <div class="youHave">You have <svg class="fi" viewBox="0 0 24 14" aria-hidden="true"><path d="M1.5 7C4.5 1.8 11.5.8 16.5 4.6L22 .8v12.4l-5.5-3.8C11.5 13.2 4.5 12.2 1.5 7Z" fill="#4f9fd3"/><circle cx="6.6" cy="6" r="1.3" fill="#16324a"/></svg><b id="oBank">0</b> fish</div>
     <button class="go" id="againBtn" type="button">Keep sliding</button>
     <button class="soft" id="homeBtn" type="button">Home</button>
+  </div>
+</div>
+
+<!-- CROWN PRIZE -->
+<div class="overlay prize" id="prize" hidden>
+  <div class="card">
+    <svg class="big" viewBox="0 0 40 40" aria-hidden="true"><path d="M6 30 L8 12 L14 20 L20 8 L26 20 L32 12 L34 30 Z" fill="#f5c542" stroke="#c9952b" stroke-width="1.5" stroke-linejoin="round"/><rect x="6" y="28" width="28" height="5" rx="1.5" fill="#e0a92e"/><circle cx="20" cy="22" r="2.6" fill="#d3262e"/><circle cx="12.5" cy="24" r="1.8" fill="#2f6fd1"/><circle cx="27.5" cy="24" r="1.8" fill="#2f6fd1"/><circle cx="8" cy="11" r="1.7" fill="#f5c542"/><circle cx="20" cy="7" r="1.9" fill="#f5c542"/><circle cx="32" cy="11" r="1.7" fill="#f5c542"/></svg>
+    <div class="eyebrow">40,000 metres!</div>
+    <h2>You won the Crown!</h2>
+    <p>You can't buy it in the shop. Only sliders who reach 40,000 m get one. It's in your hats now.</p>
+    <button class="go" id="wearCrown" type="button">Wear it</button>
+    <button class="soft" id="skipCrown" type="button">Keep sliding</button>
   </div>
 </div>
 
@@ -399,7 +417,7 @@ const SKINS={
   filda:{name:'Filda',tag:'The original',head:WHITE,cap:BLACK,beak:0xf4a81d,torso:WHITE,arms:BLACK,legIn:WHITE,legOut:WHITE,oval:null},
   beba:{name:'Beba',tag:'Green belly',head:WHITE,cap:WHITE,beak:0xd93a2b,torso:WHITE,arms:BLACK,legIn:0x2f6fd1,legOut:0x2f6fd1,oval:0x3fae4a},
   dyda:{name:'Dyda',tag:'Sunny legs',head:WHITE,cap:WHITE,beak:0xea5a0c,torso:BLACK,arms:BLACK,legIn:0xf28a1e,legOut:0xf7cf2a,oval:null},
-  kristalik:{name:'Kristalík',tag:'Crystal spikes',build:'crystal',head:0x7a4cc8,cap:0x7a4cc8,beak:0x3a86d0,torso:0x7a4cc8,arms:0x7a4cc8,legIn:0x7a4cc8,legOut:0x7a4cc8,oval:0x3a86d0},
+  kristalik:{name:'Kristalík',tag:'Ice breaker',build:'crystal',head:0x7a4cc8,cap:0x7a4cc8,beak:0x3a86d0,torso:0x7a4cc8,arms:0x7a4cc8,legIn:0x7a4cc8,legOut:0x7a4cc8,oval:0x3a86d0},
 };
 const P={};
 ['head','cap','beak','torso','arms','legIn','legOut','oval'].forEach(k=>{
@@ -411,7 +429,8 @@ const PRICE={'skin:beba':410,'skin:dyda':410,'skin:kristalik':411,'hat:tophat':2
 let bank=0;try{bank=Math.max(0,parseInt(localStorage.getItem('filda-fish-bank'),10)||0);}catch(e){}
 const owned=new Set(['skin:filda','hat:none']);
 try{(JSON.parse(localStorage.getItem('filda-owned')||'[]')||[]).forEach(k=>owned.add(k));}catch(e){}
-const isOwned=k=>owned.has(k)||!PRICE[k];
+const PRIZE={'hat:crown':'40,000 m'};  // won in Endless, never sold
+const isOwned=k=>owned.has(k)||(!PRICE[k]&&!PRIZE[k]);
 function saveBank(){try{localStorage.setItem('filda-fish-bank',String(bank));}catch(e){}}
 function saveOwned(){try{localStorage.setItem('filda-owned',JSON.stringify([...owned]));}catch(e){}}
 let skin='filda';try{const s=localStorage.getItem('filda-skin');if(SKINS[s]&&isOwned('skin:'+s))skin=s;}catch(e){}
@@ -637,6 +656,13 @@ function addSquiggle(g,c,r,w,dy,amp=.04){
   const m=mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),48,.011,6,false),P.eye,false);g.add(m);
 }
 const HAT_Y=.44; // top of Filda's cap
+Object.assign(HM,{
+  gold:new THREE.MeshStandardMaterial({color:0xf5c542,roughness:.28,metalness:.55,emissive:0x3a2600,emissiveIntensity:.35,side:THREE.DoubleSide}),
+  velvet:new THREE.MeshStandardMaterial({color:0xb8203a,roughness:.9}),
+  ruby:new THREE.MeshStandardMaterial({color:0xe0213a,roughness:.15,metalness:.2,emissive:0x400010,emissiveIntensity:.5}),
+  sapphire:new THREE.MeshStandardMaterial({color:0x2f6fd1,roughness:.15,metalness:.2,emissive:0x0a1a40,emissiveIntensity:.5}),
+  emerald:new THREE.MeshStandardMaterial({color:0x2fbf6a,roughness:.15,metalness:.2,emissive:0x053018,emissiveIntensity:.5}),
+});
 const HATS={
   none:{name:'None'},
   tophat:{name:'Top hat',build(){
@@ -681,11 +707,26 @@ const HATS={
     const curl=mesh(new THREE.TorusGeometry(.04,.009,6,16,Math.PI*1.4),HM.stem,false);curl.position.set(-.06,.47,0);curl.rotation.y=.4;g.add(curl);
     addEyes(g,c,r,.095,.05,1.1);addSquiggle(g,c,r,.14,-.06);
     return g;}},
+  crown:{name:'Crown',build(){
+    const g=new THREE.Group(),R=.255;
+    const band=mesh(new THREE.CylinderGeometry(R,R*.97,.12,48,1,true),HM.gold);band.position.y=.06;g.add(band);
+    const rim=mesh(new THREE.TorusGeometry(R,.018,8,48),HM.gold);rim.rotation.x=Math.PI/2;rim.position.y=.005;g.add(rim);
+    const cushion=mesh(new THREE.SphereGeometry(R*.93,32,16,0,Math.PI*2,0,Math.PI/2),HM.velvet);cushion.scale.y=.6;cushion.position.y=.03;g.add(cushion);
+    const orb=mesh(new THREE.SphereGeometry(.04,14,10),HM.gold);orb.position.y=.2;g.add(orb);
+    for(let i=0;i<8;i++){const a=i/8*Math.PI*2;
+      const pt=mesh(new THREE.ConeGeometry(.055,.15,4),HM.gold);pt.position.set(Math.sin(a)*R,.19,Math.cos(a)*R);pt.rotation.y=a;g.add(pt);
+      const b=mesh(new THREE.SphereGeometry(.025,10,8),HM.gold);b.position.set(Math.sin(a)*R,.275,Math.cos(a)*R);g.add(b);}
+    [[0,HM.ruby],[Math.PI/2,HM.sapphire],[Math.PI,HM.ruby],[-Math.PI/2,HM.sapphire],
+     [Math.PI/4,HM.emerald],[-Math.PI/4,HM.emerald],[3*Math.PI/4,HM.emerald],[-3*Math.PI/4,HM.emerald]].forEach(([a,m],i)=>{
+      const j=mesh(new THREE.SphereGeometry(i<4?.036:.024,12,10),m,false);j.scale.z=.6;
+      j.position.set(Math.sin(a)*(R+.008),.065,Math.cos(a)*(R+.008));j.rotation.y=a;g.add(j);});
+    return g;}},
 };
 const hatMeshes={};
 for(const [id,h] of Object.entries(HATS)){if(!h.build)continue;
   const m=h.build();m.position.y=HAT_Y;m.visible=false;head.add(m);hatMeshes[id]=m;}
-function setHatY(){if(!hatsReady)return;for(const k in hatMeshes)hatMeshes[k].position.y=hatY;}
+function setHatY(){if(!hatsReady)return;for(const k in hatMeshes)hatMeshes[k].position.y=hatY;
+  const c=hatMeshes.crown;if(c){const kr=hatY!==HAT_Y_FILDA;c.position.y=kr?.2:hatY;c.scale.setScalar(kr?.78:1);}}
 hatsReady=true;setHatY();
 let hat='none';try{const s=localStorage.getItem('filda-hat');if(HATS[s]&&isOwned('hat:'+s))hat=s;}catch(e){}
 function applyHat(id){for(const k in hatMeshes)hatMeshes[k].visible=k===id;}
@@ -695,6 +736,7 @@ const HAT_ICONS={
   tophat:'<rect x="11" y="7" width="18" height="24" rx="2" fill="#1a1a1d"/><rect x="11" y="23" width="18" height="5" fill="#d3262e"/><rect x="4" y="29.5" width="32" height="4" rx="2" fill="#1a1a1d"/>',
   bunny:'<ellipse cx="14" cy="11" rx="4" ry="9.5" fill="#f29bbd" transform="rotate(-12 14 11)"/><ellipse cx="26" cy="11" rx="4" ry="9.5" fill="#f29bbd" transform="rotate(12 26 11)"/><ellipse cx="14" cy="12" rx="1.8" ry="6.5" fill="#ffc7da" transform="rotate(-12 14 12)"/><ellipse cx="26" cy="12" rx="1.8" ry="6.5" fill="#ffc7da" transform="rotate(12 26 12)"/><circle cx="20" cy="27" r="10.5" fill="#fff" stroke="#c9d6df" stroke-width="1.2"/><circle cx="16.3" cy="25.5" r="1.5" fill="#1c1c1f"/><circle cx="23.7" cy="25.5" r="1.5" fill="#1c1c1f"/><path d="M15.5 32Q17.75 26.5 20 32Q22.25 26.5 24.5 32" fill="none" stroke="#1c1c1f" stroke-width="1.2" stroke-linecap="round"/>',
   alien:'<path d="M16 19 11 6M24 19l5-13" stroke="#5aa83a" stroke-width="1.8" stroke-linecap="round"/><circle cx="11" cy="6" r="3.2" fill="#8ee05f"/><circle cx="29" cy="6" r="3.2" fill="#8ee05f"/><ellipse cx="20" cy="27" rx="12" ry="9.5" fill="#6cc24a"/><ellipse cx="15.5" cy="26.5" rx="2" ry="2.4" fill="#1c1c1f"/><ellipse cx="24.5" cy="26.5" rx="2" ry="2.4" fill="#1c1c1f"/>',
+  crown:'<path d="M6 30 L8 12 L14 20 L20 8 L26 20 L32 12 L34 30 Z" fill="#f5c542" stroke="#c9952b" stroke-width="1.5" stroke-linejoin="round"/><rect x="6" y="28" width="28" height="5" rx="1.5" fill="#e0a92e"/><circle cx="20" cy="22" r="2.6" fill="#d3262e"/><circle cx="12.5" cy="24" r="1.8" fill="#2f6fd1"/><circle cx="27.5" cy="24" r="1.8" fill="#2f6fd1"/><circle cx="8" cy="11" r="1.7" fill="#f5c542"/><circle cx="20" cy="7" r="1.9" fill="#f5c542"/><circle cx="32" cy="11" r="1.7" fill="#f5c542"/>',
   pumpkin:'<path d="M20 15c.2-3 1.4-5 3-6" stroke="#4f8f2c" stroke-width="2.6" stroke-linecap="round" fill="none"/><path d="M22 12c3-2 6-1 7 0-2 2-5 2-7 0z" fill="#6dbb3c"/><ellipse cx="13.5" cy="26" rx="8" ry="10" fill="#e07c12"/><ellipse cx="26.5" cy="26" rx="8" ry="10" fill="#e07c12"/><ellipse cx="20" cy="26" rx="7.5" ry="10.5" fill="#f08a1c"/><circle cx="16.5" cy="24" r="1.5" fill="#1c1c1f"/><circle cx="23.5" cy="24" r="1.5" fill="#1c1c1f"/><path d="M15.5 31Q17.75 25.5 20 31Q22.25 25.5 24.5 31" fill="none" stroke="#1c1c1f" stroke-width="1.2" stroke-linecap="round"/>',
 };
 
@@ -743,6 +785,67 @@ const KINDS={
   },
 };
 const LOW=['block','ball','seal'],HIGH=['snowman','spire'];
+const ICY=new Set(['block','snowman','spire']); // Kristalík smashes straight through these
+
+/* ---------- level flags every 1000 m (2 world units = 1 m) ---------- */
+const FLAG_EVERY=2000,CROWN_M=40000;
+const FLAG_COLS=['#ff4d6d','#ff9f1c','#2fbf6a','#29b6f6','#8e6cf0','#ec4fa8'];
+let flags=[],nextFlag=1,level=1,bannerT=0;
+const fmtM=m=>m.toLocaleString('en-US');
+function flagTexture(k){
+  const c=document.createElement('canvas');c.width=256;c.height=160;const x=c.getContext('2d');
+  const final=k*1000===CROWN_M;
+  x.fillStyle=final?'#f5c542':FLAG_COLS[(k-1)%FLAG_COLS.length];x.fillRect(0,0,256,160);
+  x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=8;x.strokeRect(10,10,236,140);
+  x.textAlign='center';x.fillStyle=final?'#5a3a00':'#fff';
+  const font=(w,px)=>`${w} ${px}px Fredoka, Nunito, ui-rounded, system-ui, sans-serif`;
+  if(final){
+    x.save();x.translate(128,52);x.scale(1.6,1.6);x.translate(-20,-20);
+    x.fillStyle='#fff6d0';x.beginPath();[[6,30],[8,12],[14,20],[20,8],[26,20],[32,12],[34,30]].forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.fill();
+    x.fillStyle='#d3262e';x.beginPath();x.arc(20,23,2.8,0,7);x.fill();x.restore();
+    x.fillStyle='#5a3a00';x.font=font(700,40);x.fillText(fmtM(k*1000)+' m',128,128);
+  }else{
+    x.font=font(700,46);x.fillText(fmtM(k*1000)+' m',128,82);
+    x.font=font(800,24);x.fillText('LEVEL '+(k+1),128,124);
+  }
+  const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t;
+}
+const flagPoleGeo=new THREE.CylinderGeometry(.07,.07,5.4,10),flagPoleMat=new THREE.MeshStandardMaterial({color:0xe8eef2,roughness:.4});
+const flagKnobGeo=new THREE.SphereGeometry(.15,12,10),flagKnobMat=new THREE.MeshStandardMaterial({color:0xf5c542,metalness:.5,roughness:.3});
+function spawnFlag(k,z){
+  const tex=flagTexture(k),mat=new THREE.MeshStandardMaterial({map:tex,side:THREE.DoubleSide,roughness:.7});
+  const g=new THREE.Group();g.position.z=z;const cloth=[];
+  [-1,1].forEach(side=>{
+    // poles just outside the walls, flags hang inwards over the track like a banner
+    const p=mesh(flagPoleGeo,flagPoleMat);p.position.set(side*4.3,2.7,0);g.add(p);
+    const kn=mesh(flagKnobGeo,flagKnobMat);kn.position.set(side*4.3,5.45,0);g.add(kn);
+    const geo=new THREE.PlaneGeometry(3,1.875,14,1);geo.userData.base=Float32Array.from(geo.attributes.position.array);
+    const m=mesh(geo,mat);m.position.set(side*(4.3-1.5),4.45,0);g.add(m);cloth.push({m,side});
+  });
+  scene.add(g);flags.push({g,k,cloth,tex,mat,passed:false});
+}
+function removeFlag(f){scene.remove(f.g);f.tex.dispose();f.mat.dispose();f.cloth.forEach(c=>c.m.geometry.dispose());}
+function banner(html,sec=1.8){
+  const el=$('toast');el.innerHTML=html;el.hidden=false;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');
+  clearTimeout(bannerT);bannerT=setTimeout(()=>{el.hidden=true;},sec*1000);
+}
+function reachFlag(k){
+  level=k+1;$('lvl').textContent=level;
+  banner(`Level ${level}<small>${fmtM(k*1000)} m</small>`,2);
+  if(k*1000===CROWN_M&&!owned.has('hat:crown'))winCrown();
+}
+function winCrown(){
+  owned.add('hat:crown');saveOwned();
+  runSpeed=speed;state='prize';show('prize');$('toast').hidden=true;
+  setTimeout(()=>$('wearCrown').focus({preventScroll:true}),50);
+}
+function resumeRun(){state='play';speed=Math.max(14,runSpeed);invuln=1.5;show(null);}
+// Kristalík breaks ice and snowmen apart instead of crashing
+function smash(o){
+  o.smashT=0;o.parts=o.obj.children.map(c=>({c,s0:c.scale.clone(),r:(Math.random()-.5)*14,
+    v:new THREE.Vector3((Math.random()-.5)*7+(c.position.x>0?2:c.position.x<0?-2:0),4+Math.random()*5,-1-Math.random()*4)}));
+  shake=Math.max(shake,.15);for(let i=0;i<14;i++)emitSpray(px);
+}
 let obstacles=[],fishes=[];
 
 function fishModel(){
@@ -767,7 +870,8 @@ function spawnRow(z){
     const lane=order[i];
     const tallChance=.25+hardness*.25;
     const pool=Math.random()<tallChance?HIGH:LOW;
-    const k=KINDS[pool[Math.floor(Math.random()*pool.length)]]();
+    const kind=pool[Math.floor(Math.random()*pool.length)],k=KINDS[kind]();
+    k.kind=kind;k.icy=ICY.has(kind);
     k.obj.position.set(LANES[lane],0,z);k.lane=lane;
     scene.add(k.obj);obstacles.push(k);
     if(!k.tall&&Math.random()<.3){for(let j=-1;j<=1;j++)makeFish(LANES[lane],2.2-Math.abs(j)*.35,z+j*1.6);}
@@ -800,13 +904,14 @@ let best=0;try{best=+localStorage.getItem('filda-best')||0;}catch(e){}
 
 function clearWorld(){
   obstacles.forEach(o=>scene.remove(o.obj));fishes.forEach(f=>scene.remove(f));
-  obstacles=[];fishes=[];
+  obstacles=[];fishes=[];flags.forEach(removeFlag);flags=[];
+  clearTimeout(bannerT);$('toast').hidden=true;
 }
 function resetPose(){
   lane=1;px=0;py=STAND_Y;vy=0;grounded=true;invuln=0;player.visible=true;
   player.rotation.set(0,0,0);rig.rotation.set(0,0,0);pose.rotation.set(0,0,0);
 }
-function show(id){['start','shop','over','raceSetup','raceOver'].forEach(k=>$(k).hidden=k!==id);
+function show(id){['start','shop','over','prize','raceSetup','raceOver'].forEach(k=>$(k).hidden=k!==id);
   $('hud').hidden=id!==null||race.on;$('raceHud').hidden=id!==null||!race.on;}
 const FISH_SVG='<svg class="fi" viewBox="0 0 24 14" aria-hidden="true"><path d="M1.5 7C4.5 1.8 11.5.8 16.5 4.6L22 .8v12.4l-5.5-3.8C11.5 13.2 4.5 12.2 1.5 7Z" fill="#4f9fd3"/><circle cx="6.6" cy="6" r="1.3" fill="#16324a"/></svg>';
 function updateHome(){
@@ -830,6 +935,8 @@ function renderShop(){renderSkins();renderHats();$('bankN').textContent=bank;upd
 function updateBuyBtn(){
   const btn=$('shopPlay');
   if(!preview){btn.className='go';btn.innerHTML='Play';btn.removeAttribute('aria-disabled');return;}
+  const pz=PRIZE[preview.kind+':'+preview.id];
+  if(pz){btn.className='go cant';btn.innerHTML='Win it at '+pz+' in Endless';btn.setAttribute('aria-disabled','true');return;}
   const p=PRICE[preview.kind+':'+preview.id];
   if(bank>=p){btn.className='go';btn.innerHTML='Buy for '+p+' fish';btn.removeAttribute('aria-disabled');}
   else{btn.className='go cant';btn.innerHTML='Need '+(p-bank)+' more fish';btn.setAttribute('aria-disabled','true');}
@@ -848,7 +955,7 @@ function choose(kind,id){
 function buy(){
   if(!preview)return false;
   const key=preview.kind+':'+preview.id,p=PRICE[key];
-  if(bank<p)return true;
+  if(PRIZE[key]||bank<p)return true;
   bank-=p;saveBank();owned.add(key);saveOwned();
   const {kind,id}=preview;preview=null;choose(kind,id);
   const bk=$('bank');bk.classList.remove('pop');void bk.offsetWidth;bk.classList.add('pop');
@@ -856,7 +963,7 @@ function buy(){
 }
 function tagFor(kind,id,fallback){
   const on=shown(kind)===id,key=kind+':'+id;
-  if(!isOwned(key))return `<span class="price">${FISH_SVG}${PRICE[key]}</span>`;
+  if(!isOwned(key))return PRIZE[key]?'Prize':`<span class="price">${FISH_SVG}${PRICE[key]}</span>`;
   return on?'Selected':fallback;
 }
 const KR_MINI='<path d="M8.5 17.5 L12.5 18.5 L3 45 Z" fill="#6a3fb0"/><path d="M37.5 17.5 L33.5 18.5 L43 45 Z" fill="#6a3fb0"/>'
@@ -884,7 +991,7 @@ function renderHats(){
   const cur=shown('hat');
   $('hats').innerHTML=Object.entries(HATS).map(([id,h])=>{
     const on=id===cur,lock=!isOwned('hat:'+id);
-    return `<button class="skin hat${lock?' locked':''}" type="button" role="radio" aria-checked="${on}" data-id="${id}" tabindex="${on?0:-1}" aria-label="${h.name}${lock?', costs '+PRICE['hat:'+id]+' fish':''}">
+    return `<button class="skin hat${lock?' locked':''}" type="button" role="radio" aria-checked="${on}" data-id="${id}" tabindex="${on?0:-1}" aria-label="${h.name}${lock?(PRIZE['hat:'+id]?', prize for reaching '+PRIZE['hat:'+id]:', costs '+PRICE['hat:'+id]+' fish'):''}">
       <svg viewBox="0 0 40 40" aria-hidden="true">${HAT_ICONS[id]}</svg><span class="nm">${h.name}</span><span class="tag">${lock?tagFor('hat',id,''):''}</span></button>`;
   }).join('');
 }
@@ -902,6 +1009,7 @@ function startGame(){
   if(race.on)endRaceMode();
   clearWorld();resetPose();endPreview();
   state='intro';introT=0;speed=0;dist=0;fishCount=0;sinceRow=8;
+  nextFlag=Math.floor(dist/FLAG_EVERY)+1;level=nextFlag;$('lvl').textContent=level;
   show(null);
   $('dist').textContent='0';$('fish').textContent='0';
 }
@@ -937,6 +1045,8 @@ $('shopBtn').addEventListener('click',openShop);
 $('shopBack').addEventListener('click',goHome);
 $('againBtn').addEventListener('click',continueRun);
 $('homeBtn').addEventListener('click',goHome);
+$('wearCrown').addEventListener('click',()=>{hat='crown';try{localStorage.setItem('filda-hat','crown');}catch(e){}applyHat('crown');resumeRun();});
+$('skipCrown').addEventListener('click',resumeRun);
 updateHome();
 
 /* ---------- music ---------- */
@@ -1757,10 +1867,22 @@ function update(dt){
     sinceRow+=move;
     const gap=11+speed*.25;
     if(sinceRow>gap){sinceRow=0;spawnRow(-96);}
+    while(dist+96>=nextFlag*FLAG_EVERY){spawnFlag(nextFlag,-(nextFlag*FLAG_EVERY-dist));nextFlag++;}
+  }
+  for(let i=flags.length-1;i>=0;i--){
+    const f=flags[i];f.g.position.z+=move;
+    for(const c of f.cloth){const a=c.m.geometry.attributes.position,b=c.m.geometry.userData.base;
+      for(let j=0;j<a.count;j++){const x=b[j*3],d=c.side>0?1.5-x:x+1.5;a.array[j*3+2]=Math.sin(d*2.2-t*7)*.16*d/3;}
+      a.needsUpdate=true;}
+    if(!f.passed&&f.g.position.z>0&&state==='play'){f.passed=true;reachFlag(f.k);}
+    if(f.g.position.z>24){removeFlag(f);flags.splice(i,1);}
   }
   for(let i=obstacles.length-1;i>=0;i--){
     const o=obstacles[i];o.obj.position.z+=move;
     if(o.roll)o.roll.rotation.x+=move/.55;
+    if(o.smashT!=null){o.smashT+=dt;const k=Math.max(0,1-o.smashT/.7);
+      for(const q of o.parts){q.c.position.addScaledVector(q.v,dt);q.v.y-=22*dt;q.c.rotation.x+=q.r*dt;q.c.rotation.z+=q.r*.7*dt;q.c.scale.copy(q.s0).multiplyScalar(k);}
+      if(o.smashT>.7){scene.remove(o.obj);obstacles.splice(i,1);continue;}}
     if(o.obj.position.z>14){scene.remove(o.obj);obstacles.splice(i,1);}
   }
   for(let i=fishes.length-1;i>=0;i--){
@@ -1818,8 +1940,9 @@ function update(dt){
     $('dist').textContent=Math.floor(dist/2);
     const bottom=py-.4;
     if(invuln<=0)for(const o of obstacles){
+      if(o.smashT!=null)continue;
       if(Math.abs(o.obj.position.z+.1)<o.d/2+1.1&&Math.abs(o.obj.position.x-px)<1.15){
-        if(o.tall||bottom<o.h-.15){crash();break;}
+        if(o.tall||bottom<o.h-.15){if(skin==='kristalik'&&o.icy){smash(o);continue;}crash();break;}
       }
     }
   }
