@@ -97,15 +97,9 @@ button.soft:focus-visible,button.back:focus-visible,.skin:focus-visible{outline:
 .homeBest b{color:var(--ink);font-family:var(--display);font-weight:600;font-size:17px}
 #shop{place-items:end center;padding-block-end:calc(env(safe-area-inset-bottom,0px) + 16px);background:linear-gradient(180deg,rgba(14,42,64,0) 50%,rgba(14,42,64,.3))}
 .shopCard{max-width:380px;gap:12px;padding:14px 16px 18px}
-/* wide screens: menu and shop cards on the right, the penguin on the left */
-@media (orientation:landscape) and (min-aspect-ratio:4/3){
-  #start,#shop{place-items:center end;padding-inline-end:max(76px,calc(env(safe-area-inset-right,0px) + 64px));
-    background:linear-gradient(90deg,rgba(14,42,64,0) 45%,rgba(14,42,64,.28))}
-  #shop .shopCard{max-height:calc(100dvh - 24px);overflow-y:auto;box-sizing:border-box}
-}
 /* short landscape phones: a tighter shop so it fits without scrolling */
 @media (orientation:landscape) and (max-height:480px){
-  #shop .shopCard{gap:6px;padding:8px 14px 10px}
+  #shop .shopCard{gap:6px;padding:8px 14px 10px;max-height:calc(100dvh - 24px);overflow-y:auto;box-sizing:border-box}
   #shop .shopTop h2{font-size:30px}
   #shop .skins .skin,#shop .hats .skin{padding-top:5px;padding-bottom:5px}
   #shop .skins .mini{zoom:.8}
@@ -133,7 +127,8 @@ button.go.cant:active{transform:none;box-shadow:0 4px 0 #b4c3ce}
 .shopTop h2{font-size:32px}
 button.back{width:40px;height:40px;border:0;border-radius:12px;background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer;touch-action:manipulation}
 button.back:active{background:rgba(22,50,74,.08)}
-.skins{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.skins{display:flex;gap:5px;overflow-x:auto;padding:3px 3px 6px;margin:-3px -3px 0;scrollbar-width:thin}
+.skins .skin{flex:0 0 64px}
 .skins .skin .nm{font-size:14px;white-space:nowrap}
 .mini.rb{--c:transparent;--b:#f4a81d}
 .mini.rb i:not(.ov){background:linear-gradient(0deg,#ff4d6d,#ff9f1c,#ffd60a,#3ddc84,#29b6f6,#8e6cf0,#ff4d6d,#ff9f1c,#ffd60a);background-size:100% 400%;animation:rbflow 2.4s linear infinite}
@@ -141,6 +136,8 @@ button.back:active{background:rgba(22,50,74,.08)}
 @keyframes rbflow{to{background-position:0 -133.3%}}
 @media (prefers-reduced-motion:reduce){.mini.rb i{animation:none}}
 .mini.kr{display:block}
+.mini.fire .hd::before{display:none}
+.mini .fl{left:15px;top:-8px;width:16px;height:10px;background:var(--c);clip-path:polygon(0 100%,12% 35%,34% 100%,50% 0,66% 100%,88% 35%,100% 100%)}
 .skin{
   border:0;border-radius:16px;background:#fff;padding:12px 4px 10px;cursor:pointer;touch-action:manipulation;
   display:grid;justify-items:center;gap:6px;color:var(--ink);font-family:var(--body);
@@ -311,7 +308,7 @@ button.go.alt:active{box-shadow:0 1px 0 #2f7fb3}
     <div class="homeBest homeStats" id="homeBest" hidden><span id="homeBestRun">Best run <b id="homeBestN">0</b> m</span><span id="homeBankWrap"><svg class="fi" viewBox="0 0 24 14" aria-hidden="true"><path d="M1.5 7C4.5 1.8 11.5.8 16.5 4.6L22 .8v12.4l-5.5-3.8C11.5 13.2 4.5 12.2 1.5 7Z" fill="#4f9fd3"/><circle cx="6.6" cy="6" r="1.3" fill="#16324a"/></svg><b id="homeBank">0</b> fish</span></div>
     <div class="row2">
       <button class="go" id="raceBtn" type="button"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5 4.5h14v9H5z" fill="#fff" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5 4.5h3.5V9H5zM12 4.5h3.5V9H12zM8.5 9H12v4.5H8.5zM15.5 9H19v4.5h-3.5z" fill="currentColor"/></svg>Race</button>
-      <button class="go alt" id="startBtn" type="button"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c-2-2.6-3.6-4-5.5-4a4 4 0 0 0 0 8c1.9 0 3.5-1.4 5.5-4Zm0 0c2 2.6 3.6 4 5.5 4a4 4 0 0 0 0-8c-1.9 0-3.5 1.4-5.5 4Z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg>Endless</button>
+      <button class="go alt" id="startBtn" type="button"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h5v-5h5v-5h5V5h3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Levels</button>
     </div>
       <button class="soft" id="shopBtn" type="button">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8L5 8Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M9 10V7a3 3 0 0 1 6 0v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
@@ -334,8 +331,8 @@ button.go.alt:active{box-shadow:0 1px 0 #2f7fb3}
       <p>Race three other penguins for 3 laps. Hold the left or right side of the screen to steer, and slide over rainbow pads to go fast. Finish in the top 3 to unlock the next track: Snowy Meadow, Crystal Cave, then Aurora Night.</p>
     </section>
     <section>
-      <h3><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c-2-2.6-3.6-4-5.5-4a4 4 0 0 0 0 8c1.9 0 3.5-1.4 5.5-4Zm0 0c2 2.6 3.6 4 5.5 4a4 4 0 0 0 0-8c-1.9 0-3.5 1.4-5.5 4Z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg>Endless</h3>
-      <p>Slide as far as you can. Swipe left or right to change lanes, and swipe up or tap to jump. A flag marks every 500 m, and reaching 40,000 m wins the Crown.</p>
+      <h3><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h5v-5h5v-5h5V5h3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Levels</h3>
+      <p>Slide as far as you can. Swipe left or right to change lanes, and swipe up or tap to jump. Every 500 m a flag takes you up a level, and reaching 40,000 m wins the Crown.</p>
     </section>
     <section>
       <h3><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8L5 8Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M9 10V7a3 3 0 0 1 6 0v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Shop</h3>
@@ -523,6 +520,7 @@ const SKINS={
   filda:{name:'Filda',tag:'The original',head:WHITE,cap:BLACK,beak:0xf4a81d,torso:WHITE,arms:BLACK,legIn:WHITE,legOut:WHITE,oval:null},
   beba:{name:'Beba',tag:'Green belly',head:WHITE,cap:WHITE,beak:0xd93a2b,torso:WHITE,arms:BLACK,legIn:0x2f6fd1,legOut:0x2f6fd1,oval:0x3fae4a},
   dyda:{name:'Dyda',tag:'Sunny legs',head:WHITE,cap:WHITE,beak:0xea5a0c,torso:BLACK,arms:BLACK,legIn:0xf28a1e,legOut:0xf7cf2a,oval:null},
+  birn:{name:'Bírn',tag:'Fire penguin',build:'fire',head:0xff7417,cap:0xff7417,beak:0x2fbf4a,torso:0xff7417,arms:0xff7417,legIn:0xff7417,legOut:0xff7417,oval:null},
   kristalik:{name:'Kristalík',tag:'Ice breaker',build:'crystal',head:0x7a4cc8,cap:0x7a4cc8,beak:0x3a86d0,torso:0x7a4cc8,arms:0x7a4cc8,legIn:0x7a4cc8,legOut:0x7a4cc8,oval:0x3a86d0},
   rainbow:{name:'Kíka',short:'Kíka',tag:'Colour flow',build:'rainbow',head:WHITE,cap:WHITE,beak:0xf4a81d,torso:WHITE,arms:WHITE,legIn:WHITE,legOut:WHITE,oval:null},
 };
@@ -532,11 +530,11 @@ const P={};
 });
 P.eye=new THREE.MeshStandardMaterial({color:BLACK,roughness:.5});
 /* ---------- saved in this browser: fish bank + what's been bought ---------- */
-const PRICE={'skin:beba':410,'skin:dyda':410,'skin:kristalik':411,'skin:rainbow':500,'hat:tree':240,'hat:tophat':240,'hat:bunny':240,'hat:alien':240,'hat:pumpkin':240};
+const PRICE={'skin:beba':410,'skin:dyda':410,'skin:birn':410,'skin:kristalik':411,'skin:rainbow':500,'hat:tree':240,'hat:tophat':240,'hat:bunny':240,'hat:alien':240,'hat:pumpkin':240};
 let bank=0;try{bank=Math.max(0,parseInt(localStorage.getItem('filda-fish-bank'),10)||0);}catch(e){}
 const owned=new Set(['skin:filda','hat:none']);
 try{(JSON.parse(localStorage.getItem('filda-owned')||'[]')||[]).forEach(k=>owned.add(k));}catch(e){}
-const PRIZE={'hat:crown':'40,000 m'};  // won in Endless, never sold
+const PRIZE={'hat:crown':'40,000 m'};  // won in Levels mode, never sold
 const isOwned=k=>owned.has(k)||(!PRICE[k]&&!PRIZE[k]);
 function saveBank(){try{localStorage.setItem('filda-fish-bank',String(bank));}catch(e){}}
 function saveOwned(){try{localStorage.setItem('filda-owned',JSON.stringify([...owned]));}catch(e){}}
@@ -572,7 +570,7 @@ function applySkin(id){
   const split=k.legIn!==k.legOut;
   solidLegs.forEach(m=>m.visible=!split);splitLegs.forEach(m=>m.visible=split);
   const rb=k.build==='rainbow';rbTargets.forEach(([m,orig])=>m.material=rb?rbMat:orig);
-  onBuild(k.build==='crystal'?'crystal':'block');
+  onBuild(k.build==='crystal'||k.build==='fire'?k.build:'block');
 }
 applySkin(skin);
 
@@ -703,6 +701,12 @@ const eyeGeo=new THREE.SphereGeometry(.033,14,10);
 [-.09,.09].forEach(x=>{const e=mesh(eyeGeo,P.eye,false);e.scale.y=1.18;e.position.set(x,.246,.226);head.add(e);});
 const beakGeo=new THREE.ConeGeometry(.157,.12,3);beakGeo.rotateX(Math.PI/2);beakGeo.scale(1,.65,1);
 const beak=mesh(beakGeo,P.beak);beak.position.set(0,.119,HR+.04);head.add(beak);
+// Bírn: three flame triangles in place of the cap (a tall one in the middle, two leaning out)
+const fireParts=[];
+{const tri=(w,h)=>{const sh=new THREE.Shape();sh.moveTo(-w/2,0);sh.lineTo(w/2,0);sh.lineTo(0,h);sh.closePath();
+    const g=new THREE.ExtrudeGeometry(sh,{depth:.2,bevelEnabled:true,bevelThickness:.015,bevelSize:.015,bevelSegments:2});g.translate(0,0,-.1);return g;};
+  [[0,.21,.36,0],[-.135,.17,.25,.32],[.135,.17,.25,-.32]].forEach(([x,w,h,rz])=>{
+    const f=mesh(tri(w,h),P.cap);f.position.set(x,.35,0);f.rotation.z=rz;f.visible=false;head.add(f);fireParts.push(f);});}
 const ARM_SPLAY=.24;
 const armGeo=new THREE.CapsuleGeometry(.062,1.2,6,12);
 const arms=[-1,1].map(s=>{const p=new THREE.Group();p.position.set(s*.72,.556,-.08);
@@ -746,11 +750,13 @@ const krLegGeo=new THREE.ConeGeometry(.26,.684,32);krLegGeo.rotateX(Math.PI);
 const krSpikeGeo=new THREE.ConeGeometry(.13,.34,4);
 [-1,1].forEach(s=>{const c=mesh(krSpikeGeo,crystalMat);c.position.set(s*.76,.78,0);c.rotation.set(0,Math.PI/4,-s*.62);kr(c,model);});
 const HAT_Y_FILDA=.44;let hatY=HAT_Y_FILDA;
+const HAT_Y_FIRE=.5;
 onBuild=b=>{
-  const cr=b==='crystal';
+  const cr=b==='crystal',fire=b==='fire';
   fildaOnly.forEach(o=>o.visible=!cr);krParts.forEach(o=>o.visible=cr);
+  band.visible=dome.visible=!cr&&!fire;fireParts.forEach(o=>o.visible=fire);
   if(cr){solidLegs.forEach(m=>m.visible=false);splitLegs.forEach(m=>m.visible=false);}
-  hatY=cr?KR_HAT_Y:HAT_Y_FILDA;
+  hatY=cr?KR_HAT_Y:fire?HAT_Y_FIRE:HAT_Y_FILDA;
   if(typeof setHatY==='function')setHatY();
 };
 // body parts that turn rainbow (eyes and beak keep their colours)
@@ -879,7 +885,7 @@ const hatMeshes={};
 for(const [id,h] of Object.entries(HATS)){if(!h.build)continue;
   const m=h.build();m.position.y=HAT_Y;m.visible=false;head.add(m);hatMeshes[id]=m;}
 function setHatY(){if(!hatsReady)return;for(const k in hatMeshes)hatMeshes[k].position.y=hatY;
-  const c=hatMeshes.crown;if(c){const kr=hatY!==HAT_Y_FILDA;c.position.y=kr?.2:hatY;c.scale.setScalar(kr?.78:1);}}
+  const c=hatMeshes.crown;if(c){const kr=hatY===KR_HAT_Y;c.position.y=kr?.2:hatY;c.scale.setScalar(kr?.78:1);}}
 hatsReady=true;setHatY();
 let hat='none';try{const s=localStorage.getItem('filda-hat');if(HATS[s]&&isOwned('hat:'+s))hat=s;}catch(e){}
 function applyHat(id){for(const k in hatMeshes)hatMeshes[k].visible=k===id;}
@@ -1090,7 +1096,7 @@ function updateBuyBtn(){
   const btn=$('shopPlay');
   if(!preview){btn.className='go';btn.innerHTML='Play';btn.removeAttribute('aria-disabled');return;}
   const pz=PRIZE[preview.kind+':'+preview.id];
-  if(pz){btn.className='go cant';btn.innerHTML='Win it at '+pz+' in Endless';btn.setAttribute('aria-disabled','true');return;}
+  if(pz){btn.className='go cant';btn.innerHTML='Win it at '+pz+' in Levels';btn.setAttribute('aria-disabled','true');return;}
   const p=PRICE[preview.kind+':'+preview.id];
   if(bank>=p){btn.className='go';btn.innerHTML='Buy for '+p+' fish';btn.removeAttribute('aria-disabled');}
   else{btn.className='go cant';btn.innerHTML='Need '+(p-bank)+' more fish';btn.setAttribute('aria-disabled','true');}
@@ -1128,6 +1134,7 @@ const KR_MINI='<path d="M8.5 17.5 L12.5 18.5 L3 45 Z" fill="#6a3fb0"/><path d="M
  +'<path d="M21.3 13 L24.7 13 L23 16 Z" fill="#4aa3e6"/>'
  +'<path d="M3.5 11 L7 20.5 L12 17 Z" fill="#9ad8ff"/><path d="M42.5 11 L39 20.5 L34 17 Z" fill="#9ad8ff"/>';
 function renderSkins(){
+  requestAnimationFrame(()=>{const b=document.querySelector('#skins [aria-checked="true"]');if(b)b.scrollIntoView({block:'nearest',inline:'nearest'});});
   const hex=n=>'#'+n.toString(16).padStart(6,'0'),cur=shown('skin');
   $('skins').innerHTML=Object.entries(SKINS).map(([id,k])=>{
     const on=id===cur,lock=!isOwned('skin:'+id);
@@ -1138,8 +1145,8 @@ function renderSkins(){
       <span class="mini rb" aria-hidden="true"><i class="ar l"></i><i class="ar r"></i><i class="lg l"></i><i class="lg r"></i><i class="bd"></i><i class="hd"></i></span>
       <span class="nm">${k.short}</span><span class="tag">${tagFor('skin',id,k.tag)}</span></button>`;
     return `<button class="skin${lock?' locked':''}" type="button" role="radio" aria-checked="${on}" data-id="${id}" tabindex="${on?0:-1}" aria-label="${k.name}${lock?', costs '+PRICE['skin:'+id]+' fish':''}">
-      <span class="mini" style="--w:${hex(k.head)};--c:${hex(k.cap)};--a:${hex(k.arms)};--b:${hex(k.beak)};--t:${hex(k.torso)};--li:${hex(k.legIn)};--lo:${hex(k.legOut)}" aria-hidden="true">
-        <i class="ar l"></i><i class="ar r"></i><i class="lg l"></i><i class="lg r"></i><i class="bd"></i>${k.oval!=null?`<i class="ov" style="--o:${hex(k.oval)}"></i>`:''}<i class="hd"></i>
+      <span class="mini${k.build==='fire'?' fire':''}" style="--w:${hex(k.head)};--c:${hex(k.cap)};--a:${hex(k.arms)};--b:${hex(k.beak)};--t:${hex(k.torso)};--li:${hex(k.legIn)};--lo:${hex(k.legOut)}" aria-hidden="true">
+        <i class="ar l"></i><i class="ar r"></i><i class="lg l"></i><i class="lg r"></i><i class="bd"></i>${k.oval!=null?`<i class="ov" style="--o:${hex(k.oval)}"></i>`:''}<i class="hd"></i>${k.build==='fire'?'<i class="fl"></i>':''}
       </span>
       <span class="nm">${k.name}</span><span class="tag">${tagFor('skin',id,k.tag)}</span></button>`;
   }).join('');
@@ -1375,8 +1382,10 @@ const DIFF={
   medium:{name:'Medium',speeds:[.89,.94,.98], slow:[.004,.14],catchUp:[.003,.1], line:.75,boost:.6, miss:.15,wobble:.06},
   hard:  {name:'Hard',  speeds:[.97,1.0,1.03],slow:[.0015,.06],catchUp:[.004,.12],line:1, boost:.9, miss:.04,wobble:.02},
 };
-const DOT={filda:'#16324a',beba:'#3fae4a',dyda:'#f28a1e',kristalik:'#7a4cc8',rainbow:'#e84393'};
-const rivalIds=()=>Object.keys(SKINS).filter(id=>id!==skin).slice(0,3);
+const DOT={filda:'#16324a',beba:'#3fae4a',dyda:'#f28a1e',birn:'#ff7417',kristalik:'#7a4cc8',rainbow:'#e84393'};
+// the three rivals: the first three of these that you aren't playing as
+const RIVAL_ORDER=['filda','beba','dyda','kristalik','birn','rainbow'];
+const rivalIds=()=>RIVAL_ORDER.filter(id=>id!==skin&&SKINS[id]).slice(0,3);
 /* Tracks. Positions along the lap are fractions (0-1); d is sideways (+ left).
    widths: [from,to,full width]  splits: [from,to,half-width of the island in the middle]
    jumps: ramp tops  tunnels / bridges: [from,to]  fish: [at,d,height?] */
@@ -1674,7 +1683,9 @@ function makeRacerModel(id){
     if(k.build==='rainbow'&&was.has(o)){rbm=rbm||makeRainbowMat(clone);copy[i].material=rbm;}else copy[i].material=Q[back.get(mt)];});
   const cr=k.build==='crystal',split=k.legIn!==k.legOut;
   const vis=(list,v)=>list.forEach(o=>{const c=map.get(o);if(c)c.visible=v;});
+  const fire=k.build==='fire';
   vis(fildaOnly,!cr);vis(krParts,cr);vis(solidLegs,!cr&&!split);vis(splitLegs,!cr&&split);
+  vis([band,dome],!cr&&!fire);vis(fireParts,fire);
   vis([ovalMesh],k.oval!=null);vis(Object.values(hatMeshes),false);
   const obj=new THREE.Group(),r=new THREE.Group(),ps=new THREE.Group();obj.add(r);r.add(ps);ps.add(clone);
   return rivalCache[id]={obj,rig:r,pose:ps,headPivot:map.get(headPivot),arms:arms.map(a=>map.get(a))};
@@ -2165,25 +2176,25 @@ function update(dt){
 /* Home and shop: move and size the view so the penguin (and his hat) stands in the part of the
    screen the menu card doesn't cover: above it on phones, to its left on wide screens. */
 const frameOff={x:0,y:0,z:1},_fa=new THREE.Vector3(),_fb=new THREE.Vector3();
-function freeRect(W,H){
+function freeRects(W,H){
   const card=document.querySelector('#start:not([hidden]) .card,#shop:not([hidden]) .card');
-  if(!card)return null;
+  if(!card)return [];
   const r=card.getBoundingClientRect();
-  if(r.left>W*.2&&r.top<H*.4)return{x0:12,y0:16,x1:r.left-8,y1:H-16};   // card on the right
-  return{x0:12,y0:14,x1:W-12,y1:r.top-6};                    // card at the bottom
+  return [{x0:12,y0:14,x1:W-12,y1:r.top-6},            // above the card
+          {x0:12,y0:16,x1:r.left-10,y1:H-16}];          // beside it, on the left
 }
 function frameCharacter(dt){
   const W=host.clientWidth||innerWidth,H=host.clientHeight||innerHeight;
   let tx=0,ty=0,tz=1;
   camera.clearViewOffset();camera.zoom=1;camera.updateProjectionMatrix();camera.updateMatrixWorld();
   if((state==='menu'||state==='shop')&&!race.on){
-    const F=freeRect(W,H);
-    if(F&&F.y1-F.y0>90&&F.x1-F.x0>90){
-      _fa.set(player.position.x,0,0).project(camera);_fb.set(player.position.x,3.5,0).project(camera);
-      const cx0=(_fa.x+1)/2*W,ay=(1-_fa.y)/2*H,by=(1-_fb.y)/2*H,h0=Math.max(1,ay-by),cy0=(ay+by)/2;
-      tz=Math.max(.45,Math.min(1.1,.9*(F.y1-F.y0)/h0,.9*(F.x1-F.x0)/(h0*.8)));
-      tx=(F.x0+F.x1)/2-(W/2+(cx0-W/2)*tz);ty=(F.y0+F.y1)/2-(H/2+(cy0-H/2)*tz);
-    }
+    _fa.set(player.position.x,0,0).project(camera);_fb.set(player.position.x,3.5,0).project(camera);
+    const cx0=(_fa.x+1)/2*W,ay=(1-_fa.y)/2*H,by=(1-_fb.y)/2*H,h0=Math.max(1,ay-by),cy0=(ay+by)/2;
+    let best=null,bz=0;
+    for(const F of freeRects(W,H)){if(F.y1-F.y0<90||F.x1-F.x0<90)continue;
+      const z=Math.min(1.1,.9*(F.y1-F.y0)/h0,.9*(F.x1-F.x0)/(h0*.8));if(z>bz){bz=z;best=F;}}
+    if(best){tz=Math.max(.45,bz);
+      tx=(best.x0+best.x1)/2-(W/2+(cx0-W/2)*tz);ty=(best.y0+best.y1)/2-(H/2+(cy0-H/2)*tz);}
   }
   const k=Math.min(1,dt*6);
   frameOff.x+=(tx-frameOff.x)*k;frameOff.y+=(ty-frameOff.y)*k;frameOff.z+=(tz-frameOff.z)*k;
