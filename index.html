@@ -97,6 +97,21 @@ button.soft:focus-visible,button.back:focus-visible,.skin:focus-visible{outline:
 .homeBest b{color:var(--ink);font-family:var(--display);font-weight:600;font-size:17px}
 #shop{place-items:end center;padding-block-end:calc(env(safe-area-inset-bottom,0px) + 16px);background:linear-gradient(180deg,rgba(14,42,64,0) 50%,rgba(14,42,64,.3))}
 .shopCard{max-width:380px;gap:12px;padding:14px 16px 18px}
+/* wide screens: menu and shop cards on the right, the penguin on the left */
+@media (orientation:landscape) and (min-aspect-ratio:4/3){
+  #start,#shop{place-items:center end;padding-inline-end:max(76px,calc(env(safe-area-inset-right,0px) + 64px));
+    background:linear-gradient(90deg,rgba(14,42,64,0) 45%,rgba(14,42,64,.28))}
+  #shop .shopCard{max-height:calc(100dvh - 24px);overflow-y:auto;box-sizing:border-box}
+}
+/* short landscape phones: a tighter shop so it fits without scrolling */
+@media (orientation:landscape) and (max-height:480px){
+  #shop .shopCard{gap:6px;padding:8px 14px 10px}
+  #shop .shopTop h2{font-size:30px}
+  #shop .skins .skin,#shop .hats .skin{padding-top:5px;padding-bottom:5px}
+  #shop .skins .mini{zoom:.8}
+  #shop .hats svg:not(.fi){zoom:.85}
+  #shop .shopCard>.go{padding-top:9px;padding-bottom:9px}
+}
 .shopTop{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
 .shopTop .back{justify-self:start}
 .bank{justify-self:end;display:inline-flex;align-items:center;gap:5px;background:#fff;border-radius:999px;padding:5px 10px 5px 8px;
@@ -187,7 +202,7 @@ button.go{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 button.go.alt{background:#5aaedf;color:#08263d;box-shadow:0 4px 0 #2f7fb3}
 button.go.alt:active{box-shadow:0 1px 0 #2f7fb3}
-#start .soft{justify-self:center;padding:9px 22px;font-size:18px}
+#start .soft{justify-self:stretch;padding:9px 22px;font-size:18px}
 #raceSetup,#raceOver{place-items:end center;padding-block-end:calc(env(safe-area-inset-bottom,0px) + 16px)}
 .roCard{gap:10px;padding:18px 18px 16px;box-sizing:border-box;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
 .roCard h2{font-size:34px}
@@ -1312,6 +1327,9 @@ function onGesture(e){
   if(ok||!musicOn)GESTURES.forEach(g=>window.removeEventListener(g,onGesture,true));
 }
 GESTURES.forEach(g=>window.addEventListener(g,onGesture,true));
+// Load the menu music as soon as the page opens. Browsers only let a page make sound after the
+// first tap or key press, so it's ready to start instantly then (and plays straight away where allowed).
+if(musicOn&&!document.hidden){if(FROM_DISK)playFallback();else if(ensureCtx())playMusic();}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMusic(150);else playMusic();});
 window.addEventListener('keydown',e=>{if((e.key==='m'||e.key==='M')&&!e.repeat)toggleMusic();});
 
@@ -1742,6 +1760,7 @@ function startRace(trackId){
   if(!isUnlocked(race.trackId))return;
   clearWorld();resetPose();endPreview();
   const {tr,w}=getTrack(race.trackId);race.track=tr;race.world=w;
+  camera.clearViewOffset();camera.zoom=1;frameOff.x=frameOff.y=0;frameOff.z=1;
   state='race';race.on=true;race.phase='count';$('countdown').textContent='';
   race.t=0;race.count=3.6;race.fish=0;race.doneT=0;race.finishOrder=[];race.input.l=race.input.r=0;race.unlocked=null;
   applyEnv(ENVS[TRACKS[race.trackId].theme]);camera.far=600;setSong(TRACKS[race.trackId].theme);camera.updateProjectionMatrix();
@@ -2139,8 +2158,37 @@ function update(dt){
   shopLift+=((state==='shop'?1:0)-shopLift)*Math.min(1,dt*4);
   const L=(a,b)=>a+(b-a)*camZoom;
   camera.position.set(px*.55+sx,L(camBase.y,near.y)+sy,L(camBase.z,near.z));
-  camera.lookAt(px*.35,L(camBase.ly,1.5-1.25*shopLift),L(camBase.lz,0));
+  camera.lookAt(px*.35,L(camBase.ly,1.5),L(camBase.lz,0));
   sun.position.set(px+7,14,8);sun.target.position.set(px,0,-6);
+  frameCharacter(dt);
+}
+/* Home and shop: move and size the view so the penguin (and his hat) stands in the part of the
+   screen the menu card doesn't cover: above it on phones, to its left on wide screens. */
+const frameOff={x:0,y:0,z:1},_fa=new THREE.Vector3(),_fb=new THREE.Vector3();
+function freeRect(W,H){
+  const card=document.querySelector('#start:not([hidden]) .card,#shop:not([hidden]) .card');
+  if(!card)return null;
+  const r=card.getBoundingClientRect();
+  if(r.left>W*.2&&r.top<H*.4)return{x0:12,y0:16,x1:r.left-8,y1:H-16};   // card on the right
+  return{x0:12,y0:14,x1:W-12,y1:r.top-6};                    // card at the bottom
+}
+function frameCharacter(dt){
+  const W=host.clientWidth||innerWidth,H=host.clientHeight||innerHeight;
+  let tx=0,ty=0,tz=1;
+  camera.clearViewOffset();camera.zoom=1;camera.updateProjectionMatrix();camera.updateMatrixWorld();
+  if((state==='menu'||state==='shop')&&!race.on){
+    const F=freeRect(W,H);
+    if(F&&F.y1-F.y0>90&&F.x1-F.x0>90){
+      _fa.set(player.position.x,0,0).project(camera);_fb.set(player.position.x,3.5,0).project(camera);
+      const cx0=(_fa.x+1)/2*W,ay=(1-_fa.y)/2*H,by=(1-_fb.y)/2*H,h0=Math.max(1,ay-by),cy0=(ay+by)/2;
+      tz=Math.max(.45,Math.min(1.1,.9*(F.y1-F.y0)/h0,.9*(F.x1-F.x0)/(h0*.8)));
+      tx=(F.x0+F.x1)/2-(W/2+(cx0-W/2)*tz);ty=(F.y0+F.y1)/2-(H/2+(cy0-H/2)*tz);
+    }
+  }
+  const k=Math.min(1,dt*6);
+  frameOff.x+=(tx-frameOff.x)*k;frameOff.y+=(ty-frameOff.y)*k;frameOff.z+=(tz-frameOff.z)*k;
+  if(Math.abs(frameOff.x)>.3||Math.abs(frameOff.y)>.3||Math.abs(frameOff.z-1)>.001){
+    camera.zoom=frameOff.z;camera.setViewOffset(W,H,-frameOff.x,-frameOff.y,W,H);camera.updateProjectionMatrix();}
 }
 function frame(){
   const dt=Math.min(.05,clock.getDelta());
