@@ -8,7 +8,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lilita+One&family=Nunito:wght@600;800&display=swap">
 <style>
 /* Single arctic world: soft clay toy on a pale-blue slope; UI as frosted chips + one beak-orange button */
 :root{
@@ -57,6 +57,12 @@ body{
 #start{place-items:end center;padding-block-end:calc(env(safe-area-inset-bottom,0px) + 20px);background:linear-gradient(180deg,rgba(14,42,64,0) 55%,rgba(14,42,64,.3))}
 #start .card{gap:10px;padding:18px 20px}
 #start h1{font-size:44px}
+#start h1.logo{font-size:56px}
+.logo{font-family:'Lilita One',var(--display);font-weight:400;letter-spacing:.02em;padding:4px 0 8px;white-space:nowrap}
+.logo i{font-style:normal;display:inline-block;color:var(--c);-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;
+  text-shadow:0 5px 0 var(--ink);transform:rotate(var(--r));animation:logoHop 3.2s ease-in-out infinite;animation-delay:calc(var(--n) * .09s)}
+@keyframes logoHop{0%,62%,100%{transform:rotate(var(--r)) translateY(0)}70%{transform:rotate(var(--r)) translateY(-8px)}78%{transform:rotate(var(--r)) translateY(1px)}84%{transform:rotate(var(--r)) translateY(0)}}
+@media (prefers-reduced-motion:reduce){.logo i{animation:none}}
 .card{
   background:var(--frost);border-radius:24px;padding:26px 22px 22px;width:100%;max-width:340px;
   text-align:center;box-shadow:0 12px 34px rgba(14,42,64,.25);display:grid;gap:14px;
@@ -161,6 +167,21 @@ button.back:active{background:rgba(22,50,74,.08)}
 .musicBtn[aria-pressed="false"] .on{display:none}
 .musicBtn[aria-pressed="false"] .off{display:block}
 .credit{font-size:11px;font-weight:700;color:var(--muted);text-align:center}
+button.go{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.bi{width:22px;height:22px;flex:none;display:block}
+.textBtn{justify-self:center;border:0;background:none;padding:6px 12px;font-family:var(--body);font-weight:800;font-size:14px;color:var(--muted);
+  text-decoration:underline;text-underline-offset:3px;cursor:pointer;touch-action:manipulation;border-radius:8px}
+.textBtn:hover{color:var(--ink)}
+.textBtn:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+#about{place-items:center}
+.aboutCard{text-align:left;max-width:380px;box-sizing:border-box;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;gap:12px}
+.aboutCard h2{text-align:center}
+.aboutCard p{margin:0;font-weight:600;font-size:15px;line-height:1.45;color:var(--ink)}
+.aboutCard .lead{font-weight:700}
+.aboutCard section{display:grid;gap:4px;background:#fff;border-radius:14px;padding:10px 14px;box-shadow:inset 0 0 0 2px rgba(22,50,74,.08)}
+.aboutCard h3{margin:0;display:flex;align-items:center;gap:7px;font-family:var(--display);font-weight:600;font-size:19px}
+.aboutCard h3 .bi{width:20px;height:20px}
+.aboutCard .credits p{font-size:13px;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.hint{transition:none}}
 /* ---------- race mode ---------- */
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -244,18 +265,44 @@ button.go.alt:active{box-shadow:0 1px 0 #2f7fb3}
 <!-- HOME -->
 <div class="overlay" id="start">
   <div class="card">
-    <div class="eyebrow">Slide, race, catch fish</div>
-    <h1>Go Filda</h1>
+    <h1 class="logo" aria-label="Go Filda"><span aria-hidden="true"><i style="--c:#f4a81d;--r:-4deg;--n:0">G</i><i style="--c:#ff7a45;--r:3deg;--n:1">o</i> <i style="--c:#29b6f6;--r:-3deg;--n:2">F</i><i style="--c:#3ddc84;--r:4deg;--n:3">i</i><i style="--c:#a07cf5;--r:-2deg;--n:4">l</i><i style="--c:#ff5c8a;--r:3deg;--n:5">d</i><i style="--c:#ffc83a;--r:-4deg;--n:6">a</i></span></h1>
     <div class="homeBest homeStats" id="homeBest" hidden><span id="homeBestRun">Best run <b id="homeBestN">0</b> m</span><span id="homeBankWrap"><svg class="fi" viewBox="0 0 24 14" aria-hidden="true"><path d="M1.5 7C4.5 1.8 11.5.8 16.5 4.6L22 .8v12.4l-5.5-3.8C11.5 13.2 4.5 12.2 1.5 7Z" fill="#4f9fd3"/><circle cx="6.6" cy="6" r="1.3" fill="#16324a"/></svg><b id="homeBank">0</b> fish</span></div>
     <div class="row2">
-      <button class="go" id="raceBtn" type="button">Race</button>
-      <button class="go alt" id="startBtn" type="button">Endless</button>
+      <button class="go" id="raceBtn" type="button"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5 4.5h14v9H5z" fill="#fff" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5 4.5h3.5V9H5zM12 4.5h3.5V9H12zM8.5 9H12v4.5H8.5zM15.5 9H19v4.5h-3.5z" fill="currentColor"/></svg>Race</button>
+      <button class="go alt" id="startBtn" type="button"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c-2-2.6-3.6-4-5.5-4a4 4 0 0 0 0 8c1.9 0 3.5-1.4 5.5-4Zm0 0c2 2.6 3.6 4 5.5 4a4 4 0 0 0 0-8c-1.9 0-3.5 1.4-5.5 4Z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg>Endless</button>
     </div>
       <button class="soft" id="shopBtn" type="button">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8L5 8Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M9 10V7a3 3 0 0 1 6 0v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
         Shop
       </button>
-    <div class="credit">Menu music: “Aurora” by Cal McEachern (Trex0n), CC0</div>
+    <button class="textBtn" id="aboutBtn" type="button">About</button>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<div class="overlay" id="about" hidden>
+  <div class="card aboutCard" role="dialog" aria-labelledby="aboutTitle">
+    <div class="shopTop">
+      <button class="back" id="aboutBack" type="button" aria-label="Back to home"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <h2 id="aboutTitle">About</h2><span></span>
+    </div>
+    <p class="lead">Go Filda is a snowy sliding game starring Filda the penguin. Slide on your belly, catch fish, and steer round snowmen, seals and ice.</p>
+    <section>
+      <h3><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5 4.5h14v9H5z" fill="#fff" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5 4.5h3.5V9H5zM12 4.5h3.5V9H12zM8.5 9H12v4.5H8.5zM15.5 9H19v4.5h-3.5z" fill="currentColor"/></svg>Race</h3>
+      <p>Race three other penguins for 3 laps. Hold the left or right side of the screen to steer, and slide over rainbow pads to go fast. Finish in the top 3 to unlock the next track: Snowy Meadow, Crystal Cave, then Aurora Night.</p>
+    </section>
+    <section>
+      <h3><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c-2-2.6-3.6-4-5.5-4a4 4 0 0 0 0 8c1.9 0 3.5-1.4 5.5-4Zm0 0c2 2.6 3.6 4 5.5 4a4 4 0 0 0 0-8c-1.9 0-3.5 1.4-5.5 4Z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg>Endless</h3>
+      <p>Slide as far as you can. Swipe left or right to change lanes, and swipe up or tap to jump. A flag marks every 500 m, and reaching 40,000 m wins the Crown.</p>
+    </section>
+    <section>
+      <h3><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8L5 8Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M9 10V7a3 3 0 0 1 6 0v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Shop</h3>
+      <p>Spend the fish you catch on new penguins and hats.</p>
+    </section>
+    <section class="credits">
+      <h3>Music</h3>
+      <p>Menu music: “Aurora” by Cal McEachern (Trex0n), CC0.<br>Race music made for Go Filda.</p>
+    </section>
   </div>
 </div>
 
@@ -424,7 +471,7 @@ const SKINS={
   beba:{name:'Beba',tag:'Green belly',head:WHITE,cap:WHITE,beak:0xd93a2b,torso:WHITE,arms:BLACK,legIn:0x2f6fd1,legOut:0x2f6fd1,oval:0x3fae4a},
   dyda:{name:'Dyda',tag:'Sunny legs',head:WHITE,cap:WHITE,beak:0xea5a0c,torso:BLACK,arms:BLACK,legIn:0xf28a1e,legOut:0xf7cf2a,oval:null},
   kristalik:{name:'Kristalík',tag:'Ice breaker',build:'crystal',head:0x7a4cc8,cap:0x7a4cc8,beak:0x3a86d0,torso:0x7a4cc8,arms:0x7a4cc8,legIn:0x7a4cc8,legOut:0x7a4cc8,oval:0x3a86d0},
-  rainbow:{name:'Rainbow Filda',short:'Rainbow',tag:'Colour flow',build:'rainbow',head:WHITE,cap:WHITE,beak:0xf4a81d,torso:WHITE,arms:WHITE,legIn:WHITE,legOut:WHITE,oval:null},
+  rainbow:{name:'Kíka',short:'Kíka',tag:'Colour flow',build:'rainbow',head:WHITE,cap:WHITE,beak:0xf4a81d,torso:WHITE,arms:WHITE,legIn:WHITE,legOut:WHITE,oval:null},
 };
 const P={};
 ['head','cap','beak','torso','arms','legIn','legOut','oval'].forEach(k=>{
@@ -432,7 +479,7 @@ const P={};
 });
 P.eye=new THREE.MeshStandardMaterial({color:BLACK,roughness:.5});
 /* ---------- saved in this browser: fish bank + what's been bought ---------- */
-const PRICE={'skin:beba':410,'skin:dyda':410,'skin:kristalik':411,'skin:rainbow':411,'hat:tree':240,'hat:tophat':240,'hat:bunny':240,'hat:alien':240,'hat:pumpkin':240};
+const PRICE={'skin:beba':410,'skin:dyda':410,'skin:kristalik':411,'skin:rainbow':500,'hat:tree':240,'hat:tophat':240,'hat:bunny':240,'hat:alien':240,'hat:pumpkin':240};
 let bank=0;try{bank=Math.max(0,parseInt(localStorage.getItem('filda-fish-bank'),10)||0);}catch(e){}
 const owned=new Set(['skin:filda','hat:none']);
 try{(JSON.parse(localStorage.getItem('filda-owned')||'[]')||[]).forEach(k=>owned.add(k));}catch(e){}
@@ -841,14 +888,14 @@ const KINDS={
 const LOW=['block','ball','seal'],HIGH=['snowman','spire'];
 const ICY=new Set(['block','snowman','spire']); // Kristalík smashes straight through these
 
-/* ---------- level flags every 1000 m (2 world units = 1 m) ---------- */
-const FLAG_EVERY=2000,CROWN_M=40000;
+/* ---------- level flags every 500 m (2 world units = 1 m) ---------- */
+const FLAG_M=500,FLAG_EVERY=FLAG_M*2,CROWN_M=40000;
 const FLAG_COLS=['#ff4d6d','#ff9f1c','#2fbf6a','#29b6f6','#8e6cf0','#ec4fa8'];
 let flags=[],nextFlag=1,level=1,bannerT=0;
 const fmtM=m=>m.toLocaleString('en-US');
 function flagTexture(k){
   const c=document.createElement('canvas');c.width=256;c.height=160;const x=c.getContext('2d');
-  const final=k*1000===CROWN_M;
+  const final=k*FLAG_M===CROWN_M;
   x.fillStyle=final?'#f5c542':FLAG_COLS[(k-1)%FLAG_COLS.length];x.fillRect(0,0,256,160);
   x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=8;x.strokeRect(10,10,236,140);
   x.textAlign='center';x.fillStyle=final?'#5a3a00':'#fff';
@@ -857,9 +904,9 @@ function flagTexture(k){
     x.save();x.translate(128,52);x.scale(1.6,1.6);x.translate(-20,-20);
     x.fillStyle='#fff6d0';x.beginPath();[[6,30],[8,12],[14,20],[20,8],[26,20],[32,12],[34,30]].forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.fill();
     x.fillStyle='#d3262e';x.beginPath();x.arc(20,23,2.8,0,7);x.fill();x.restore();
-    x.fillStyle='#5a3a00';x.font=font(700,40);x.fillText(fmtM(k*1000)+' m',128,128);
+    x.fillStyle='#5a3a00';x.font=font(700,40);x.fillText(fmtM(k*FLAG_M)+' m',128,128);
   }else{
-    x.font=font(700,46);x.fillText(fmtM(k*1000)+' m',128,82);
+    x.font=font(700,46);x.fillText(fmtM(k*FLAG_M)+' m',128,82);
     x.font=font(800,24);x.fillText('LEVEL '+(k+1),128,124);
   }
   const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t;
@@ -885,8 +932,8 @@ function banner(html,sec=1.8){
 }
 function reachFlag(k){
   level=k+1;$('lvl').textContent=level;
-  banner(`Level ${level}<small>${fmtM(k*1000)} m</small>`,2);
-  if(k*1000===CROWN_M&&!owned.has('hat:crown'))winCrown();
+  banner(`Level ${level}<small>${fmtM(k*FLAG_M)} m</small>`,2);
+  if(k*FLAG_M===CROWN_M&&!owned.has('hat:crown'))winCrown();
 }
 function winCrown(){
   owned.add('hat:crown');saveOwned();
@@ -965,7 +1012,7 @@ function resetPose(){
   lane=1;px=0;py=STAND_Y;vy=0;grounded=true;invuln=0;player.visible=true;
   player.rotation.set(0,0,0);rig.rotation.set(0,0,0);pose.rotation.set(0,0,0);
 }
-function show(id){['start','shop','over','prize','raceSetup','raceOver'].forEach(k=>$(k).hidden=k!==id);
+function show(id){['start','about','shop','over','prize','raceSetup','raceOver'].forEach(k=>$(k).hidden=k!==id);
   $('hud').hidden=id!==null||race.on;$('raceHud').hidden=id!==null||!race.on;}
 const FISH_SVG='<svg class="fi" viewBox="0 0 24 14" aria-hidden="true"><path d="M1.5 7C4.5 1.8 11.5.8 16.5 4.6L22 .8v12.4l-5.5-3.8C11.5 13.2 4.5 12.2 1.5 7Z" fill="#4f9fd3"/><circle cx="6.6" cy="6" r="1.3" fill="#16324a"/></svg>';
 function updateHome(){
@@ -1102,6 +1149,10 @@ $('shopBtn').addEventListener('click',openShop);
 $('shopBack').addEventListener('click',goHome);
 $('againBtn').addEventListener('click',continueRun);
 $('homeBtn').addEventListener('click',goHome);
+function closeAbout(){show('start');$('aboutBtn').focus({preventScroll:true});}
+$('aboutBtn').addEventListener('click',()=>{show('about');$('about').querySelector('.aboutCard').scrollTop=0;$('aboutBack').focus({preventScroll:true});});
+$('aboutBack').addEventListener('click',closeAbout);
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('about').hidden)closeAbout();});
 $('wearCrown').addEventListener('click',()=>{hat='crown';try{localStorage.setItem('filda-hat','crown');}catch(e){}applyHat('crown');resumeRun();});
 $('skipCrown').addEventListener('click',resumeRun);
 updateHome();
