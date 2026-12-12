@@ -301,7 +301,7 @@ button.go.alt:active{box-shadow:0 1px 0 #2f7fb3}
     </section>
     <section class="credits">
       <h3>Music</h3>
-      <p>Menu music: “Aurora” by Cal McEachern (Trex0n), CC0.<br>Race music made for Go Filda.</p>
+      <p>All the music in Go Filda was made for the game: a menu theme and a song for each race track.</p>
     </section>
   </div>
 </div>
@@ -1163,8 +1163,8 @@ updateHome();
 // AudioContext is created and resumed synchronously there; the files load afterwards.
 // Each song lives in audio/ as .ogg and .mp3; sec is its exact loop length.
 const SONGS={
-  menu:{file:'aurora',sec:80},             // "Aurora" by Cal McEachern (Trex0n), CC0
-  meadow:{file:'race-meadow',sec:51.2},    // race themes made for Go Filda: 32 bars each
+  menu:{file:'menu-theme',sec:480/7},      // all music made for Go Filda: 32 bars each
+  meadow:{file:'race-meadow',sec:51.2},
   cave:{file:'race-cave',sec:384/7},
   night:{file:'race-night',sec:1280/21},
 };
