@@ -1,0 +1,17 @@
+{
+  // Go Filda race server: deploy this folder to Cloudflare Workers.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "filda-race",
+  "main": "src/index.js",
+  "compatibility_date": "2025-11-01",
+  "durable_objects": {
+    "bindings": [{ "name": "RACE_ROOM", "class_name": "RaceRoom" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RaceRoom"] }],
+  "vars": {
+    // only the game's own web addresses may connect
+    "ALLOWED_ORIGINS": "https://filda.uk,https://www.filda.uk,https://mykemorales.github.io",
+    "ALLOW_LOCALHOST": "false"
+  },
+  "observability": { "enabled": true }
+}

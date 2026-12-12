@@ -200,7 +200,7 @@ button.go{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 button.go.alt{background:#5aaedf;color:#08263d;box-shadow:0 4px 0 #2f7fb3}
 button.go.alt:active{box-shadow:0 1px 0 #2f7fb3}
 #start .soft{justify-self:stretch;padding:9px 22px;font-size:18px}
-#raceSetup,#raceOver{place-items:end center;padding-block-end:calc(env(safe-area-inset-bottom,0px) + 16px)}
+#raceSetup,#raceOver,#friends,#lobby{place-items:end center;padding-block-end:calc(env(safe-area-inset-bottom,0px) + 16px)}
 .roCard{gap:10px;padding:18px 18px 16px;box-sizing:border-box;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
 .roCard h2{font-size:34px}
 .roCard .roList li{padding:5px 12px;font-size:14px}
@@ -219,7 +219,7 @@ button.go.alt:active{box-shadow:0 1px 0 #2f7fb3}
 .roBtns .soft{padding:12px 10px;font-size:19px}
 .roBtns .go{padding:12px 10px;font-size:19px;white-space:nowrap}
 /* phones in portrait: keep the music button clear of the buttons */
-@media (max-width:520px){#raceOver,#raceSetup{padding-block-end:calc(env(safe-area-inset-bottom,0px) + 68px)}}
+@media (max-width:520px){#raceOver,#raceSetup,#friends,#lobby{padding-block-end:calc(env(safe-area-inset-bottom,0px) + 68px)}}
 /* wide, short screens: results on the left, "Race next" on the right, no scrolling */
 @media (min-width:640px) and (max-height:560px){
   #raceOver{place-items:center}
@@ -245,6 +245,26 @@ button.go.alt:active{box-shadow:0 1px 0 #2f7fb3}
 .tcard[aria-checked="true"] .tag{color:#b8640a}
 .tcard:active{transform:scale(.96)}
 .tcard:focus-visible{outline:3px solid var(--deep);outline-offset:3px}
+.frCard{gap:12px}
+.frLead{margin:0;font-weight:700;font-size:15px;color:var(--muted)}
+.frJoin{display:grid;grid-template-columns:1fr auto;gap:8px}
+#frCode{font:700 30px var(--display);letter-spacing:.35em;text-align:center;border-radius:16px;border:2px solid rgba(22,50,74,.18);
+  padding:8px 6px 8px 14px;width:100%;box-sizing:border-box;color:var(--ink);background:#fff;min-width:0}
+#frCode:focus{outline:3px solid var(--beak);outline-offset:1px}
+.frJoin .go{padding-left:22px;padding-right:22px}
+.frErr{margin:0;font-weight:800;font-size:14px;color:#b3261e}
+.lbCard{gap:10px;max-height:calc(100dvh - 24px);overflow-y:auto;box-sizing:border-box}
+#lbCode{letter-spacing:.08em;color:#b8640a}
+.lbShare{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-weight:700;font-size:14px;color:var(--muted)}
+.lbShare .soft{padding:7px 14px;font-size:15px}
+.lbList{list-style:none;margin:0;padding:0;display:grid;gap:4px;text-align:left}
+.lbList li{display:grid;grid-template-columns:14px 1fr auto;align-items:center;gap:10px;padding:7px 12px;border-radius:12px;background:#fff;font-weight:800;font-size:15px}
+.lbList li i{width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(22,50,74,.15)}
+.lbList li.me{box-shadow:inset 0 0 0 3px var(--beak);background:#fff8ea}
+.lbList li.empty{color:var(--muted);font-weight:700;background:rgba(255,255,255,.55)}
+.lbList li.empty i{background:repeating-linear-gradient(45deg,#cfd9e0 0 3px,#fff 3px 6px)}
+.lbList .tg{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#b8640a}
+#raceOver.mp .roNext{display:none}
 .trackInfo{margin:0;font-weight:800;font-size:14px;color:var(--ink)}
 .diffs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .diff{border:0;border-radius:14px;background:#fff;padding:10px 4px 8px;cursor:pointer;touch-action:manipulation;display:grid;gap:4px;color:var(--ink);
@@ -392,6 +412,45 @@ button.go.alt:active{box-shadow:0 1px 0 #2f7fb3}
   </div>
 </div>
 
+<!-- RACE WITH FRIENDS -->
+<div class="overlay" id="friends" hidden>
+  <div class="card shopCard frCard">
+    <div class="shopTop">
+      <button class="back" id="frBack" type="button" aria-label="Back"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <h2>With friends</h2><span></span>
+    </div>
+    <p class="frLead">Race your friends on their own phones and tablets.</p>
+    <button class="go" id="frHost" type="button">Start a room</button>
+    <div class="eyebrow">or join a friend's room</div>
+    <div class="frJoin">
+      <input id="frCode" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000" aria-label="Room number">
+      <button class="go alt" id="frJoinBtn" type="button">Join</button>
+    </div>
+    <p class="frErr" id="frErr" role="alert" hidden></p>
+  </div>
+</div>
+
+<!-- RACE ROOM (LOBBY) -->
+<div class="overlay" id="lobby" hidden>
+  <div class="card shopCard lbCard">
+    <div class="shopTop">
+      <button class="back" id="lbLeave" type="button" aria-label="Leave the room"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <h2>Room <span id="lbCode">0000</span></h2><span></span>
+    </div>
+    <div class="lbShare"><span>Tell your friends this room number</span><button class="soft" id="lbShare" type="button">Share invite</button></div>
+    <ol class="lbList" id="lbList"></ol>
+    <div class="roNext" id="lbHostPick">
+      <div class="eyebrow">Track</div>
+      <div class="tracks" id="lbTracks" role="radiogroup" aria-label="Track"></div>
+      <div class="eyebrow">How fast are the computer penguins?</div>
+      <div class="diffs" id="lbDiffs" role="radiogroup" aria-label="How fast are the computer penguins"></div>
+    </div>
+    <div class="trk lbGuest" id="lbGuest" hidden></div>
+    <p class="trackInfo" id="lbInfo"></p>
+    <button class="go" id="lbStart" type="button">Start race</button>
+  </div>
+</div>
+
 <!-- RACE SETUP -->
 <div class="overlay" id="raceSetup" hidden>
   <div class="card shopCard">
@@ -405,6 +464,7 @@ button.go.alt:active{box-shadow:0 1px 0 #2f7fb3}
     <div class="eyebrow">How fast are the others?</div>
     <div class="diffs" id="diffs" role="radiogroup" aria-label="Difficulty"></div>
     <button class="go" id="raceGo" type="button">Start race</button>
+    <button class="soft" id="raceFriends" type="button" hidden>Race with friends</button>
   </div>
 </div>
 
@@ -1071,7 +1131,7 @@ function resetPose(){
   lane=1;px=0;py=STAND_Y;vy=0;grounded=true;invuln=0;player.visible=true;
   player.rotation.set(0,0,0);rig.rotation.set(0,0,0);pose.rotation.set(0,0,0);
 }
-function show(id){['start','about','shop','over','prize','raceSetup','raceOver'].forEach(k=>$(k).hidden=k!==id);
+function show(id){['start','about','shop','over','prize','raceSetup','raceOver','friends','lobby'].forEach(k=>$(k).hidden=k!==id);
   $('hud').hidden=id!==null||race.on;$('raceHud').hidden=id!==null||!race.on;}
 const FISH_SVG='<svg class="fi" viewBox="0 0 24 14" aria-hidden="true"><path d="M1.5 7C4.5 1.8 11.5.8 16.5 4.6L22 .8v12.4l-5.5-3.8C11.5 13.2 4.5 12.2 1.5 7Z" fill="#4f9fd3"/><circle cx="6.6" cy="6" r="1.3" fill="#16324a"/></svg>';
 function updateHome(){
@@ -1079,6 +1139,7 @@ function updateHome(){
   $('homeBestRun').hidden=!best;$('homeBestN').textContent=best;$('homeBank').textContent=bank;
 }
 function goHome(){
+  if(net.on)netLeave();
   if(race.on)endRaceMode();
   clearWorld();resetPose();endPreview();state='menu';speed=0;
   updateHome();show('start');
@@ -1671,8 +1732,9 @@ function buildRaceWorld(tr){
 
 /* ---------- racers ---------- */
 const rivalCache={};
-function makeRacerModel(id){
-  if(rivalCache[id])return rivalCache[id];
+function makeRacerModel(id,key=id,hatId='none'){
+  const ck=id+'|'+key+'|'+hatId;
+  if(rivalCache[ck])return rivalCache[ck];
   const k=SKINS[id],clone=model.clone(true);
   const orig=[],copy=[];model.traverse(o=>orig.push(o));clone.traverse(o=>copy.push(o));
   const map=new Map(orig.map((o,i)=>[o,copy[i]]));
@@ -1687,8 +1749,12 @@ function makeRacerModel(id){
   vis(fildaOnly,!cr);vis(krParts,cr);vis(solidLegs,!cr&&!split);vis(splitLegs,!cr&&split);
   vis([band,dome],!cr&&!fire);vis(fireParts,fire);
   vis([ovalMesh],k.oval!=null);vis(Object.values(hatMeshes),false);
+  // a friend's penguin wears their hat
+  const hm=hatId!=='none'&&hatMeshes[hatId]&&map.get(hatMeshes[hatId]);
+  if(hm){hm.visible=true;hm.position.y=cr?KR_HAT_Y:fire?HAT_Y_FIRE:HAT_Y_FILDA;hm.scale.setScalar(1);
+    if(hatId==='crown'&&cr){hm.position.y=.2;hm.scale.setScalar(.78);}}
   const obj=new THREE.Group(),r=new THREE.Group(),ps=new THREE.Group();obj.add(r);r.add(ps);ps.add(clone);
-  return rivalCache[id]={obj,rig:r,pose:ps,headPivot:map.get(headPivot),arms:arms.map(a=>map.get(a))};
+  return rivalCache[ck]={obj,rig:r,pose:ps,headPivot:map.get(headPivot),arms:arms.map(a=>map.get(a))};
 }
 
 /* ---------- race state, saved progress ---------- */
@@ -1766,9 +1832,10 @@ radioNav($('diffs'),Object.keys(DIFF),()=>race.diff,pickDiff);
 function newRacer(base,id,i,p,d){
   return Object.assign(base,{id,name:SKINS[id].name,p,d,vd:0,v:0,y:0,vy:0,air:false,flop:0,boostT:0,spinT:0,bumpT:0,plan:{},wobT:0,wobD:0,done:false});
 }
-function startRace(trackId){
+function startRace(trackId,mp){
   if(typeof trackId==='string')race.trackId=trackId;
-  if(!isUnlocked(race.trackId))return;
+  if(!mp&&!isUnlocked(race.trackId))return;
+  race.mp=!!mp;if(mp)race.diff=mp.diff;
   clearWorld();resetPose();endPreview();
   const {tr,w}=getTrack(race.trackId);race.track=tr;race.world=w;
   camera.clearViewOffset();camera.zoom=1;frameOff.x=frameOff.y=0;frameOff.z=1;
@@ -1781,10 +1848,26 @@ function startRace(trackId){
   race.racers.forEach(r=>{if(!r.isMe)raceGroup.remove(r.obj);});
   const D=DIFF[race.diff],ids=rivalIds();
   const grid=[[-3,2.6],[-3,-2.6],[-8,2.6],[-8,-2.6]];
-  race.racers=ids.map((id,i)=>{const m=makeRacerModel(id);raceGroup.add(m.obj);
-    return newRacer({...m,isMe:false,maxV:PLAYER_V*D.speeds[i],pref:[-1.4,1.4,0][i]},id,i,grid[i][0],grid[i][1]);});
-  race.me=newRacer({obj:player,rig,pose,headPivot,arms,isMe:true,maxV:PLAYER_V,pref:0},skin,3,grid[3][0],grid[3][1]);
-  race.racers.push(race.me);
+  if(!mp){
+    race.racers=ids.map((id,i)=>{const m=makeRacerModel(id);raceGroup.add(m.obj);
+      return newRacer({...m,isMe:false,maxV:PLAYER_V*D.speeds[i],pref:[-1.4,1.4,0][i]},id,i,grid[i][0],grid[i][1]);});
+    race.me=newRacer({obj:player,rig,pose,headPivot,arms,isMe:true,maxV:PLAYER_V,pref:0},skin,3,grid[3][0],grid[3][1]);
+    race.racers.push(race.me);
+  }else{
+    // friends take their places on the grid; computer penguins fill the empty ones (run by the host)
+    const used=new Set(mp.players.map(p=>p.skin)),aiSkins=RIVAL_ORDER.filter(id=>!used.has(id));
+    race.racers=[];let ai=0;
+    for(let slot=0;slot<4;slot++){
+      const h=mp.players.find(p=>p.slot===slot),[gp,gd]=grid[slot];
+      if(h&&h.id===net.you){race.me=newRacer({obj:player,rig,pose,headPivot,arms,isMe:true,maxV:PLAYER_V,pref:0,nid:h.id},skin,slot,gp,gd);race.racers.push(race.me);}
+      else if(h){const m=makeRacerModel(h.skin,'net'+slot,h.hat);raceGroup.add(m.obj);
+        race.racers.push(newRacer({...m,isMe:false,remote:true,human:true,nid:h.id,maxV:PLAYER_V,pref:0},h.skin,slot,gp,gd));}
+      else{const k=ai++,id=aiSkins[k%aiSkins.length],m=makeRacerModel(id,'ai'+k);raceGroup.add(m.obj);
+        race.racers.push(newRacer({...m,isMe:false,ai:true,remote:mp.host!==net.you,nid:'ai'+k,maxV:PLAYER_V*D.speeds[Math.min(2,k)],pref:[-1.4,1.4,0][k%3]},id,slot,gp,gd));}
+    }
+    const names=netNames(race.racers.map(r=>({skin:r.id})));race.racers.forEach((r,i)=>r.name=names[i]);
+    race.count=Math.max(.7,(mp.startAt-netNow())/1000);
+  }
   player.rotation.set(0,0,0);rig.rotation.set(0,Math.PI,0);pose.rotation.set(0,0,0);
   race.racers.forEach(r=>poseRacer(r,0));
   snapRaceCam();buildMinimap();
@@ -1794,7 +1877,7 @@ function startRace(trackId){
   race.hintTimer=setTimeout(()=>{h.style.opacity='0';setTimeout(()=>h.hidden=true,700);},6000);
 }
 function endRaceMode(){
-  race.on=false;race.phase='';raceGroup.visible=false;endless.visible=true;applyEnv(ENV0);camera.far=220;setSong('menu');
+  race.on=false;race.mp=false;race.phase='';net.snap.clear();raceGroup.visible=false;endless.visible=true;applyEnv(ENV0);camera.far=220;setSong('menu');
   race.racers.forEach(r=>{if(!r.isMe)raceGroup.remove(r.obj);});race.racers=[];
   $('raceHint').hidden=true;$('countdown').hidden=true;$('toast').hidden=true;
   sun.position.set(7,14,8);sun.target.position.set(0,0,-6);
@@ -1862,8 +1945,10 @@ function aiSteer(r,tr,dt){
 /* ---------- per-frame race update ---------- */
 const _p=V(),_t=V(),_n=V(),_c=V();
 function rubber(r){
-  if(r.isMe||race.me.done)return 1;
-  const D=DIFF[race.diff],gap=r.p-race.me.p;
+  if(r.isMe||r.human)return 1;
+  // computer penguins stay near you (with friends: near the friends' average)
+  const ref=race.mp?humansAvgP():(race.me.done?null:race.me.p);if(ref==null)return 1;
+  const D=DIFF[race.diff],gap=r.p-ref;
   return gap>0?1-Math.min(D.slow[1],gap*D.slow[0]):1+Math.min(D.catchUp[1],-gap*D.catchUp[0]);
 }
 function raceUpdate(dt){
@@ -1871,7 +1956,8 @@ function raceUpdate(dt){
   if(race.phase==='count'){
     const before=Math.ceil(race.count-.6);race.count-=dt;const now=Math.ceil(race.count-.6);
     const cd=$('countdown');
-    if(race.count>.6){cd.hidden=false;if(now!==before||cd.textContent===''){cd.textContent=String(now);cd.classList.remove('pop');void cd.offsetWidth;cd.classList.add('pop');}}
+    if(race.count>3.6){cd.hidden=true;}
+    else if(race.count>.6){cd.hidden=false;if(now!==before||cd.textContent===''){cd.textContent=String(now);cd.classList.remove('pop');void cd.offsetWidth;cd.classList.add('pop');}}
     else if(race.count>0){if(cd.textContent!=='GO!'){cd.textContent='GO!';cd.classList.remove('pop');void cd.offsetWidth;cd.classList.add('pop');}}
     if(race.count<=0){race.phase='race';race.t=0;}
   }else if(race.phase==='race'&&race.t>.8)$('countdown').hidden=true;
@@ -1882,6 +1968,7 @@ function raceUpdate(dt){
   for(const r of race.racers){
     if(going)r.flop=Math.min(1,r.flop+dt/.35);
     if(!going){poseRacer(r,dt);continue;}
+    if(r.remote){applyRemote(r);if(!r.done&&r.p>=RACE_LAPS*tr.L){r.done=true;if(!race.finishOrder.includes(r))race.finishOrder.push(r);}continue;}
     const prevS=mod(r.p,tr.L),k=curvAt(tr,prevS),edge=edgeAt(tr,prevS);
     // steering
     const ai=!r.isMe||r.done;
@@ -1918,11 +2005,13 @@ function raceUpdate(dt){
     if(low&&r.spinT<=0)for(const h of w.hazards){if(Math.abs(sDiff(tr,h.s,s))<h.r+.7&&Math.abs(h.d-r.d)<h.r+.6){
       r.spinT=.9;r.v=Math.min(r.v,9);r.boostT=0;if(r.isMe){shake=.4;toast('Bonk!',.8);}break;}}
     // laps / finish
-    if(!r.done&&r.p>=RACE_LAPS*tr.L){r.done=true;race.finishOrder.push(r);if(r.isMe)finishRace();}
+    if(!r.done&&r.p>=RACE_LAPS*tr.L){r.done=true;race.finishOrder.push(r);if(race.mp)netSend({t:'finish',id:r.nid});if(r.isMe)finishRace();}
   }
   // penguins bump each other sideways
   const rs=race.racers;
-  for(let i=0;i<rs.length;i++)for(let j=i+1;j<rs.length;j++){const a=rs[i],b=rs[j];
+  if(race.mp&&going)netTick(dt);
+  // (in races with friends penguins pass through each other: bumps can't be fair over the internet)
+  if(!race.mp)for(let i=0;i<rs.length;i++)for(let j=i+1;j<rs.length;j++){const a=rs[i],b=rs[j];
     if(Math.abs(a.p-b.p)<1.7&&Math.abs(a.d-b.d)<1.5&&Math.abs(a.y-b.y)<1){const push=(1.5-Math.abs(a.d-b.d))/2,sg=a.d>=b.d?1:-1;a.d+=sg*push;b.d-=sg*push;
       const back=a.p<b.p?a:b;back.v*=.995;}}
   for(const r of rs)poseRacer(r,dt);
@@ -2001,6 +2090,11 @@ function finishRace(){
   race.phase='done';race.doneT=0;
   const place=placeOf(race.me);race.place=place;
   toast(place===1?'You won!':ORD[place-1]+' place!',2);
+  if(race.mp){race.settled=false;return;} // the server's finishing order decides; settled on the results screen
+  settleRace(place);
+}
+function settleRace(place){
+  race.place=place;race.settled=true;
   race.bonus=PLACE_BONUS[place-1];bank+=race.bonus;saveBank();
   const i=TRACK_IDS.indexOf(race.trackId),next=TRACK_IDS[i+1],wasOpen=next&&isUnlocked(next);
   const key=race.trackId+':'+race.diff;
@@ -2008,17 +2102,24 @@ function finishRace(){
   if(race.newBest){raceBest[key]=place;saveRaceBest();}
   race.unlocked=next&&!wasOpen&&isUnlocked(next)?next:null;
 }
+function raceOrder(){return[...race.finishOrder,...race.racers.filter(r=>!race.finishOrder.includes(r)).sort((a,b)=>b.p-a.p)];}
+function renderRoList(){
+  $('roList').innerHTML=raceOrder().map((r,i)=>`<li class="${r.isMe?'me':''}"><span class="pl">${ORD[i]}</span><i style="background:${DOT[r.id]}"></i><span>${r.isMe?r.name+' (you)':r.name}</span></li>`).join('');
+}
 function showRaceOver(){
-  const order=[...race.finishOrder,...race.racers.filter(r=>!r.done).sort((a,b)=>b.p-a.p)];
+  if(race.mp&&!race.settled){const i=raceOrder().indexOf(race.me);settleRace(i>=0?i+1:placeOf(race.me));}
   race.lastTrack=race.trackId;
-  $('roEyebrow').textContent=TRACKS[race.trackId].name+' · '+DIFF[race.diff].name;
+  $('roEyebrow').textContent=TRACKS[race.trackId].name+' · '+(race.mp?'With friends':DIFF[race.diff].name);
   $('roTitle').textContent=race.place===1?'You won!':'You came '+ORD[race.place-1];
-  $('roList').innerHTML=order.map((r,i)=>`<li class="${r.isMe?'me':''}"><span class="pl">${ORD[i]}</span><i style="background:${DOT[r.id]}"></i><span>${r.isMe?r.name+' (you)':r.name}</span></li>`).join('');
+  renderRoList();
+  $('raceOver').classList.toggle('mp',race.mp);
+  $('roAgain').textContent=race.mp?'Back to room':'Race again';$('roAgain').className='go';$('roAgain').removeAttribute('aria-disabled');
+  $('roHome').textContent=race.mp?'Leave':'Home';
   $('roFish').textContent=race.fish;$('roBonus').textContent='+'+race.bonus;$('roBank').textContent=bank;
   const nb=$('roNew');
   if(race.unlocked){nb.hidden=false;nb.textContent='New track unlocked: '+TRACKS[race.unlocked].name+'!';}
   else{nb.hidden=!race.newBest;nb.textContent=race.place===1?'Gold on '+DIFF[race.diff].name+'!':'New best on '+DIFF[race.diff].name+'!';}
-  renderRaceNext();
+  if(!race.mp)renderRaceNext();
   show('raceOver');$('raceOver').querySelector('.roCard').scrollTop=0;
   setTimeout(()=>{if(lastKey)$('roAgain').focus({preventScroll:true});else if(document.activeElement)document.activeElement.blur();},50);
 }
@@ -2043,9 +2144,174 @@ radioNav($('roDiffs'),Object.keys(DIFF),()=>race.diff,pickNextDiff);
 $('raceBtn').addEventListener('click',openRaceSetup);
 $('raceBack').addEventListener('click',goHome);
 $('raceGo').addEventListener('click',()=>{if(isUnlocked(race.trackId))startRace();});
-$('roAgain').addEventListener('click',()=>{if(isUnlocked(race.trackId))startRace();});
+$('roAgain').addEventListener('click',()=>{if(race.mp)return backToLobby();if(isUnlocked(race.trackId))startRace();});
 $('roHome').addEventListener('click',goHome);
 $('raceQuit').addEventListener('click',goHome);
+
+/* ================= RACE WITH FRIENDS =================
+   Talks to the Go Filda race server (the server/ folder, running on Cloudflare).
+   One player starts a room and gets a 4-digit number; friends join with it (or an invite link).
+   Every device runs its own penguin and sends where it is 10 times a second; the room's host
+   also runs the computer penguins for everyone. The server decides the finishing order. */
+// The race server's address. Fill this in after deploying the server (see server/README.md).
+const RACE_SERVER='';
+const net={ws:null,on:false,code:'',mode:'',you:'',host:'',players:[],phase:'',track:'meadow',diff:'easy',
+  offset:0,rtt:1e9,order:[],snap:new Map(),sendT:0,tries:0,leaving:false};
+const netNow=()=>Date.now()+net.offset;
+function netSend(m){if(net.ws&&net.ws.readyState===1)net.ws.send(JSON.stringify(m));}
+const NET_ERR={nobody:"There's no room with that number. Check it with your friend.",full:'That room is full. 4 players can race at once.',
+  racing:"They're racing right now. Try again when the race ends.",lost:'Lost the connection to the room.',offline:"Can't reach the race server. Check the internet connection."};
+
+function openFriends(code){
+  state='raceSetup';show('friends');$('frErr').hidden=true;
+  if(code)$('frCode').value=code;
+  setTimeout(()=>(code?$('frJoinBtn'):$('frHost')).focus({preventScroll:true}),50);
+}
+function friendsError(key){
+  netClose();
+  if(race.on){toast(NET_ERR[key]||NET_ERR.lost,2.5);return;} // keep racing; the results screen offers Leave
+  openFriends();const e=$('frErr');e.textContent=NET_ERR[key]||NET_ERR.lost;e.hidden=false;
+}
+function netConnect(mode,code){
+  netClose();
+  net.mode=mode;net.code=code;net.you='';net.players=[];net.phase='';net.order=[];net.rtt=1e9;net.leaving=false;
+  const url=RACE_SERVER.replace(/^http/,'ws').replace(/\/$/,'')+'/room/'+code+'?mode='+mode+'&skin='+encodeURIComponent(skin)+'&hat='+encodeURIComponent(hat);
+  let ws;try{ws=new WebSocket(url);}catch(e){return friendsError('offline');}
+  net.ws=ws;net.on=true;
+  $('frHost').disabled=$('frJoinBtn').disabled=true;
+  ws.onopen=()=>{for(let i=0;i<6;i++)setTimeout(()=>netSend({t:'ping',c:Date.now()}),i*150);};
+  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(er){return;}netMessage(m);};
+  ws.onclose=()=>{$('frHost').disabled=$('frJoinBtn').disabled=false;
+    if(net.ws!==ws)return;const wasIn=!!net.you;net.ws=null;net.on=false;
+    if(!net.leaving)friendsError(wasIn?'lost':'offline');};
+}
+function netClose(){net.leaving=true;if(net.ws){try{net.ws.close();}catch(e){}}net.ws=null;net.on=false;
+  $('frHost').disabled=$('frJoinBtn').disabled=false;}
+function netLeave(){netClose();net.you='';net.players=[];}
+
+function netMessage(m){
+  switch(m.t){
+    case 'welcome':net.you=m.you;net.offset=m.now-Date.now();break;
+    case 'pong':{const now=Date.now(),rtt=now-m.c;if(rtt<net.rtt){net.rtt=rtt;net.offset=m.s-(m.c+rtt/2);}break;}
+    case 'error':
+      if(m.reason==='taken'&&net.mode==='host'&&net.tries++<6){net.leaving=true;return netHost();}
+      net.leaving=true;friendsError(m.reason);break;
+    case 'room':
+      net.host=m.host;net.players=m.players;net.phase=m.phase;net.track=m.track;net.diff=m.diff;
+      if(!race.on&&$('raceOver').hidden)showLobby();else if(!$('lobby').hidden)renderLobby();
+      break;
+    case 'go':
+      net.host=m.host;net.players=m.players;net.order=[];net.snap.clear();
+      startRace(m.track,{players:m.players,startAt:m.startAt,host:m.host,diff:m.diff});
+      break;
+    case 'pos':
+      if(!race.on||!race.mp)break;
+      for(const s of m.s){let b=net.snap.get(s.id);if(!b)net.snap.set(s.id,b=[]);b.push({...s,at:performance.now()});if(b.length>12)b.shift();}
+      break;
+    case 'order':
+      net.order=m.ids;
+      if(race.on&&race.mp){race.finishOrder=m.ids.map(id=>race.racers.find(r=>r.nid===id)).filter(Boolean);
+        if(!$('raceOver').hidden)renderRoList();}
+      break;
+    case 'gone':{
+      net.host=m.host;
+      if(race.on&&race.mp){const r=race.racers.find(x=>x.nid===m.id);
+        if(r&&r.human){raceGroup.remove(r.obj);race.racers.splice(race.racers.indexOf(r),1);buildMinimap();toast(r.name+' left',1.6);}
+        // the new host takes over the computer penguins from where they are
+        if(m.host===net.you)race.racers.forEach(x=>{if(x.ai&&x.remote){x.remote=false;x.plan={};}});}
+      break;}
+  }
+}
+function netHost(){netConnect('host',String(1000+Math.floor(Math.random()*9000)));}
+function netJoin(){
+  const code=$('frCode').value.replace(/\D/g,'');
+  if(code.length!==4){const e=$('frErr');e.textContent='Type the 4-digit room number.';e.hidden=false;$('frCode').focus();return;}
+  netConnect('join',code);
+}
+
+/* ---------- lobby ---------- */
+const isNetHost=()=>net.host&&net.host===net.you;
+function showLobby(){
+  if(race.on)endRaceMode();
+  clearWorld();resetPose();endPreview();state='raceSetup';speed=0;
+  show('lobby');renderLobby();
+  if(net.track)preloadSong(TRACKS[net.track].theme);
+}
+function netNames(list){ // two of the same penguin get a number
+  const seen={};return list.map(p=>{const n=SKINS[p.skin].name;seen[n]=(seen[n]||0)+1;return seen[n]>1?n+' '+seen[n]:n;});
+}
+function renderLobby(){
+  $('lbCode').textContent=net.code;
+  const names=netNames(net.players);
+  let rows='';
+  for(let slot=0;slot<4;slot++){const i=net.players.findIndex(p=>p.slot===slot);
+    if(i<0){rows+=`<li class="empty"><i></i><span>Computer penguin</span><span class="tg"></span></li>`;continue;}
+    const p=net.players[i],tags=[p.id===net.you?'You':'',p.id===net.host?'Host':''].filter(Boolean).join(' · ');
+    rows+=`<li class="${p.id===net.you?'me':''}"><i style="background:${DOT[p.skin]||'#888'}"></i><span>${names[i]}</span><span class="tg">${tags}</span></li>`;}
+  $('lbList').innerHTML=rows;
+  const host=isNetHost(),busy=net.phase==='racing';
+  $('lbHostPick').hidden=!host;$('lbGuest').hidden=host;
+  if(host){
+    $('lbTracks').innerHTML=trackCardsHTML(net.track);
+    $('lbDiffs').innerHTML=Object.entries(DIFF).map(([d,D])=>`<button class="diff" type="button" role="radio" aria-checked="${d===net.diff}" tabindex="${d===net.diff?0:-1}" data-id="${d}"><span class="nm">${D.name}</span></button>`).join('');
+  }else{
+    $('lbGuest').innerHTML=`${thumbSVG(net.track)}<div><b>${TRACKS[net.track].name}</b><span>${DIFF[net.diff].name} computer penguins · 3 laps</span></div>`;
+  }
+  const hostName=names[net.players.findIndex(p=>p.id===net.host)]||'the host';
+  const lock=host&&!isUnlocked(net.track);
+  $('lbInfo').textContent=busy?'Waiting for everyone to finish the last race…':
+    lock?lockText(net.track):host?(net.players.length<2?'Waiting for friends to join. You can also start now.':'Empty places race as computer penguins.'):'Waiting for '+hostName+' to start the race';
+  const go=$('lbStart');go.hidden=!host;
+  if(busy||lock){go.className='go cant';go.setAttribute('aria-disabled','true');}else{go.className='go';go.removeAttribute('aria-disabled');}
+}
+function lobbySettings(track,diff){if(!isNetHost())return;netSend({t:'settings',track,diff});}
+$('lbTracks').addEventListener('click',e=>{const b=e.target.closest('.tcard');if(b)lobbySettings(b.dataset.id,net.diff);});
+$('lbDiffs').addEventListener('click',e=>{const b=e.target.closest('.diff');if(b)lobbySettings(net.track,b.dataset.id);});
+radioNav($('lbTracks'),TRACK_IDS,()=>net.track,t=>lobbySettings(t,net.diff));
+radioNav($('lbDiffs'),Object.keys(DIFF),()=>net.diff,d=>lobbySettings(net.track,d));
+$('lbStart').addEventListener('click',()=>{if(!isNetHost()||net.phase!=='lobby'||!isUnlocked(net.track))return;netSend({t:'start'});});
+$('lbLeave').addEventListener('click',()=>{netLeave();openRaceSetup();});
+$('lbShare').addEventListener('click',async()=>{
+  const link=location.origin+location.pathname+'#race='+net.code,text='Race me in Go Filda! Room '+net.code;
+  try{if(navigator.share){await navigator.share({title:'Go Filda',text,url:link});return;}}catch(e){return;}
+  try{await navigator.clipboard.writeText(link);$('lbShare').textContent='Link copied!';setTimeout(()=>$('lbShare').textContent='Share invite',1800);}catch(e){}
+});
+$('raceFriends').hidden=!RACE_SERVER;
+$('raceFriends').addEventListener('click',()=>openFriends());
+$('frBack').addEventListener('click',()=>{netLeave();openRaceSetup();});
+$('frHost').addEventListener('click',()=>{net.tries=0;netHost();});
+$('frJoinBtn').addEventListener('click',netJoin);
+$('frCode').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,4);$('frErr').hidden=true;});
+$('frCode').addEventListener('keydown',e=>{if(e.key==='Enter')netJoin();});
+// invite links: filda.uk/#race=1234 opens the join screen with the number filled in
+function checkInvite(){const m=location.hash.match(/race=(\d{4})/);
+  if(!m||!RACE_SERVER)return;history.replaceState(null,'',location.pathname+location.search);
+  if(race.on||net.on)return;setTimeout(()=>openFriends(m[1]),300);}
+checkInvite();window.addEventListener('hashchange',checkInvite);
+
+/* ---------- during a race with friends ---------- */
+// where another device's penguin was 150 ms ago, smoothed between its updates
+function applyRemote(r){
+  const b=net.snap.get(r.nid);if(!b||!b.length)return;
+  const rt=performance.now()-150;let a=null,c=null;
+  for(let i=b.length-1;i>=0;i--){if(b[i].at<=rt){a=b[i];c=b[i+1]||null;break;}}
+  if(!a){a=b[0];c=null;}
+  let s=a;
+  if(c){const k=(rt-a.at)/Math.max(1,c.at-a.at);s={...c,p:a.p+(c.p-a.p)*k,d:a.d+(c.d-a.d)*k,y:a.y+(c.y-a.y)*k};}
+  else{const ex=Math.min(.35,(rt-a.at)/1000);if(ex>0)s={...a,p:a.p+a.v*ex};}
+  // drawn 0.15 s in the past for smoothness, so move it on by its speed to where it is now
+  r.p=s.p+s.v*.15;r.d=s.d;r.y=s.y;r.v=s.v;r.vd=s.vd||0;r.vy=s.vy||0;r.air=!!s.a;r.spinT=s.sp||0;r.boostT=s.b?1:0;
+}
+function netState(r){return{id:r.nid,p:+r.p.toFixed(2),d:+r.d.toFixed(2),y:+r.y.toFixed(2),v:+r.v.toFixed(1),vd:+r.vd.toFixed(1),vy:+r.vy.toFixed(1),
+  a:r.air?1:0,sp:+r.spinT.toFixed(2),b:r.boostT>0?1:0};}
+function netTick(dt){
+  net.sendT-=dt;if(net.sendT>0)return;net.sendT=.1;
+  const s=[netState(race.me)];
+  if(isNetHost())race.racers.forEach(r=>{if(r.ai&&!r.remote)s.push(netState(r));});
+  netSend({t:'pos',s});
+}
+function humansAvgP(){let n=0,t=0;race.racers.forEach(r=>{if((r.isMe||r.human)&&!r.done){n++;t+=r.p;}});return n?t/n:null;}
+function backToLobby(){if(!net.on){goHome();return;}showLobby();}
 
 /* ---------- loop ---------- */
 const clock=new THREE.Clock();
