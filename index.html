@@ -2173,11 +2173,12 @@ function update(dt){
   sun.position.set(px+7,14,8);sun.target.position.set(px,0,-6);
   frameCharacter(dt);
 }
-/* Home and shop: move and size the view so the penguin (and his hat) stands in the part of the
-   screen the menu card doesn't cover: above it on phones, to its left on wide screens. */
+/* Shop only: move and size the view so the penguin (and his hat) stands where the shop card
+   doesn't cover him: above it, or beside it when there's more room there. The home screen keeps
+   him centred. */
 const frameOff={x:0,y:0,z:1},_fa=new THREE.Vector3(),_fb=new THREE.Vector3();
 function freeRects(W,H){
-  const card=document.querySelector('#start:not([hidden]) .card,#shop:not([hidden]) .card');
+  const card=document.querySelector('#shop:not([hidden]) .card');
   if(!card)return [];
   const r=card.getBoundingClientRect();
   return [{x0:12,y0:14,x1:W-12,y1:r.top-6},            // above the card
@@ -2187,7 +2188,7 @@ function frameCharacter(dt){
   const W=host.clientWidth||innerWidth,H=host.clientHeight||innerHeight;
   let tx=0,ty=0,tz=1;
   camera.clearViewOffset();camera.zoom=1;camera.updateProjectionMatrix();camera.updateMatrixWorld();
-  if((state==='menu'||state==='shop')&&!race.on){
+  if(state==='shop'&&!race.on){
     _fa.set(player.position.x,0,0).project(camera);_fb.set(player.position.x,3.5,0).project(camera);
     const cx0=(_fa.x+1)/2*W,ay=(1-_fa.y)/2*H,by=(1-_fb.y)/2*H,h0=Math.max(1,ay-by),cy0=(ay+by)/2;
     let best=null,bz=0;
