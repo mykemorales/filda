@@ -349,6 +349,7 @@ button.go.alt:active{box-shadow:0 1px 0 #2f7fb3}
     <section>
       <h3><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5 4.5h14v9H5z" fill="#fff" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5 4.5h3.5V9H5zM12 4.5h3.5V9H12zM8.5 9H12v4.5H8.5zM15.5 9H19v4.5h-3.5z" fill="currentColor"/></svg>Race</h3>
       <p>Race three other penguins for 3 laps. Hold the left or right side of the screen to steer, and slide over rainbow pads to go fast. Finish in the top 3 to unlock the next track: Snowy Meadow, Crystal Cave, then Aurora Night.</p>
+      <p>To race friends on their own phones and tablets, tap <b>Race with friends</b>: one of you starts a room, and the others join with its 4-digit number.</p>
     </section>
     <section>
       <h3><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h5v-5h5v-5h5V5h3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Levels</h3>
@@ -2154,7 +2155,7 @@ $('raceQuit').addEventListener('click',goHome);
    Every device runs its own penguin and sends where it is 10 times a second; the room's host
    also runs the computer penguins for everyone. The server decides the finishing order. */
 // The race server's address. Fill this in after deploying the server (see server/README.md).
-const RACE_SERVER='';
+const RACE_SERVER='https://filda-race.mentiondesign.workers.dev';
 const net={ws:null,on:false,code:'',mode:'',you:'',host:'',players:[],phase:'',track:'meadow',diff:'easy',
   offset:0,rtt:1e9,order:[],snap:new Map(),sendT:0,tries:0,leaving:false};
 const netNow=()=>Date.now()+net.offset;
