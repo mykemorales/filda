@@ -1,5 +1,5 @@
 /*
-  Go Filda race server.
+  Filda Go race server.
   One "room" per 4-digit race code. Each room is a Cloudflare Durable Object that holds the
   WebSocket connections of up to 4 players, keeps the lobby list, picks the start time,
   passes each penguin's position on to the others and decides the finishing order.
@@ -10,7 +10,7 @@ import { DurableObject } from "cloudflare:workers";
 const MAX_PLAYERS = 4;
 const TRACKS = ["meadow", "cave", "night"];
 const DIFFS = ["easy", "medium", "hard"];
-const SKINS = ["filda", "beba", "dyda", "birn", "kristalik", "rainbow"];
+const SKINS = ["filda", "beba", "dyda", "birn", "kristalik", "rainbow", "gold", "emerald", "diamond"];
 const HATS = ["none", "tophat", "bunny", "alien", "pumpkin", "tree", "crown"];
 const COUNTDOWN_MS = 4500;      // time from "Start" to GO, covers slow connections + the 3-2-1
 const RACE_TIMEOUT_MS = 6 * 60 * 1000;
@@ -31,7 +31,7 @@ export default {
       const stub = env.RACE_ROOM.get(env.RACE_ROOM.idFromName("room-" + m[1]));
       return stub.fetch(request);
     }
-    return new Response("Go Filda race server is running.", { headers: { "content-type": "text/plain; charset=utf-8", ...cors } });
+    return new Response("Filda Go race server is running.", { headers: { "content-type": "text/plain; charset=utf-8", ...cors } });
   },
 };
 

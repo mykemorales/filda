@@ -1,10 +1,10 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Go Filda</title>
+<title>Filda Go</title>
 <meta name="theme-color" content="#cfe8f3">
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="apple-mobile-web-app-title" content="Go Filda">
+<meta name="apple-mobile-web-app-title" content="Filda Go">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -58,6 +58,7 @@ body{
 #start .card{gap:10px;padding:18px 20px}
 #start h1{font-size:44px}
 #start h1.logo{font-size:56px}
+.logo .gap{display:inline-block;width:.3em}
 .logo{font-family:'Lilita One',var(--display);font-weight:400;letter-spacing:.02em;padding:4px 0 8px;white-space:nowrap}
 .logo i{font-style:normal;display:inline-block;color:var(--c);-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;
   text-shadow:0 5px 0 var(--ink);transform:rotate(var(--r));animation:logoHop 3.2s ease-in-out infinite;animation-delay:calc(var(--n) * .09s)}
@@ -131,6 +132,15 @@ button.back:active{background:rgba(22,50,74,.08)}
 .skins .skin{flex:0 0 64px}
 .skins .skin .nm{font-size:14px;white-space:nowrap}
 .mini.rb{--c:transparent;--b:#f4a81d}
+.mini.gold{--c:transparent;--b:#d99a1a}
+.mini.emerald{--c:transparent;--b:#013d1e}
+.mini.emerald i:not(.ov){background:linear-gradient(115deg,#013d1e 0%,#05793d 30%,#9fe8bf 42%,#05793d 54%,#01361a 100%);background-size:300% 100%;opacity:.88;animation:goldShine 3s ease-in-out infinite}
+.mini.diamond{--c:transparent;--b:#9fd0f0}
+.mini.diamond i:not(.ov){background:linear-gradient(115deg,#bcdcf2 0%,#f4fbff 28%,#ffd6f4 38%,#d4fff1 46%,#fff7c9 52%,#f4fbff 62%,#a9cde8 100%);background-size:300% 100%;opacity:.9;
+  box-shadow:inset 0 0 0 1px rgba(80,130,170,.35);animation:goldShine 2.6s ease-in-out infinite}
+.mini.gold i:not(.ov){background:linear-gradient(115deg,#c98a12 0%,#f2c230 30%,#fff6c2 42%,#f2c230 54%,#b97c0c 100%);background-size:300% 100%;animation:goldShine 3s ease-in-out infinite}
+@keyframes goldShine{0%,40%{background-position:100% 0}100%{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){.mini.gold i,.mini.emerald i,.mini.diamond i{animation:none}}
 .mini.rb i:not(.ov){background:linear-gradient(0deg,#ff4d6d,#ff9f1c,#ffd60a,#3ddc84,#29b6f6,#8e6cf0,#ff4d6d,#ff9f1c,#ffd60a);background-size:100% 400%;animation:rbflow 2.4s linear infinite}
 .mini.rb .lg{background-position-y:0}
 @keyframes rbflow{to{background-position:0 -133.3%}}
@@ -307,7 +317,7 @@ button.go.alt:active{box-shadow:0 1px 0 #2f7fb3}
 @media (prefers-reduced-motion:reduce){.countdown.pop,.toast.pop{animation:none}}
 </style>
 
-<div id="game" aria-label="Go Filda game"></div>
+<div id="game" aria-label="Filda Go game"></div>
 
 <div class="hud" id="hud" hidden>
   <div class="chip"><span id="dist">0</span><small>m</small></div>
@@ -324,7 +334,7 @@ button.go.alt:active{box-shadow:0 1px 0 #2f7fb3}
 <!-- HOME -->
 <div class="overlay" id="start">
   <div class="card">
-    <h1 class="logo" aria-label="Go Filda"><span aria-hidden="true"><i style="--c:#f4a81d;--r:-4deg;--n:0">G</i><i style="--c:#ff7a45;--r:3deg;--n:1">o</i> <i style="--c:#29b6f6;--r:-3deg;--n:2">F</i><i style="--c:#3ddc84;--r:4deg;--n:3">i</i><i style="--c:#a07cf5;--r:-2deg;--n:4">l</i><i style="--c:#ff5c8a;--r:3deg;--n:5">d</i><i style="--c:#ffc83a;--r:-4deg;--n:6">a</i></span></h1>
+    <h1 class="logo" aria-label="Filda Go"><span aria-hidden="true"><i style="--c:#29b6f6;--r:-4deg;--n:0">F</i><i style="--c:#3ddc84;--r:3deg;--n:1">i</i><i style="--c:#a07cf5;--r:-3deg;--n:2">l</i><i style="--c:#ff5c8a;--r:4deg;--n:3">d</i><i style="--c:#ffc83a;--r:-2deg;--n:4">a</i><span class="gap"></span><i style="--c:#f4a81d;--r:3deg;--n:5">G</i><i style="--c:#ff7a45;--r:-4deg;--n:6">o</i></span></h1>
     <div class="homeBest homeStats" id="homeBest" hidden><span id="homeBestRun">Best run <b id="homeBestN">0</b> m</span><span id="homeBankWrap"><svg class="fi" viewBox="0 0 24 14" aria-hidden="true"><path d="M1.5 7C4.5 1.8 11.5.8 16.5 4.6L22 .8v12.4l-5.5-3.8C11.5 13.2 4.5 12.2 1.5 7Z" fill="#4f9fd3"/><circle cx="6.6" cy="6" r="1.3" fill="#16324a"/></svg><b id="homeBank">0</b> fish</span></div>
     <div class="row2">
       <button class="go" id="raceBtn" type="button"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5 4.5h14v9H5z" fill="#fff" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5 4.5h3.5V9H5zM12 4.5h3.5V9H12zM8.5 9H12v4.5H8.5zM15.5 9H19v4.5h-3.5z" fill="currentColor"/></svg>Race</button>
@@ -345,7 +355,7 @@ button.go.alt:active{box-shadow:0 1px 0 #2f7fb3}
       <button class="back" id="aboutBack" type="button" aria-label="Back to home"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <h2 id="aboutTitle">About</h2><span></span>
     </div>
-    <p class="lead">Go Filda is a snowy sliding game starring Filda the penguin. Slide on your belly, catch fish, and steer round snowmen, seals and ice.</p>
+    <p class="lead">Filda Go is a snowy sliding game starring Filda the penguin. Slide on your belly, catch fish, and steer round snowmen, seals and ice.</p>
     <section>
       <h3><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5 4.5h14v9H5z" fill="#fff" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5 4.5h3.5V9H5zM12 4.5h3.5V9H12zM8.5 9H12v4.5H8.5zM15.5 9H19v4.5h-3.5z" fill="currentColor"/></svg>Race</h3>
       <p>Race three other penguins for 3 laps. Hold the left or right side of the screen to steer, and slide over rainbow pads to go fast. Finish in the top 3 to unlock the next track: Snowy Meadow, Crystal Cave, then Aurora Night.</p>
@@ -361,7 +371,7 @@ button.go.alt:active{box-shadow:0 1px 0 #2f7fb3}
     </section>
     <section class="credits">
       <h3>Music</h3>
-      <p>All the music in Go Filda was made for the game: a menu theme and a song for each race track.</p>
+      <p>All the music in Filda Go was made for the game: a menu theme and a song for each race track.</p>
     </section>
   </div>
 </div>
@@ -584,6 +594,9 @@ const SKINS={
   birn:{name:'Bírn',tag:'Fire penguin',build:'fire',head:0xff7417,cap:0xff7417,beak:0x2fbf4a,torso:0xff7417,arms:0xff7417,legIn:0xff7417,legOut:0xff7417,oval:null},
   kristalik:{name:'Kristalík',tag:'Ice breaker',build:'crystal',head:0x7a4cc8,cap:0x7a4cc8,beak:0x3a86d0,torso:0x7a4cc8,arms:0x7a4cc8,legIn:0x7a4cc8,legOut:0x7a4cc8,oval:0x3a86d0},
   rainbow:{name:'Kíka',short:'Kíka',tag:'Colour flow',build:'rainbow',head:WHITE,cap:WHITE,beak:0xf4a81d,torso:WHITE,arms:WHITE,legIn:WHITE,legOut:WHITE,oval:null},
+  gold:{name:'Gold Filda',short:'Gold',tag:'Solid gold',build:'gold',head:0xf2c230,cap:0xf2c230,beak:0xd99a1a,torso:0xf2c230,arms:0xf2c230,legIn:0xf2c230,legOut:0xf2c230,oval:null},
+  emerald:{name:'Emerald Filda',short:'Emerald',tag:'Gemstone',build:'emerald',head:0x046b36,cap:0x046b36,beak:0x013d1e,torso:0x046b36,arms:0x046b36,legIn:0x046b36,legOut:0x046b36,oval:null},
+  diamond:{name:'Diamond Filda',short:'Diamond',tag:'Sparkles',build:'diamond',head:0xe6f4ff,cap:0xe6f4ff,beak:0xbfe3ff,torso:0xe6f4ff,arms:0xe6f4ff,legIn:0xe6f4ff,legOut:0xe6f4ff,oval:null},
 };
 const P={};
 ['head','cap','beak','torso','arms','legIn','legOut','oval'].forEach(k=>{
@@ -591,7 +604,7 @@ const P={};
 });
 P.eye=new THREE.MeshStandardMaterial({color:BLACK,roughness:.5});
 /* ---------- saved in this browser: fish bank + what's been bought ---------- */
-const PRICE={'skin:beba':410,'skin:dyda':410,'skin:birn':410,'skin:kristalik':411,'skin:rainbow':500,'hat:tree':240,'hat:tophat':240,'hat:bunny':240,'hat:alien':240,'hat:pumpkin':240};
+const PRICE={'skin:beba':410,'skin:dyda':410,'skin:birn':410,'skin:kristalik':411,'skin:rainbow':500,'skin:gold':500,'skin:emerald':500,'skin:diamond':500,'hat:tree':240,'hat:tophat':240,'hat:bunny':240,'hat:alien':240,'hat:pumpkin':240};
 let bank=0;try{bank=Math.max(0,parseInt(localStorage.getItem('filda-fish-bank'),10)||0);}catch(e){}
 const owned=new Set(['skin:filda','hat:none']);
 try{(JSON.parse(localStorage.getItem('filda-owned')||'[]')||[]).forEach(k=>owned.add(k));}catch(e){}
@@ -603,7 +616,47 @@ let skin='filda';try{const s=localStorage.getItem('filda-skin');if(SKINS[s]&&isO
 let ovalMesh=null,solidLegs=[],splitLegs=[];
 /* Rainbow Filda: a shader on the standard material paints a rainbow that flows up through the body.
    Colours come from the penguin's own coordinates, so they stay on the body whatever pose he's in. */
-let rbTargets=[],rbMat=null;const rainbowMats=[];
+let rbTargets=[],beakTargets=[],rbMat=null;const rainbowMats=[];
+/* Gold Filda: real metal needs something to reflect, so the gold gets its own little sky:
+   bright snow below, pale sky above and a few soft light panels for highlights. */
+const goldEnv=(()=>{
+  const es=new THREE.Scene();
+  const sky=new THREE.Mesh(new THREE.SphereGeometry(10,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,
+    vertexShader:'varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    // a bright band at the horizon between a deeper sky and dark ground: the contrast is what reads as metal
+    fragmentShader:'varying vec3 v;void main(){float h=v.y;vec3 top=vec3(.78,.8,.84);vec3 band=vec3(1.3);vec3 low=vec3(.14,.1,.07);'+
+      'vec3 c=h>0.?mix(band,top,smoothstep(0.,.3,h)):mix(band,low,smoothstep(0.,-.18,h));'+
+      'c+=vec3(2.)*smoothstep(.985,1.,dot(v,normalize(vec3(.4,.7,.6))));gl_FragColor=vec4(c,1.);}'}));
+  es.add(sky);
+  [[0,6,4,3],[-6,3,-3,2],[5,2,5,2]].forEach(([x,y,z,sz])=>{const l=new THREE.Mesh(new THREE.PlaneGeometry(sz*2,sz),new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide}));
+    l.position.set(x,y,z);l.lookAt(0,0,0);l.material.color.multiplyScalar(2.4);es.add(l);});
+  const pm=new THREE.PMREMGenerator(renderer);const t=pm.fromScene(es,.02).texture;pm.dispose();return t;
+})();
+const goldMat=new THREE.MeshStandardMaterial({color:0xffc83a,metalness:1,roughness:.18,envMap:goldEnv,envMapIntensity:1,emissive:0x2a1800,emissiveIntensity:.25});
+/* Emerald and Diamond Filda: glossy gem materials that let some light through. Their reflection
+   has lots of small bright spots, so the flat faces sparkle as the penguin moves. */
+const gemEnv=(()=>{
+  const es=new THREE.Scene();
+  es.add(new THREE.Mesh(new THREE.SphereGeometry(10,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,
+    vertexShader:'varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    // mostly deep and dark, so the bright glints stand out like facets catching the light
+    fragmentShader:'varying vec3 v;void main(){float h=v.y;vec3 c=h>0.?mix(vec3(.42,.5,.62),vec3(.1,.14,.26),smoothstep(0.,.5,h)):mix(vec3(.42,.5,.62),vec3(.05,.06,.09),smoothstep(0.,-.3,h));gl_FragColor=vec4(c,1.);}'})));
+  const r=(i=>()=>{i=(i*16807)%2147483647;return i/2147483647;})(7);
+  const tints=[0xffffff,0xffffff,0xffffff,0xffd6f4,0xc9fff0,0xfff3b0,0xcfe4ff];
+  for(let k=0;k<34;k++){const a=r()*Math.PI*2,e=(r()-.25)*1.6,sz=.35+r()*.8;
+    const l=new THREE.Mesh(new THREE.PlaneGeometry(sz,sz),new THREE.MeshBasicMaterial({color:tints[k%tints.length],side:THREE.DoubleSide}));
+    l.material.color.multiplyScalar(3+r()*3);l.position.set(Math.cos(a)*Math.cos(e)*8,Math.sin(e)*8,Math.sin(a)*Math.cos(e)*8);l.lookAt(0,0,0);es.add(l);}
+  const pm=new THREE.PMREMGenerator(renderer);const t=pm.fromScene(es,.01).texture;pm.dispose();return t;
+})();
+const emeraldMat=new THREE.MeshPhysicalMaterial({color:0x015a2c,roughness:.05,metalness:0,envMap:gemEnv,envMapIntensity:1.3,clearcoat:1,clearcoatRoughness:.03,
+  transparent:true,opacity:.9,emissive:0x012e17,emissiveIntensity:.35,ior:1.58,specularIntensity:1});
+const emeraldBeakMat=new THREE.MeshPhysicalMaterial({color:0x013d1e,roughness:.08,envMap:gemEnv,envMapIntensity:1.3,clearcoat:1,transparent:true,opacity:.9,emissive:0x04361c,emissiveIntensity:.4});
+const diamondMat=new THREE.MeshPhysicalMaterial({color:0xeef8ff,roughness:.03,metalness:.7,envMap:gemEnv,envMapIntensity:2.4,clearcoat:1,clearcoatRoughness:.02,
+  transparent:true,opacity:.84,emissive:0x0e2236,emissiveIntensity:.2,ior:2.4,specularIntensity:1,iridescence:1,iridescenceIOR:1.8,iridescenceThicknessRange:[250,750]});
+const diamondBeakMat=new THREE.MeshPhysicalMaterial({color:0xbfe3ff,roughness:.04,metalness:.6,envMap:gemEnv,envMapIntensity:2,clearcoat:1,transparent:true,opacity:.85,iridescence:1,emissive:0x1d3a55,emissiveIntensity:.3});
+const SPECIAL_BODY={gold:goldMat,emerald:emeraldMat,diamond:diamondMat},SPECIAL_BEAK={emerald:emeraldBeakMat,diamond:diamondBeakMat};
+const goldBeakMat=new THREE.MeshStandardMaterial({color:0xe39a1c,metalness:1,roughness:.24,envMap:goldEnv,envMapIntensity:1.1,emissive:0x2a1400,emissiveIntensity:.25});
+SPECIAL_BEAK.gold=goldBeakMat;
 function makeRainbowMat(root){
   const u={uTime:{value:0},uInv:{value:new THREE.Matrix4()}};
   const m=new THREE.MeshStandardMaterial({roughness:.42,metalness:.05});
@@ -630,7 +683,8 @@ function applySkin(id){
   // only two-tone legs are built from halves; single-colour legs are one solid piece (no seam)
   const split=k.legIn!==k.legOut;
   solidLegs.forEach(m=>m.visible=!split);splitLegs.forEach(m=>m.visible=split);
-  const rb=k.build==='rainbow';rbTargets.forEach(([m,orig])=>m.material=rb?rbMat:orig);
+  const sp=k.build==='rainbow'?rbMat:SPECIAL_BODY[k.build]||null;rbTargets.forEach(([m,orig])=>m.material=sp||orig);
+  beakTargets.forEach(([m,orig])=>m.material=SPECIAL_BEAK[k.build]||orig);
   onBuild(k.build==='crystal'||k.build==='fire'?k.build:'block');
 }
 applySkin(skin);
@@ -820,9 +874,9 @@ onBuild=b=>{
   hatY=cr?KR_HAT_Y:fire?HAT_Y_FIRE:HAT_Y_FILDA;
   if(typeof setHatY==='function')setHatY();
 };
-// body parts that turn rainbow (eyes and beak keep their colours)
+// body parts that turn rainbow or gold (eyes keep their colour; Gold Filda's beak turns gold too)
 {const body=new Set([P.head,P.cap,P.torso,P.arms,P.legIn,P.legOut]);
-  model.traverse(o=>{if(o.isMesh&&body.has(o.material))rbTargets.push([o,o.material]);});
+  model.traverse(o=>{if(o.isMesh&&body.has(o.material))rbTargets.push([o,o.material]);if(o.isMesh&&o.material===P.beak)beakTargets.push([o,o.material]);});
   rbMat=makeRainbowMat(model);}
 applySkin(skin);
 
@@ -1203,8 +1257,8 @@ function renderSkins(){
     if(k.build==='crystal')return `<button class="skin${lock?' locked':''}" type="button" role="radio" aria-checked="${on}" data-id="${id}" tabindex="${on?0:-1}" aria-label="${k.name}${lock?', costs '+PRICE['skin:'+id]+' fish':''}">
       <svg class="mini kr" viewBox="0 0 46 58" width="46" height="58" aria-hidden="true">${KR_MINI}</svg>
       <span class="nm">${k.name}</span><span class="tag">${tagFor('skin',id,k.tag)}</span></button>`;
-    if(k.build==='rainbow')return `<button class="skin${lock?' locked':''}" type="button" role="radio" aria-checked="${on}" data-id="${id}" tabindex="${on?0:-1}" aria-label="${k.name}${lock?', costs '+PRICE['skin:'+id]+' fish':''}">
-      <span class="mini rb" aria-hidden="true"><i class="ar l"></i><i class="ar r"></i><i class="lg l"></i><i class="lg r"></i><i class="bd"></i><i class="hd"></i></span>
+    if(k.build==='rainbow'||SPECIAL_BODY[k.build])return `<button class="skin${lock?' locked':''}" type="button" role="radio" aria-checked="${on}" data-id="${id}" tabindex="${on?0:-1}" aria-label="${k.name}${lock?', costs '+PRICE['skin:'+id]+' fish':''}">
+      <span class="mini ${k.build==='rainbow'?'rb':k.build}" aria-hidden="true"><i class="ar l"></i><i class="ar r"></i><i class="lg l"></i><i class="lg r"></i><i class="bd"></i><i class="hd"></i></span>
       <span class="nm">${k.short}</span><span class="tag">${tagFor('skin',id,k.tag)}</span></button>`;
     return `<button class="skin${lock?' locked':''}" type="button" role="radio" aria-checked="${on}" data-id="${id}" tabindex="${on?0:-1}" aria-label="${k.name}${lock?', costs '+PRICE['skin:'+id]+' fish':''}">
       <span class="mini${k.build==='fire'?' fire':''}" style="--w:${hex(k.head)};--c:${hex(k.cap)};--a:${hex(k.arms)};--b:${hex(k.beak)};--t:${hex(k.torso)};--li:${hex(k.legIn)};--lo:${hex(k.legOut)}" aria-hidden="true">
@@ -1285,7 +1339,7 @@ updateHome();
 // AudioContext is created and resumed synchronously there; the files load afterwards.
 // Each song lives in audio/ as .ogg and .mp3; sec is its exact loop length.
 const SONGS={
-  menu:{file:'menu-theme',sec:480/7},      // all music made for Go Filda: 32 bars each
+  menu:{file:'menu-theme',sec:480/7},      // all music made for Filda Go: 32 bars each
   meadow:{file:'race-meadow',sec:51.2},
   cave:{file:'race-cave',sec:384/7},
   night:{file:'race-night',sec:1280/21},
@@ -1444,9 +1498,9 @@ const DIFF={
   medium:{name:'Medium',speeds:[.89,.94,.98], slow:[.004,.14],catchUp:[.003,.1], line:.75,boost:.6, miss:.15,wobble:.06},
   hard:  {name:'Hard',  speeds:[.97,1.0,1.03],slow:[.0015,.06],catchUp:[.004,.12],line:1, boost:.9, miss:.04,wobble:.02},
 };
-const DOT={filda:'#16324a',beba:'#3fae4a',dyda:'#f28a1e',birn:'#ff7417',kristalik:'#7a4cc8',rainbow:'#e84393'};
+const DOT={filda:'#16324a',beba:'#3fae4a',dyda:'#f28a1e',birn:'#ff7417',kristalik:'#7a4cc8',rainbow:'#e84393',gold:'#e0b020',emerald:'#04703a',diamond:'#8fd0f5'};
 // the three rivals: the first three of these that you aren't playing as
-const RIVAL_ORDER=['filda','beba','dyda','kristalik','birn','rainbow'];
+const RIVAL_ORDER=['filda','beba','dyda','kristalik','birn','rainbow','gold','emerald','diamond'];
 const rivalIds=()=>RIVAL_ORDER.filter(id=>id!==skin&&SKINS[id]).slice(0,3);
 /* Tracks. Positions along the lap are fractions (0-1); d is sideways (+ left).
    widths: [from,to,full width]  splits: [from,to,half-width of the island in the middle]
@@ -1741,9 +1795,10 @@ function makeRacerModel(id,key=id,hatId='none'){
   const map=new Map(orig.map((o,i)=>[o,copy[i]]));
   const Q={};['head','cap','beak','torso','arms','legIn','legOut','oval'].forEach(p=>{Q[p]=P[p].clone();if(k[p]!=null)Q[p].color.setHex(k[p]);});
   const back=new Map(Object.entries(P).map(([p,m])=>[m,p]));
-  const was=new Map(rbTargets);let rbm=null;
+  const was=new Map([...rbTargets,...beakTargets]),beaks=new Set(beakTargets.map(b=>b[0]));let rbm=null;
   orig.forEach((o,i)=>{const mt=was.get(o)||o.material;if(!o.isMesh||!back.has(mt)||!Q[back.get(mt)])return;
-    if(k.build==='rainbow'&&was.has(o)){rbm=rbm||makeRainbowMat(clone);copy[i].material=rbm;}else copy[i].material=Q[back.get(mt)];});
+    if(SPECIAL_BODY[k.build]&&was.has(o)){copy[i].material=beaks.has(o)?SPECIAL_BEAK[k.build]:SPECIAL_BODY[k.build];}
+    else if(k.build==='rainbow'&&was.has(o)&&!beaks.has(o)){rbm=rbm||makeRainbowMat(clone);copy[i].material=rbm;}else copy[i].material=Q[back.get(mt)];});
   const cr=k.build==='crystal',split=k.legIn!==k.legOut;
   const vis=(list,v)=>list.forEach(o=>{const c=map.get(o);if(c)c.visible=v;});
   const fire=k.build==='fire';
@@ -2150,7 +2205,7 @@ $('roHome').addEventListener('click',goHome);
 $('raceQuit').addEventListener('click',goHome);
 
 /* ================= RACE WITH FRIENDS =================
-   Talks to the Go Filda race server (the server/ folder, running on Cloudflare).
+   Talks to the Filda Go race server (the server/ folder, running on Cloudflare).
    One player starts a room and gets a 4-digit number; friends join with it (or an invite link).
    Every device runs its own penguin and sends where it is 10 times a second; the room's host
    also runs the computer penguins for everyone. The server decides the finishing order. */
@@ -2273,8 +2328,8 @@ radioNav($('lbDiffs'),Object.keys(DIFF),()=>net.diff,d=>lobbySettings(net.track,
 $('lbStart').addEventListener('click',()=>{if(!isNetHost()||net.phase!=='lobby'||!isUnlocked(net.track))return;netSend({t:'start'});});
 $('lbLeave').addEventListener('click',()=>{netLeave();openRaceSetup();});
 $('lbShare').addEventListener('click',async()=>{
-  const link=location.origin+location.pathname+'#race='+net.code,text='Race me in Go Filda! Room '+net.code;
-  try{if(navigator.share){await navigator.share({title:'Go Filda',text,url:link});return;}}catch(e){return;}
+  const link=location.origin+location.pathname+'#race='+net.code,text='Race me in Filda Go! Room '+net.code;
+  try{if(navigator.share){await navigator.share({title:'Filda Go',text,url:link});return;}}catch(e){return;}
   try{await navigator.clipboard.writeText(link);$('lbShare').textContent='Link copied!';setTimeout(()=>$('lbShare').textContent='Share invite',1800);}catch(e){}
 });
 $('raceFriends').hidden=!RACE_SERVER;

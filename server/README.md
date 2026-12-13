@@ -1,6 +1,6 @@
-# Go Filda race server
+# Filda Go race server
 
-This folder is the small server that lets friends race each other in Go Filda
+This folder is the small server that lets friends race each other in Filda Go
 ("Race with friends" on the Race screen). It runs on Cloudflare Workers, on the
 free plan, with one Durable Object (a "room") per 4-digit race code.
 
@@ -26,7 +26,7 @@ while they're in it, and it's emptied when everyone has left.
 6. Select **Deploy**.
 7. When it's finished, open the Worker and copy its address. It ends in
    `.workers.dev`, for example `https://filda-race.yourname.workers.dev`.
-   Opening it in a browser should show "Go Filda race server is running."
+   Opening it in a browser should show "Filda Go race server is running."
 8. Put that address in `index.html` (the line `const RACE_SERVER='';`).
 
 After that, every time this folder changes on GitHub, Cloudflare deploys it again.
