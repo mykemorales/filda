@@ -17,6 +17,19 @@ const RACE_TIMEOUT_MS = 6 * 60 * 1000;
 
 const pick = (v, list, dflt) => (list.includes(v) ? v : dflt);
 
+// Player names: letters (any language), numbers and single spaces, at most 12 characters.
+// A short list of rude words is blocked; a blocked or empty name becomes "Player 1" etc.
+const NAME_MAX = 12;
+const RUDE = ["fuck", "shit", "bitch", "cunt", "dick", "cock", "pussy", "penis", "vagina", "sex", "porn", "nazi", "hitler", "nigg", "fag", "slut", "whore", "rape", "kurv", "kurev", "prdel", "pica", "pice", "picu", "kokot", "debil", "zmrd", "hovno", "sracka", "curak", "mrdat", "jebat", "jebe", "buzna", "kunda", "cigan"];
+function cleanName(v) {
+  let n = String(v || "").normalize("NFC").replace(/[^\p{L}\p{N} ]/gu, "").replace(/\s+/g, " ").trim();
+  n = [...n].slice(0, NAME_MAX).join("").trim();
+  const flat = n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "")
+    .replace(/0/g, "o").replace(/1/g, "i").replace(/3/g, "e").replace(/4/g, "a").replace(/5/g, "s");
+  if (RUDE.some((w) => flat.includes(w))) return "";
+  return n;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -75,7 +88,7 @@ export class RaceRoom extends DurableObject {
   roomMsg() {
     const r = this.room;
     return { t: "room", phase: r.phase, host: r.host, track: r.track, diff: r.diff,
-      players: this.people().map(({ id, skin, hat, slot }) => ({ id, skin, hat, slot })).sort((a, b) => a.slot - b.slot) };
+      players: this.people().map(({ id, skin, hat, slot, name, ready }) => ({ id, skin, hat, slot, name, ready: !!ready })).sort((a, b) => a.slot - b.slot) };
   }
 
   async fetch(request) {
@@ -104,7 +117,9 @@ export class RaceRoom extends DurableObject {
       id, slot,
       skin: pick(url.searchParams.get("skin"), SKINS, "filda"),
       hat: pick(url.searchParams.get("hat"), HATS, "none"),
+      ready: false,
     };
+    me.name = cleanName(url.searchParams.get("name")) || "Player " + (slot + 1);
     if (!room.host) room.host = id;
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment(me);
@@ -126,9 +141,16 @@ export class RaceRoom extends DurableObject {
       case "ping": // clock sync
         this.send(ws, { t: "pong", c: msg.c, s: Date.now() });
         break;
-      case "look": // changed penguin or hat in the lobby
+      case "look": // changed penguin, hat or name in the lobby (this also takes back "ready")
         if (room.phase !== "lobby") break;
         me.skin = pick(msg.skin, SKINS, me.skin); me.hat = pick(msg.hat, HATS, me.hat);
+        if (msg.name != null) me.name = cleanName(msg.name) || me.name;
+        me.ready = false;
+        ws.serializeAttachment(me); this.broadcast(this.roomMsg());
+        break;
+      case "ready": // a friend says they're ready to race (or takes it back)
+        if (room.phase !== "lobby") break;
+        me.ready = !!msg.on;
         ws.serializeAttachment(me); this.broadcast(this.roomMsg());
         break;
       case "settings":
@@ -138,6 +160,8 @@ export class RaceRoom extends DurableObject {
         break;
       case "start": {
         if (!isHost || room.phase !== "lobby") break;
+        // the host can only start once every friend has tapped Ready
+        if (this.people().some((p) => p.id !== room.host && !p.ready)) { this.send(ws, { t: "notready" }); break; }
         room.phase = "racing"; room.startAt = Date.now() + COUNTDOWN_MS; room.finished = [];
         await this.save();
         const r = this.roomMsg();
@@ -161,7 +185,7 @@ export class RaceRoom extends DurableObject {
       }
       case "lobby": // host can always bring everyone back to the lobby
         if (!isHost) break;
-        room.phase = "lobby"; await this.save(); this.broadcast(this.roomMsg());
+        room.phase = "lobby"; this.unready(); await this.save(); this.broadcast(this.roomMsg());
         break;
     }
   }
@@ -170,9 +194,18 @@ export class RaceRoom extends DurableObject {
   async maybeBackToLobby(room, ids = this.people().map((p) => p.id)) {
     if (room.phase === "racing" && ids.every((id) => room.finished.includes(id))) {
       room.phase = "lobby";
+      this.unready();
       this.broadcast(this.roomMsg());
     }
     await this.save();
+  }
+
+  // after a race everyone picks again and taps Ready again
+  unready() {
+    for (const ws of this.ctx.getWebSockets()) {
+      const a = ws.deserializeAttachment();
+      if (a && a.id && a.ready) { a.ready = false; ws.serializeAttachment(a); }
+    }
   }
 
   async webSocketClose(ws) { await this.left(ws); }

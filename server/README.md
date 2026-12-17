@@ -9,8 +9,9 @@ free plan, with one Durable Object (a "room") per 4-digit race code.
   allowed to use the server (the game's own site). Add an address there if the game
   moves to a new one.
 
-No accounts, names or messages are stored. A room only holds who is connected
-while they're in it, and it's emptied when everyone has left.
+No accounts or messages are stored. A room only holds who is connected (with the
+name and penguin they picked) while they're in it, and it's emptied when everyone has left.
+Names are limited to 12 letters or numbers, and a short list of rude words is blocked.
 
 ## Setting it up on Cloudflare
 

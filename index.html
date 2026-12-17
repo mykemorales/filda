@@ -263,6 +263,11 @@ button.go.alt:active{box-shadow:0 1px 0 #2f7fb3}
 #frCode:focus{outline:3px solid var(--beak);outline-offset:1px}
 .frJoin .go{padding-left:22px;padding-right:22px}
 .frErr{margin:0;font-weight:800;font-size:14px;color:#b3261e}
+.frName{display:grid;gap:4px;text-align:left;font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+#frName{font:600 22px var(--display);letter-spacing:0;text-transform:none;border-radius:16px;border:2px solid rgba(22,50,74,.18);
+  padding:9px 14px;width:100%;box-sizing:border-box;color:var(--ink);background:#fff;min-width:0}
+#frName:focus{outline:3px solid var(--beak);outline-offset:1px}
+#frName.bad{border-color:#b3261e}
 .lbCard{gap:10px;max-height:calc(100dvh - 24px);overflow-y:auto;box-sizing:border-box}
 #lbCode{letter-spacing:.08em;color:#b8640a}
 .lbShare{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-weight:700;font-size:14px;color:var(--muted)}
@@ -273,7 +278,16 @@ button.go.alt:active{box-shadow:0 1px 0 #2f7fb3}
 .lbList li.me{box-shadow:inset 0 0 0 3px var(--beak);background:#fff8ea}
 .lbList li.empty{color:var(--muted);font-weight:700;background:rgba(255,255,255,.55)}
 .lbList li.empty i{background:repeating-linear-gradient(45deg,#cfd9e0 0 3px,#fff 3px 6px)}
-.lbList .tg{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#b8640a}
+.lbList .tg{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#b8640a;white-space:nowrap}
+.lbList .who{display:flex;align-items:baseline;gap:7px;min-width:0}
+.lbList .who b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbList .who small{font-weight:700;font-size:12px;color:var(--muted);white-space:nowrap}
+.lbList .tg.ok{color:#1f8a3a}
+.lbList .tg.wait{color:var(--muted)}
+.lbList li .pc{width:16px;height:16px;border-radius:5px;clip-path:polygon(0 0,100% 0,50% 100%);box-shadow:none;border-radius:2px}
+.lbPick .skins{padding-bottom:4px}
+.lbPick.locked .skins{opacity:.5;pointer-events:none}
+#lbReady[aria-pressed="true"]{background:#3fae4a;color:#fff;box-shadow:0 4px 0 #2a7d33}
 #raceOver.mp .roNext{display:none}
 .trackInfo{margin:0;font-weight:800;font-size:14px;color:var(--ink)}
 .diffs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
@@ -431,6 +445,9 @@ button.go.alt:active{box-shadow:0 1px 0 #2f7fb3}
       <h2>With friends</h2><span></span>
     </div>
     <p class="frLead">Race your friends on their own phones and tablets.</p>
+    <label class="frName"><span>Your name</span>
+      <input id="frName" type="text" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Type your name">
+    </label>
     <button class="go" id="frHost" type="button">Start a room</button>
     <div class="eyebrow">or join a friend's room</div>
     <div class="frJoin">
@@ -450,6 +467,10 @@ button.go.alt:active{box-shadow:0 1px 0 #2f7fb3}
     </div>
     <div class="lbShare"><span>Tell your friends this room number</span><button class="soft" id="lbShare" type="button">Share invite</button></div>
     <ol class="lbList" id="lbList"></ol>
+    <div class="roNext lbPick" id="lbPick">
+      <div class="eyebrow">Pick your penguin</div>
+      <div class="skins" id="lbSkins" role="radiogroup" aria-label="Your penguin for this race"></div>
+    </div>
     <div class="roNext" id="lbHostPick">
       <div class="eyebrow">Track</div>
       <div class="tracks" id="lbTracks" role="radiogroup" aria-label="Track"></div>
@@ -459,6 +480,7 @@ button.go.alt:active{box-shadow:0 1px 0 #2f7fb3}
     <div class="trk lbGuest" id="lbGuest" hidden></div>
     <p class="trackInfo" id="lbInfo"></p>
     <button class="go" id="lbStart" type="button">Start race</button>
+    <button class="go" id="lbReady" type="button" aria-pressed="false" hidden>I'm ready!</button>
   </div>
 </div>
 
@@ -1249,23 +1271,25 @@ const KR_MINI='<path d="M8.5 17.5 L12.5 18.5 L3 45 Z" fill="#6a3fb0"/><path d="M
  +'<path d="M20 8.5 L21.6 11.6 L18.4 11.6 Z M26 8.5 L27.6 11.6 L24.4 11.6 Z" fill="#15131a"/>'
  +'<path d="M21.3 13 L24.7 13 L23 16 Z" fill="#4aa3e6"/>'
  +'<path d="M3.5 11 L7 20.5 L12 17 Z" fill="#9ad8ff"/><path d="M42.5 11 L39 20.5 L34 17 Z" fill="#9ad8ff"/>';
-function renderSkins(){
-  requestAnimationFrame(()=>{const b=document.querySelector('#skins [aria-checked="true"]');if(b)b.scrollIntoView({block:'nearest',inline:'nearest'});});
-  const hex=n=>'#'+n.toString(16).padStart(6,'0'),cur=shown('skin');
-  $('skins').innerHTML=Object.entries(SKINS).map(([id,k])=>{
-    const on=id===cur,lock=!isOwned('skin:'+id);
+// one character button (used by the shop and the race room)
+function skinBtnHTML(id,on,lock,tag){
+  const hex=n=>'#'+n.toString(16).padStart(6,'0'),k=SKINS[id];
     if(k.build==='crystal')return `<button class="skin${lock?' locked':''}" type="button" role="radio" aria-checked="${on}" data-id="${id}" tabindex="${on?0:-1}" aria-label="${k.name}${lock?', costs '+PRICE['skin:'+id]+' fish':''}">
       <svg class="mini kr" viewBox="0 0 46 58" width="46" height="58" aria-hidden="true">${KR_MINI}</svg>
-      <span class="nm">${k.name}</span><span class="tag">${tagFor('skin',id,k.tag)}</span></button>`;
+      <span class="nm">${k.name}</span><span class="tag">${tag}</span></button>`;
     if(k.build==='rainbow'||SPECIAL_BODY[k.build])return `<button class="skin${lock?' locked':''}" type="button" role="radio" aria-checked="${on}" data-id="${id}" tabindex="${on?0:-1}" aria-label="${k.name}${lock?', costs '+PRICE['skin:'+id]+' fish':''}">
       <span class="mini ${k.build==='rainbow'?'rb':k.build}" aria-hidden="true"><i class="ar l"></i><i class="ar r"></i><i class="lg l"></i><i class="lg r"></i><i class="bd"></i><i class="hd"></i></span>
-      <span class="nm">${k.short}</span><span class="tag">${tagFor('skin',id,k.tag)}</span></button>`;
+      <span class="nm">${k.short}</span><span class="tag">${tag}</span></button>`;
     return `<button class="skin${lock?' locked':''}" type="button" role="radio" aria-checked="${on}" data-id="${id}" tabindex="${on?0:-1}" aria-label="${k.name}${lock?', costs '+PRICE['skin:'+id]+' fish':''}">
       <span class="mini${k.build==='fire'?' fire':''}" style="--w:${hex(k.head)};--c:${hex(k.cap)};--a:${hex(k.arms)};--b:${hex(k.beak)};--t:${hex(k.torso)};--li:${hex(k.legIn)};--lo:${hex(k.legOut)}" aria-hidden="true">
         <i class="ar l"></i><i class="ar r"></i><i class="lg l"></i><i class="lg r"></i><i class="bd"></i>${k.oval!=null?`<i class="ov" style="--o:${hex(k.oval)}"></i>`:''}<i class="hd"></i>${k.build==='fire'?'<i class="fl"></i>':''}
       </span>
-      <span class="nm">${k.name}</span><span class="tag">${tagFor('skin',id,k.tag)}</span></button>`;
-  }).join('');
+      <span class="nm">${k.name}</span><span class="tag">${tag}</span></button>`;
+}
+function renderSkins(){
+  requestAnimationFrame(()=>{const b=document.querySelector('#skins [aria-checked="true"]');if(b)b.scrollIntoView({block:'nearest',inline:'nearest'});});
+  const cur=shown('skin');
+  $('skins').innerHTML=Object.keys(SKINS).map(id=>skinBtnHTML(id,id===cur,!isOwned('skin:'+id),tagFor('skin',id,SKINS[id].tag))).join('');
 }
 function renderHats(){
   const cur=shown('hat');requestAnimationFrame(()=>{const b=document.querySelector('#hats [aria-checked="true"]');if(b)b.scrollIntoView({block:'nearest',inline:'nearest'});});
@@ -1884,15 +1908,41 @@ $('diffs').addEventListener('click',e=>{const b=e.target.closest('.diff');if(b)p
 radioNav($('tracks'),TRACK_IDS,()=>race.trackId,pickTrack);
 radioNav($('diffs'),Object.keys(DIFF),()=>race.diff,pickDiff);
 
+/* ---------- name pointers above friends' penguins ---------- */
+// a coloured name label with an arrow under it, drawn once to a canvas and shown as a sprite
+function makeTag(name,col){
+  const c=document.createElement('canvas'),W=512,H=200;c.width=W;c.height=H;const g=c.getContext('2d');
+  g.font='700 72px Fredoka, Nunito, sans-serif';
+  let fs=72;while(g.measureText(name).width>W-80&&fs>36){fs-=4;g.font='700 '+fs+'px Fredoka, Nunito, sans-serif';}
+  const tw=Math.min(W-16,g.measureText(name).width+64),x0=(W-tw)/2,ph=104,r=40;
+  const pill=()=>{g.beginPath();g.moveTo(x0+r,8);g.arcTo(x0+tw,8,x0+tw,8+ph,r);g.arcTo(x0+tw,8+ph,x0,8+ph,r);g.arcTo(x0,8+ph,x0,8,r);g.arcTo(x0,8,x0+tw,8,r);g.closePath();};
+  const arrow=()=>{g.beginPath();g.moveTo(W/2-34,8+ph-4);g.lineTo(W/2+34,8+ph-4);g.lineTo(W/2,H-10);g.closePath();};
+  g.lineJoin='round';g.strokeStyle='#16324a';g.lineWidth=12;pill();g.stroke();arrow();g.stroke();
+  g.fillStyle=col;pill();g.fill();arrow();g.fill();
+  g.textAlign='center';g.textBaseline='middle';g.lineWidth=10;g.strokeStyle='rgba(22,50,74,.85)';g.strokeText(name,W/2,8+ph/2+4);
+  g.fillStyle='#fff';g.fillText(name,W/2,8+ph/2+4);
+  const tex=new THREE.CanvasTexture(c);tex.anisotropy=4;
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthTest:false,depthWrite:false,transparent:true,toneMapped:false,fog:false}));
+  sp.center.set(.5,0);sp.renderOrder=999;sp.userData.aspect=W/H;return sp;
+}
+function placeTag(r){
+  const s=r.tagS,o=r.obj.position;
+  s.position.set(o.x,o.y+1.25+(1-ease(r.flop))*1.1,o.z);
+  // grows with distance so names stay readable far away, without filling the screen up close
+  const h=Math.min(3.6,Math.max(.8,camera.position.distanceTo(s.position)*.068));
+  s.scale.set(h*s.userData.aspect,h,1);
+}
+
 /* ---------- starting / leaving ---------- */
 function newRacer(base,id,i,p,d){
-  return Object.assign(base,{id,name:SKINS[id].name,p,d,vd:0,v:0,y:0,vy:0,air:false,flop:0,boostT:0,spinT:0,bumpT:0,plan:{},wobT:0,wobD:0,done:false});
+  return Object.assign(base,{id,slot:i,name:SKINS[id].name,p,d,vd:0,v:0,y:0,vy:0,air:false,flop:0,boostT:0,spinT:0,bumpT:0,plan:{},wobT:0,wobD:0,done:false});
 }
 function startRace(trackId,mp){
   if(typeof trackId==='string')race.trackId=trackId;
   if(!mp&&!isUnlocked(race.trackId))return;
   race.mp=!!mp;if(mp)race.diff=mp.diff;
   clearWorld();resetPose();endPreview();
+  if(mp)applySkin(net.skin); // race as the penguin picked in the room (it may be a borrowed one)
   const {tr,w}=getTrack(race.trackId);race.track=tr;race.world=w;
   camera.clearViewOffset();camera.zoom=1;frameOff.x=frameOff.y=0;frameOff.z=1;
   state='race';race.on=true;race.phase='count';$('countdown').textContent='';
@@ -1901,7 +1951,7 @@ function startRace(trackId,mp){
   endless.visible=false;raceGroup.visible=true;
   w.fish.forEach(f=>{f.back=0;f.o.visible=true;});
   // rivals in front, you start at the back left so there's someone to chase
-  race.racers.forEach(r=>{if(!r.isMe)raceGroup.remove(r.obj);});
+  race.racers.forEach(r=>{if(!r.isMe)raceGroup.remove(r.obj);if(r.tagS)raceGroup.remove(r.tagS);});
   const D=DIFF[race.diff],ids=rivalIds();
   const grid=[[-3,2.6],[-3,-2.6],[-8,2.6],[-8,-2.6]];
   if(!mp){
@@ -1915,13 +1965,16 @@ function startRace(trackId,mp){
     race.racers=[];let ai=0;
     for(let slot=0;slot<4;slot++){
       const h=mp.players.find(p=>p.slot===slot),[gp,gd]=grid[slot];
-      if(h&&h.id===net.you){race.me=newRacer({obj:player,rig,pose,headPivot,arms,isMe:true,maxV:PLAYER_V,pref:0,nid:h.id},skin,slot,gp,gd);race.racers.push(race.me);}
+      if(h&&h.id===net.you){race.me=newRacer({obj:player,rig,pose,headPivot,arms,isMe:true,human:false,maxV:PLAYER_V,pref:0,nid:h.id,pname:h.name},net.skin,slot,gp,gd);race.racers.push(race.me);}
       else if(h){const m=makeRacerModel(h.skin,'net'+slot,h.hat);raceGroup.add(m.obj);
-        race.racers.push(newRacer({...m,isMe:false,remote:true,human:true,nid:h.id,maxV:PLAYER_V,pref:0},h.skin,slot,gp,gd));}
+        race.racers.push(newRacer({...m,isMe:false,remote:true,human:true,nid:h.id,maxV:PLAYER_V,pref:0,pname:h.name},h.skin,slot,gp,gd));}
       else{const k=ai++,id=aiSkins[k%aiSkins.length],m=makeRacerModel(id,'ai'+k);raceGroup.add(m.obj);
         race.racers.push(newRacer({...m,isMe:false,ai:true,remote:mp.host!==net.you,nid:'ai'+k,maxV:PLAYER_V*D.speeds[Math.min(2,k)],pref:[-1.4,1.4,0][k%3]},id,slot,gp,gd));}
     }
-    const names=netNames(race.racers.map(r=>({skin:r.id})));race.racers.forEach((r,i)=>r.name=names[i]);
+    const names=netNames(race.racers.map(r=>({skin:r.id,name:r.pname})));race.racers.forEach((r,i)=>r.name=names[i]);
+    // friends get their colour, and a pointer with their name floating above them
+    race.racers.forEach(r=>{if(r.pname==null)return;r.pc=PCOL[r.slot];
+      if(r.human){r.tagS=makeTag(r.name,r.pc);raceGroup.add(r.tagS);}});
     race.count=Math.max(.7,(mp.startAt-netNow())/1000);
   }
   player.rotation.set(0,0,0);rig.rotation.set(0,Math.PI,0);pose.rotation.set(0,0,0);
@@ -1934,7 +1987,7 @@ function startRace(trackId,mp){
 }
 function endRaceMode(){
   race.on=false;race.mp=false;race.phase='';net.snap.clear();raceGroup.visible=false;endless.visible=true;applyEnv(ENV0);camera.far=220;setSong('menu');
-  race.racers.forEach(r=>{if(!r.isMe)raceGroup.remove(r.obj);});race.racers=[];
+  race.racers.forEach(r=>{if(!r.isMe)raceGroup.remove(r.obj);if(r.tagS)raceGroup.remove(r.tagS);});race.racers=[];
   $('raceHint').hidden=true;$('countdown').hidden=true;$('toast').hidden=true;
   sun.position.set(7,14,8);sun.target.position.set(0,0,-6);
   resize();
@@ -1949,7 +2002,7 @@ function buildMinimap(){
   $('minimap').setAttribute('viewBox',`${x0-pad} ${z0-pad} ${x1-x0+2*pad} ${z1-z0+2*pad}`);
   $('minimap').innerHTML=`<polygon points="${pts}" fill="none" stroke="rgba(22,50,74,.25)" stroke-width="${sw*1.6}" stroke-linejoin="round"/>
     <polygon points="${pts}" fill="none" stroke="${fg}" stroke-width="${sw}" stroke-linejoin="round"/>`+
-    race.racers.map((r,i)=>`<circle id="mm${i}" r="${r.isMe?sw*1.15:sw*.85}" fill="${DOT[r.id]||'#333'}" stroke="#fff" stroke-width="${r.isMe?sw*.45:sw*.3}"/>`).join('');
+    race.racers.map((r,i)=>`<circle id="mm${i}" r="${r.isMe?sw*1.15:sw*.85}" fill="${r.pc||DOT[r.id]||'#333'}" stroke="${r.isMe?'#16324a':'#fff'}" stroke-width="${r.isMe?sw*.45:sw*.3}"/>`).join('');
 }
 
 /* ---------- input ---------- */
@@ -2071,6 +2124,7 @@ function raceUpdate(dt){
     if(Math.abs(a.p-b.p)<1.7&&Math.abs(a.d-b.d)<1.5&&Math.abs(a.y-b.y)<1){const push=(1.5-Math.abs(a.d-b.d))/2,sg=a.d>=b.d?1:-1;a.d+=sg*push;b.d-=sg*push;
       const back=a.p<b.p?a:b;back.v*=.995;}}
   for(const r of rs)poseRacer(r,dt);
+  for(const r of rs)if(r.tagS)placeTag(r);
 
   // fish (only you collect them)
   const me=race.me,ms=mod(me.p,tr.L);
@@ -2160,7 +2214,7 @@ function settleRace(place){
 }
 function raceOrder(){return[...race.finishOrder,...race.racers.filter(r=>!race.finishOrder.includes(r)).sort((a,b)=>b.p-a.p)];}
 function renderRoList(){
-  $('roList').innerHTML=raceOrder().map((r,i)=>`<li class="${r.isMe?'me':''}"><span class="pl">${ORD[i]}</span><i style="background:${DOT[r.id]}"></i><span>${r.isMe?r.name+' (you)':r.name}</span></li>`).join('');
+  $('roList').innerHTML=raceOrder().map((r,i)=>`<li class="${r.isMe?'me':''}"><span class="pl">${ORD[i]}</span><i style="background:${r.pc||DOT[r.id]}"></i><span>${esc(r.isMe?r.name+' (you)':r.name)}${race.mp&&!r.pc?' <small>(computer)</small>':''}</span></li>`).join('');
 }
 function showRaceOver(){
   if(race.mp&&!race.settled){const i=raceOrder().indexOf(race.me);settleRace(i>=0?i+1:placeOf(race.me));}
@@ -2212,16 +2266,34 @@ $('raceQuit').addEventListener('click',goHome);
 // The race server's address. Fill this in after deploying the server (see server/README.md).
 const RACE_SERVER='https://filda-race.mentiondesign.workers.dev';
 const net={ws:null,on:false,code:'',mode:'',you:'',host:'',players:[],phase:'',track:'meadow',diff:'easy',
-  offset:0,rtt:1e9,order:[],snap:new Map(),sendT:0,tries:0,leaving:false};
+  offset:0,rtt:1e9,order:[],snap:new Map(),sendT:0,tries:0,leaving:false,skin:'filda'};
 const netNow=()=>Date.now()+net.offset;
 function netSend(m){if(net.ws&&net.ws.readyState===1)net.ws.send(JSON.stringify(m));}
+// each player in a room gets a colour by their place in the room: their pointer, map dot and list dot
+const PCOL=['#ff4d5e','#2e86ff','#ffc21a','#2ecc71'];
+// in races with friends anyone can borrow these, so new players have a choice; bought ones can be used too
+const FREE_RACE=['filda','beba','dyda'];
+const raceSkins=()=>Object.keys(SKINS).filter(id=>FREE_RACE.includes(id)||isOwned('skin:'+id));
+// names: letters and numbers, up to 12 (the server checks again and blocks rude words)
+function cleanName(v){return[...String(v||'').normalize('NFC').replace(/[^\p{L}\p{N} ]/gu,'').replace(/\s+/g,' ').trimStart()].slice(0,12).join('');}
+let myName='';try{myName=cleanName(localStorage.getItem('filda-name')||'').trim();}catch(e){}
+net.skin=skin;
 const NET_ERR={nobody:"There's no room with that number. Check it with your friend.",full:'That room is full. 4 players can race at once.',
   racing:"They're racing right now. Try again when the race ends.",lost:'Lost the connection to the room.',offline:"Can't reach the race server. Check the internet connection."};
 
 function openFriends(code){
   state='raceSetup';show('friends');$('frErr').hidden=true;
   if(code)$('frCode').value=code;
-  setTimeout(()=>(code?$('frJoinBtn'):$('frHost')).focus({preventScroll:true}),50);
+  $('frName').value=myName;$('frName').classList.remove('bad');
+  setTimeout(()=>(!myName?$('frName'):code?$('frJoinBtn'):$('frHost')).focus({preventScroll:true}),50);
+}
+// a name is needed before starting or joining a room, so friends can tell the penguins apart
+function haveName(){
+  myName=cleanName($('frName').value).trim();$('frName').value=myName;
+  try{localStorage.setItem('filda-name',myName);}catch(e){}
+  if(myName)return true;
+  const e=$('frErr');e.textContent='Type your name first, so your friends know which penguin is you.';e.hidden=false;
+  $('frName').classList.add('bad');$('frName').focus();return false;
 }
 function friendsError(key){
   netClose();
@@ -2231,7 +2303,7 @@ function friendsError(key){
 function netConnect(mode,code){
   netClose();
   net.mode=mode;net.code=code;net.you='';net.players=[];net.phase='';net.order=[];net.rtt=1e9;net.leaving=false;
-  const url=RACE_SERVER.replace(/^http/,'ws').replace(/\/$/,'')+'/room/'+code+'?mode='+mode+'&skin='+encodeURIComponent(skin)+'&hat='+encodeURIComponent(hat);
+  const url=RACE_SERVER.replace(/^http/,'ws').replace(/\/$/,'')+'/room/'+code+'?mode='+mode+'&skin='+encodeURIComponent(net.skin)+'&hat='+encodeURIComponent(hat)+'&name='+encodeURIComponent(myName);
   let ws;try{ws=new WebSocket(url);}catch(e){return friendsError('offline');}
   net.ws=ws;net.on=true;
   $('frHost').disabled=$('frJoinBtn').disabled=true;
@@ -2243,7 +2315,7 @@ function netConnect(mode,code){
 }
 function netClose(){net.leaving=true;if(net.ws){try{net.ws.close();}catch(e){}}net.ws=null;net.on=false;
   $('frHost').disabled=$('frJoinBtn').disabled=false;}
-function netLeave(){netClose();net.you='';net.players=[];}
+function netLeave(){netClose();net.you='';net.players=[];if(!race.on)endPreview();}
 
 function netMessage(m){
   switch(m.t){
@@ -2256,6 +2328,7 @@ function netMessage(m){
       net.host=m.host;net.players=m.players;net.phase=m.phase;net.track=m.track;net.diff=m.diff;
       if(!race.on&&$('raceOver').hidden)showLobby();else if(!$('lobby').hidden)renderLobby();
       break;
+    case 'notready':if(!$('lobby').hidden){renderLobby();$('lbInfo').textContent='Wait until everyone has tapped Ready.';}break;
     case 'go':
       net.host=m.host;net.players=m.players;net.order=[];net.snap.clear();
       startRace(m.track,{players:m.players,startAt:m.startAt,host:m.host,diff:m.diff});
@@ -2272,7 +2345,7 @@ function netMessage(m){
     case 'gone':{
       net.host=m.host;
       if(race.on&&race.mp){const r=race.racers.find(x=>x.nid===m.id);
-        if(r&&r.human){raceGroup.remove(r.obj);race.racers.splice(race.racers.indexOf(r),1);buildMinimap();toast(r.name+' left',1.6);}
+        if(r&&r.human){raceGroup.remove(r.obj);if(r.tagS)raceGroup.remove(r.tagS);race.racers.splice(race.racers.indexOf(r),1);buildMinimap();toast(r.name+' left',1.6);}
         // the new host takes over the computer penguins from where they are
         if(m.host===net.you)race.racers.forEach(x=>{if(x.ai&&x.remote){x.remote=false;x.plan={};}});}
       break;}
@@ -2280,6 +2353,7 @@ function netMessage(m){
 }
 function netHost(){netConnect('host',String(1000+Math.floor(Math.random()*9000)));}
 function netJoin(){
+  if(!haveName())return;
   const code=$('frCode').value.replace(/\D/g,'');
   if(code.length!==4){const e=$('frErr');e.textContent='Type the 4-digit room number.';e.hidden=false;$('frCode').focus();return;}
   netConnect('join',code);
@@ -2290,22 +2364,34 @@ const isNetHost=()=>net.host&&net.host===net.you;
 function showLobby(){
   if(race.on)endRaceMode();
   clearWorld();resetPose();endPreview();state='raceSetup';speed=0;
+  if(!raceSkins().includes(net.skin))net.skin='filda';
+  applySkin(net.skin); // the penguin behind the room card is the one you'll race as
   show('lobby');renderLobby();
   if(net.track)preloadSong(TRACKS[net.track].theme);
 }
-function netNames(list){ // two of the same penguin get a number
-  const seen={};return list.map(p=>{const n=SKINS[p.skin].name;seen[n]=(seen[n]||0)+1;return seen[n]>1?n+' '+seen[n]:n;});
+function netNames(list){ // players by their name (computer penguins by theirs); two the same get a number
+  const seen={};return list.map(p=>{const n=p.name||SKINS[p.skin].name;seen[n]=(seen[n]||0)+1;return seen[n]>1?n+' '+seen[n]:n;});
 }
+const meIn=()=>net.players.find(p=>p.id===net.you);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function renderLobby(){
   $('lbCode').textContent=net.code;
   const names=netNames(net.players);
   let rows='';
   for(let slot=0;slot<4;slot++){const i=net.players.findIndex(p=>p.slot===slot);
     if(i<0){rows+=`<li class="empty"><i></i><span>Computer penguin</span><span class="tg"></span></li>`;continue;}
-    const p=net.players[i],tags=[p.id===net.you?'You':'',p.id===net.host?'Host':''].filter(Boolean).join(' · ');
-    rows+=`<li class="${p.id===net.you?'me':''}"><i style="background:${DOT[p.skin]||'#888'}"></i><span>${names[i]}</span><span class="tg">${tags}</span></li>`;}
+    const p=net.players[i],isH=p.id===net.host,
+      st=isH?'<span class="tg">Host</span>':p.ready?'<span class="tg ok">Ready ✓</span>':'<span class="tg wait">Picking…</span>';
+    rows+=`<li class="${p.id===net.you?'me':''}"><i class="pc" style="background:${PCOL[slot]}" aria-label="${['Red','Blue','Yellow','Green'][slot]} pointer"></i><span class="who"><b>${esc(names[i])}${p.id===net.you?' (you)':''}</b><small>${SKINS[p.skin].name}</small></span>${st}</li>`;}
   $('lbList').innerHTML=rows;
-  const host=isNetHost(),busy=net.phase==='racing';
+  const host=isNetHost(),busy=net.phase==='racing',me=meIn(),ready=!!(me&&me.ready)&&!host;
+  // pick your penguin: free starters plus any you've bought
+  $('lbSkins').innerHTML=raceSkins().map(id=>skinBtnHTML(id,id===net.skin,false,id===net.skin?'Racing':isOwned('skin:'+id)?'Yours':'Free')).join('');
+  $('lbPick').classList.toggle('locked',ready);
+  const rb=$('lbReady');rb.hidden=host;rb.setAttribute('aria-pressed',String(ready));
+  rb.textContent=ready?'Ready! Tap to change':"I'm ready!";
+  if(busy){rb.className='go cant';rb.setAttribute('aria-disabled','true');}else{rb.className='go';rb.removeAttribute('aria-disabled');}
+  const waiting=net.players.filter(p=>p.id!==net.host&&!p.ready).map(p=>names[net.players.indexOf(p)]);
   $('lbHostPick').hidden=!host;$('lbGuest').hidden=host;
   if(host){
     $('lbTracks').innerHTML=trackCardsHTML(net.track);
@@ -2315,11 +2401,27 @@ function renderLobby(){
   }
   const hostName=names[net.players.findIndex(p=>p.id===net.host)]||'the host';
   const lock=host&&!isUnlocked(net.track);
+  const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
   $('lbInfo').textContent=busy?'Waiting for everyone to finish the last race…':
-    lock?lockText(net.track):host?(net.players.length<2?'Waiting for friends to join. You can also start now.':'Empty places race as computer penguins.'):'Waiting for '+hostName+' to start the race';
+    lock?lockText(net.track):
+    host?(net.players.length<2?'Waiting for friends to join. You can also start now.':
+      waiting.length?'Waiting for '+list(waiting)+' to tap Ready':'Everyone is ready! Empty places race as computer penguins.'):
+    ready?'Waiting for '+hostName+' to start the race':'Pick your penguin, then tap Ready';
   const go=$('lbStart');go.hidden=!host;
-  if(busy||lock){go.className='go cant';go.setAttribute('aria-disabled','true');}else{go.className='go';go.removeAttribute('aria-disabled');}
+  if(busy||lock||waiting.length){go.className='go cant';go.setAttribute('aria-disabled','true');}else{go.className='go';go.removeAttribute('aria-disabled');}
 }
+function lobbySkin(id){
+  if(!raceSkins().includes(id)||(meIn()&&meIn().ready&&!isNetHost())||id===net.skin)return;
+  net.skin=id;applySkin(id);waveT=1.6;netSend({t:'look',skin:id,hat});
+  const m=meIn();if(m)m.skin=id;renderLobby();
+  const b=document.querySelector('#lbSkins [data-id="'+id+'"]');b&&b.focus({preventScroll:true});
+}
+$('lbSkins').addEventListener('click',e=>{const b=e.target.closest('.skin');if(b)lobbySkin(b.dataset.id);});
+$('lbSkins').addEventListener('keydown',e=>{const ids=raceSkins(),i=ids.indexOf(net.skin);let n=-1;
+  if(e.key==='ArrowRight'||e.key==='ArrowDown')n=(i+1)%ids.length;else if(e.key==='ArrowLeft'||e.key==='ArrowUp')n=(i+ids.length-1)%ids.length;
+  if(n<0)return;e.preventDefault();lobbySkin(ids[n]);});
+$('lbReady').addEventListener('click',()=>{const m=meIn();if(!m||isNetHost()||net.phase!=='lobby')return;
+  m.ready=!m.ready;netSend({t:'ready',on:m.ready});renderLobby();});
 function lobbySettings(track,diff){if(!isNetHost())return;netSend({t:'settings',track,diff});}
 $('lbTracks').addEventListener('click',e=>{const b=e.target.closest('.tcard');if(b)lobbySettings(b.dataset.id,net.diff);});
 $('lbDiffs').addEventListener('click',e=>{const b=e.target.closest('.diff');if(b)lobbySettings(net.track,b.dataset.id);});
@@ -2335,7 +2437,9 @@ $('lbShare').addEventListener('click',async()=>{
 $('raceFriends').hidden=!RACE_SERVER;
 $('raceFriends').addEventListener('click',()=>openFriends());
 $('frBack').addEventListener('click',()=>{netLeave();openRaceSetup();});
-$('frHost').addEventListener('click',()=>{net.tries=0;netHost();});
+$('frHost').addEventListener('click',()=>{if(!haveName())return;net.tries=0;netHost();});
+$('frName').addEventListener('input',()=>{$('frName').classList.remove('bad');$('frErr').hidden=true;});
+$('frName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(haveName())($('frCode').value.length===4?$('frJoinBtn'):$('frHost')).focus();}});
 $('frJoinBtn').addEventListener('click',netJoin);
 $('frCode').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,4);$('frErr').hidden=true;});
 $('frCode').addEventListener('keydown',e=>{if(e.key==='Enter')netJoin();});
