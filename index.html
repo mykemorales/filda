@@ -1335,6 +1335,7 @@ function beginSlide(){
 }
 function crash(){
   runSpeed=speed;state='crash';crashT=0;vy=6;grounded=false;shake=.5;
+  playCrashSound();haptic();
 }
 function showOver(){
   state='over';
@@ -1427,7 +1428,10 @@ function playFallback(){
 }
 // must run synchronously inside a user gesture
 function unlock(){
-  if(FROM_DISK){if(musicOn&&!document.hidden){playFallback();unlocked=!getFallback(song).paused||unlocked;}return;}
+  if(FROM_DISK){
+    if(ensureCtx()&&actx.state!=='running'){const r=actx.resume();if(r&&r.catch)r.catch(()=>{});} // for sound effects
+    if(musicOn&&!document.hidden){playFallback();unlocked=!getFallback(song).paused||unlocked;}return;
+  }
   if(!ensureCtx())return;
   if(actx.state!=='running'){const r=actx.resume();if(r&&r.catch)r.catch(()=>{});}
   // old iOS trick: playing a one-sample silent buffer in the gesture unlocks output
@@ -1455,12 +1459,51 @@ function stopMusic(ms){
   if(!actx||!gain)return;
   const g=gain.gain,now=actx.currentTime;
   g.cancelScheduledValues(now);g.setValueAtTime(g.value,now);g.linearRampToValueAtTime(0,now+ms/1000);
-  setTimeout(()=>{if((!musicOn||document.hidden)&&actx.state==='running')actx.suspend();},ms+50);
+  setTimeout(()=>{if(document.hidden&&actx.state==='running')actx.suspend();},ms+50);
 }
 // switch to another song (crossfades once it has loaded)
 function setSong(k){if(!SONGS[k]||k===song)return;song=k;playMusic();}
 // start loading a song early (e.g. while the race screen is open)
 function preloadSong(k){if(SONGS[k]&&!FROM_DISK&&actx&&musicOn)loadSong(k);}
+/* ---------- crash sound + haptics ---------- */
+// "Bonk + wah": a cartoon thud, then a sad little wah-wah sliding down. Made in code, no audio file.
+// Goes straight to the speakers (not through the music volume), so it plays when the music is muted too.
+// The phone's own volume and silent switch still control it.
+function sfxTone(type,f0,f1,t0,dur,vol,vib,vibAmt){
+  const o=actx.createOscillator(),g=actx.createGain();
+  o.type=type;o.frequency.setValueAtTime(f0,t0);o.frequency.exponentialRampToValueAtTime(f1,t0+dur);
+  if(vib){const l=actx.createOscillator(),lg=actx.createGain();l.frequency.value=vib;lg.gain.value=vibAmt;l.connect(lg).connect(o.frequency);l.start(t0);l.stop(t0+dur);}
+  o.connect(g).connect(actx.destination);
+  g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+.012);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+  o.start(t0);o.stop(t0+dur+.02);
+}
+function playCrashSound(){
+  if(document.hidden||!ensureCtx())return;
+  try{
+    if(actx.state!=='running'){const r=actx.resume();if(r&&r.catch)r.catch(()=>{});}
+    const t=actx.currentTime+.02;
+    sfxTone('sine',190,55,t,.18,.7);                 // bonk
+    sfxTone('triangle',620,520,t+.16,.18,.3,7,15);   // wah
+    sfxTone('triangle',500,260,t+.34,.42,.3,7,18);   // wah-ah
+  }catch(e){}
+}
+// Android: a real buzz that follows the sound (bonk, gap, wah).
+// iPhones don't let websites vibrate; on iOS 18+ Safari, tapping a hidden switch gives a small "tick" instead.
+let iosTick=null;
+function haptic(){
+  try{
+    if(navigator.vibrate){navigator.vibrate([45,120,30,60,30]);return;}
+    if(!matchMedia('(hover:none) and (pointer:coarse)').matches)return;
+    if(!iosTick){
+      iosTick=document.createElement('label');
+      iosTick.setAttribute('aria-hidden','true');
+      iosTick.style.cssText='position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
+      iosTick.innerHTML='<input type="checkbox" switch tabindex="-1">';
+      document.body.appendChild(iosTick);
+    }
+    iosTick.click();
+  }catch(e){}
+}
 function syncMusicBtn(){musicBtn.setAttribute('aria-pressed',String(musicOn));musicBtn.setAttribute('aria-label',musicOn?'Mute music':'Play music');}
 function toggleMusic(){
   musicOn=!musicOn;try{localStorage.setItem('filda-music',musicOn?'on':'off');}catch(e){}
