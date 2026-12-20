@@ -788,27 +788,63 @@ const grooveMat=new THREE.MeshBasicMaterial({color:0xd9f1fc,transparent:true,opa
 [-1.1,1.1].forEach(x=>{const g=new THREE.Mesh(new THREE.PlaneGeometry(.06,200),grooveMat);
   g.rotation.x=-Math.PI/2;g.position.set(x,.01,-80);scene.add(g);});
 
-/* ---------- scenery (sides) ---------- */
+/* ---------- scenery (sides): what stands there depends on the biome (see "biomes" below) ---------- */
 const decor=[];
 const moundGeo=new THREE.SphereGeometry(1,16,10);
 const shardGeo=new THREE.ConeGeometry(.6,3,5);
-function makeDecor(z){
-  const side=Math.random()<.5?-1:1;
-  let o;
-  if(Math.random()<.6){
-    o=mesh(moundGeo,M.snow,false);const s=1.5+Math.random()*3.5;
-    o.scale.set(s,s*.45,s*1.3);o.position.y=-.2;
-  }else{
-    o=new THREE.Group();
-    const n=1+Math.floor(Math.random()*3);
-    for(let i=0;i<n;i++){const c=mesh(shardGeo,i%2?M.iceDeep:M.ice,false);
-      const s=.6+Math.random()*1.2;c.scale.set(s,s,s);
-      c.position.set((Math.random()-.5)*1.4,1.5*s-.2,(Math.random()-.5)*1.4);
-      c.rotation.z=(Math.random()-.5)*.4;o.add(c);}
-  }
-  o.position.x=side*(5.2+Math.random()*12);o.position.z=z;
-  scene.add(o);decor.push(o);
+const pineGeo=new THREE.ConeGeometry(1,1.6,8),trunkGeo=new THREE.CylinderGeometry(.22,.28,1.2,8);
+const domeGeo=new THREE.SphereGeometry(1,20,12,0,Math.PI*2,0,Math.PI/2);
+const DM={
+  pine:new THREE.MeshStandardMaterial({color:0x2f7a52,roughness:.8}),
+  pineDark:new THREE.MeshStandardMaterial({color:0x22603f,roughness:.8}),
+  trunk:new THREE.MeshStandardMaterial({color:0x7a5236,roughness:.9}),
+  door:new THREE.MeshStandardMaterial({color:0x2c4660,roughness:.9}),
+  glow:new THREE.MeshStandardMaterial({color:0x8ff5e0,emissive:0x3fe0c0,emissiveIntensity:.9,roughness:.2,transparent:true,opacity:.9}),
+  glowPink:new THREE.MeshStandardMaterial({color:0xd8b4ff,emissive:0xa66bff,emissiveIntensity:.9,roughness:.2,transparent:true,opacity:.9}),
+};
+function snowMound(){
+  const o=mesh(moundGeo,M.snow,false),s=1.5+Math.random()*3.5;
+  o.scale.set(s,s*.45,s*1.3);o.position.y=-.2;return o;
 }
+function shardCluster(a,b){
+  const o=new THREE.Group(),n=1+Math.floor(Math.random()*3);
+  for(let i=0;i<n;i++){const c=mesh(shardGeo,i%2?b:a,false);
+    const s=.6+Math.random()*1.2;c.scale.set(s,s,s);
+    c.position.set((Math.random()-.5)*1.4,1.5*s-.2,(Math.random()-.5)*1.4);
+    c.rotation.z=(Math.random()-.5)*.4;o.add(c);}
+  return o;
+}
+function pineTree(){             // three layers of branches, each with snow on top
+  const o=new THREE.Group(),mat=Math.random()<.5?DM.pine:DM.pineDark;
+  const tr=mesh(trunkGeo,DM.trunk,false);tr.position.y=.6;o.add(tr);
+  [[1.7,1.3],[2.6,1],[3.4,.7]].forEach(([y,w])=>{
+    const c=mesh(pineGeo,mat,false);c.scale.set(w,1,w);c.position.y=y;o.add(c);
+    const cap=mesh(pineGeo,M.snow,false);cap.scale.set(w*.55,.45,w*.55);cap.position.y=y+.5;o.add(cap);});
+  o.scale.setScalar(.8+Math.random()*.9);return o;
+}
+function igloo(side){             // dome + tunnel, with the door turned towards the slide
+  const o=new THREE.Group();
+  const d=mesh(domeGeo,M.snow,false);d.scale.set(1.6,1.3,1.6);o.add(d);
+  const tun=mesh(domeGeo,M.snow,false);tun.scale.set(.8,.85,.7);tun.position.x=1.45;o.add(tun);
+  const door=mesh(moundGeo,DM.door,false);door.scale.set(.04,.5,.42);door.position.set(2.24,.22,0);o.add(door);
+  o.rotation.y=side>0?Math.PI:0;o.scale.setScalar(1+Math.random()*.7);return o;
+}
+const DECOR_BY_BIOME=[
+  side=>Math.random()<.6?snowMound():shardCluster(M.ice,M.iceDeep),           // Snowy Slopes
+  side=>{const g=new THREE.Group(),a=pineTree();g.add(a);                     // Pine Forest: trees in pairs
+    if(Math.random()<.75){const b=pineTree();b.position.set(side*(2.5+Math.random()*4),0,(Math.random()-.5)*2);g.add(b);}
+    if(Math.random()<.25)g.add(snowMound());return g;},
+  side=>{const r=Math.random();return r<.45?igloo(side):r<.8?snowMound():shardCluster(M.ice,M.iceDeep);}, // Sunset Igloos
+  side=>Math.random()<.55?shardCluster(DM.glow,DM.glowPink):snowMound(),      // Aurora Night
+];
+// fill one scenery spot for biome b
+function fillDecor(g,b){
+  while(g.children.length)g.remove(g.children[0]);
+  const side=Math.random()<.5?-1:1;
+  g.add(DECOR_BY_BIOME[b](side));
+  g.position.x=side*(5.2+Math.random()*12);
+}
+function makeDecor(z){const g=new THREE.Group();g.position.z=z;fillDecor(g,0);scene.add(g);decor.push(g);}
 for(let z=10;z>-110;z-=4.5)makeDecor(z);
 scene.children.filter(o=>!beforeEndless.has(o)).forEach(o=>endless.add(o));
 
@@ -1130,7 +1166,9 @@ function banner(html,sec=1.8){
 }
 function reachFlag(k){
   level=k+1;$('lvl').textContent=level;
-  banner(`Level ${level}<small>${fmtM(k*FLAG_M)} m</small>`,2);
+  const nb=biomeAt(k*FLAG_EVERY);
+  if(nb!==biome){setBiome(nb);banner(`Level ${level}<small>${BIOMES[nb].name} · ${fmtM(k*FLAG_M)} m</small>`,2.6);}
+  else banner(`Level ${level}<small>${fmtM(k*FLAG_M)} m</small>`,2);
   if(k*FLAG_M===CROWN_M&&!owned.has('hat:crown'))winCrown();
 }
 function winCrown(){
@@ -1313,7 +1351,7 @@ $('hats').addEventListener('click',e=>{const b=e.target.closest('.hat');if(b)cho
 radioKeys($('skins'),'skin',SKINS);radioKeys($('hats'),'hat',HATS);
 function startGame(){
   if(race.on)endRaceMode();
-  clearWorld();resetPose();endPreview();
+  clearWorld();resetPose();endPreview();resetBiomes();
   state='intro';introT=0;speed=0;dist=0;fishCount=0;sinceRow=8;
   nextFlag=Math.floor(dist/FLAG_EVERY)+1;level=nextFlag;$('lvl').textContent=level;
   show(null);
@@ -1679,6 +1717,53 @@ function applyEnv(e){
   hemi.color.setHex(e.hs);hemi.groundColor.setHex(e.hg);hemi.intensity=e.hi;sun.color.setHex(e.sc);sun.intensity=e.si;
 }
 
+/* ---------- biomes in Levels: a new place every 1,000 m, looping after 4 ---------- */
+const BIOME_M=1000,BIOME_EVERY=BIOME_M*2;   // 2 world units = 1 m
+const BIOMES=[
+  {name:'Snowy Slopes',env:ENV0,ground:0xffffff},
+  {name:'Pine Forest',env:{bg:0xbfe6d8,fog:0xcdeadf,near:30,far:96,hs:0xeefbf3,hg:0x86b39a,hi:.9,sc:0xfff3d6,si:.85},ground:0xf3fbf5},
+  {name:'Sunset Igloos',env:{bg:0xffbf94,fog:0xffcba6,near:32,far:100,hs:0xffe6cf,hg:0xb7929f,hi:.85,sc:0xffb26e,si:1},ground:0xfff0e6},
+  {name:'Aurora Night',env:{bg:0x0e1b44,fog:0x14244f,near:30,far:110,hs:0xa9bcff,hg:0x2c3a6e,hi:.82,sc:0xcbd8ff,si:.65},ground:0xc3cff2},
+];
+function biomeAt(d){return Math.floor(Math.max(0,d)/BIOME_EVERY)%BIOMES.length;}
+// things in the sky, far away and outside the fog; they fade in with their biome
+function skyMat(o){o.userData.base=o.opacity;o.transparent=true;o.depthWrite=false;o.fog=false;return o;}
+const SKY_EXTRAS=[null,null,(()=>{        // a big low sun for the sunset
+  const g=new THREE.Group(),mats=[];
+  [[22,0xffd59a,.35],[14,0xfff1b8,1]].forEach(([r,c,op])=>{const m=skyMat(new THREE.MeshBasicMaterial({color:c,opacity:op}));mats.push(m);
+    const o=new THREE.Mesh(new THREE.CircleGeometry(r,40),m);o.position.z=r===22?-.5:0;g.add(o);});
+  g.position.set(62,13,-185);return{g,mats};
+})(),(()=>{                                // northern lights and stars at night
+  const g=new THREE.Group(),mats=[];
+  const am=skyMat(new THREE.MeshBasicMaterial({map:auroraTexture(),opacity:.85,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));
+  const a=new THREE.Mesh(new THREE.PlaneGeometry(300,70),am);a.position.set(0,40,-178);g.add(a);mats.push(am);
+  const n=260,pos=new Float32Array(n*3);
+  for(let i=0;i<n;i++){pos[i*3]=(Math.random()-.5)*420;pos[i*3+1]=8+Math.random()*95;pos[i*3+2]=-190+Math.random()*30;}
+  const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const sm=skyMat(new THREE.PointsMaterial({color:0xffffff,size:2.2,sizeAttenuation:false,opacity:.9}));
+  g.add(new THREE.Points(sg,sm));mats.push(sm);
+  return{g,mats};
+})()];
+SKY_EXTRAS.forEach(x=>{if(x){x.g.visible=false;endless.add(x.g);}});
+let biome=0,biomeFrom=0,biomeK=1;
+const _mix=new THREE.Color();
+function mixHex(a,b,k,out){out.setHex(a);_mix.setHex(b);out.lerp(_mix,k);}
+function applyBiomeMix(){
+  const a=BIOMES[biomeFrom],b=BIOMES[biome],k=biomeK,A=a.env,B=b.env,L=(x,y)=>x+(y-x)*k;
+  mixHex(A.bg,B.bg,k,scene.background);mixHex(A.fog,B.fog,k,scene.fog.color);
+  scene.fog.near=L(A.near,B.near);scene.fog.far=L(A.far,B.far);
+  mixHex(A.hs,B.hs,k,hemi.color);mixHex(A.hg,B.hg,k,hemi.groundColor);hemi.intensity=L(A.hi,B.hi);
+  mixHex(A.sc,B.sc,k,sun.color);sun.intensity=L(A.si,B.si);
+  mixHex(a.ground,b.ground,k,ground.material.color);
+  SKY_EXTRAS.forEach((x,i)=>{if(!x)return;
+    const w=(i===biome?k:0)+(i===biomeFrom?1-k:0);
+    x.g.visible=w>.01;x.mats.forEach(m=>m.opacity=m.userData.base*w);});
+}
+// fade into biome b over a couple of seconds (or switch at once)
+function setBiome(b,instant){biomeFrom=instant?b:biome;biome=b;biomeK=instant?1:0;applyBiomeMix();}
+// back to the first biome, scenery included (new run, or back from a race)
+function resetBiomes(){setBiome(0,true);decor.forEach(d=>fillDecor(d,0));}
+
 /* ---------- building a track ---------- */
 // one quad strip over samples i0..i1 (the whole loop when i1 = N)
 function ribbon(tr,fn,vTile,mat,i0=0,i1=tr.N){
@@ -2041,7 +2126,7 @@ function startRace(trackId,mp){
   race.hintTimer=setTimeout(()=>{h.style.opacity='0';setTimeout(()=>h.hidden=true,700);},6000);
 }
 function endRaceMode(){
-  race.on=false;race.mp=false;race.phase='';net.snap.clear();raceGroup.visible=false;endless.visible=true;applyEnv(ENV0);camera.far=220;setSong('menu');
+  race.on=false;race.mp=false;race.phase='';net.snap.clear();raceGroup.visible=false;endless.visible=true;resetBiomes();camera.far=220;setSong('menu');
   race.racers.forEach(r=>{if(!r.isMe)raceGroup.remove(r.obj);if(r.tagS)raceGroup.remove(r.tagS);});race.racers=[];
   $('raceHint').hidden=true;$('countdown').hidden=true;$('toast').hidden=true;
   sun.position.set(7,14,8);sun.target.position.set(0,0,-6);
@@ -2542,7 +2627,8 @@ function update(dt){
   iceTex.offset.y+=move/10;
   railTex.offset.y+=move/4;
 
-  for(const d of decor){d.position.z+=move;if(d.position.z>14){d.position.z-=120;d.position.x=(Math.random()<.5?-1:1)*(5.2+Math.random()*12);}}
+  for(const d of decor){d.position.z+=move;if(d.position.z>14){d.position.z-=120;fillDecor(d,biomeAt(dist-d.position.z));}}
+  if(biomeK<1){biomeK=Math.min(1,biomeK+dt/2.5);applyBiomeMix();}
 
   if(state==='play'){
     sinceRow+=move;
