@@ -1487,6 +1487,14 @@ function playCrashSound(){
     sfxTone('triangle',500,260,t+.34,.42,.3,7,18);   // wah-ah
   }catch(e){}
 }
+// "Whoop": a quick rising whistle for jumps in Levels mode. Same rules as the crash sound.
+function playJumpSound(){
+  if(document.hidden||!ensureCtx())return;
+  try{
+    if(actx.state!=='running'){const r=actx.resume();if(r&&r.catch)r.catch(()=>{});}
+    sfxTone('sine',320,950,actx.currentTime+.01,.16,.32);
+  }catch(e){}
+}
 // Android: a real buzz that follows the sound (bonk, gap, wah).
 // iPhones don't let websites vibrate; on iOS 18+ Safari, tapping a hidden switch gives a small "tick" instead.
 let iosTick=null;
@@ -1529,7 +1537,7 @@ window.addEventListener('keydown',e=>{if((e.key==='m'||e.key==='M')&&!e.repeat)t
 
 /* ---------- input ---------- */
 function steer(d){if(state!=='play')return;lane=Math.max(0,Math.min(2,lane+d));}
-function jump(){if(state!=='play'||!grounded)return;vy=9.6;grounded=false;}
+function jump(){if(state!=='play'||!grounded)return;vy=9.6;grounded=false;if(!race.on)playJumpSound();}
 let touch=null;
 host.addEventListener('pointerdown',e=>{touch={x:e.clientX,y:e.clientY,t:performance.now(),done:false};});
 host.addEventListener('pointermove',e=>{
