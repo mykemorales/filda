@@ -829,12 +829,50 @@ function igloo(side){             // dome + tunnel, with the door turned towards
   const door=mesh(moundGeo,DM.door,false);door.scale.set(.04,.5,.42);door.position.set(2.24,.22,0);o.add(door);
   o.rotation.y=side>0?Math.PI:0;o.scale.setScalar(1+Math.random()*.7);return o;
 }
+const floeGeo=new THREE.CylinderGeometry(1,1.1,.35,10),bergGeo=new THREE.ConeGeometry(1,2.4,6);
+const stickGeo=new THREE.CylinderGeometry(.09,.09,2.6,8),popGeo=new THREE.SphereGeometry(.85,18,12);
+const caneGeo=new THREE.CylinderGeometry(.16,.16,2.4,10),hookGeo=new THREE.TorusGeometry(.42,.16,8,16,Math.PI);
+const CANDY=[0xff6fae,0x9b7bff,0x4fd1c5,0xffb347,0xff5d5d,0x7ed957].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.35}));
+function stripeTex(){const c=document.createElement('canvas');c.width=8;c.height=32;const x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,8,32);x.fillStyle='#e8344e';x.fillRect(0,0,8,14);
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,5);return t;}
+const caneMat=new THREE.MeshStandardMaterial({map:stripeTex(),roughness:.4});
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function iceFloe(side){                 // a flat floe on the water, sometimes with an iceberg or a seal on it
+  const o=new THREE.Group(),s=1.4+Math.random()*1.6;
+  const f=mesh(floeGeo,M.snow,false);f.scale.set(s,1,s*1.2);f.position.y=.05;o.add(f);
+  const r=Math.random();
+  if(r<.45){const b=mesh(bergGeo,Math.random()<.5?M.ice:M.iceDeep,false);const h=.8+Math.random()*1.3;b.scale.set(s*.7,h,s*.7);b.position.y=.2+1.2*h;o.add(b);}
+  else if(r<.75){const sl=KINDS.seal().obj;sl.traverse(m=>{m.castShadow=false;});sl.position.y=.2;sl.rotation.y=Math.random()*6.3;o.add(sl);}
+  o.position.x=side*s*1.1;               // keep the floe clear of the slide
+  const w=new THREE.Group();w.add(o);return w;
+}
+function lollipop(){
+  const o=new THREE.Group(),s=.8+Math.random()*.7;
+  const st=mesh(stickGeo,M.white,false);st.position.y=1.3;o.add(st);
+  const p=mesh(popGeo,pick(CANDY),false);p.scale.set(1,1,.35);p.position.y=2.9;o.add(p);
+  o.scale.setScalar(s);return o;
+}
+function candyCane(side){
+  const o=new THREE.Group();
+  const c=mesh(caneGeo,caneMat,false);c.position.y=1.2;o.add(c);
+  const h=mesh(hookGeo,caneMat,false);h.position.set(.42,2.4,0);o.add(h);
+  o.rotation.y=side>0?Math.PI:0;o.scale.setScalar(.9+Math.random()*.6);return o;
+}
+function gumdrops(){
+  const o=new THREE.Group(),n=1+Math.floor(Math.random()*3);
+  for(let i=0;i<n;i++){const g=mesh(domeGeo,pick(CANDY),false);const s=.5+Math.random()*.7;g.scale.set(s,s*1.2,s);
+    g.position.set((Math.random()-.5)*2,0,(Math.random()-.5)*2);o.add(g);}
+  return o;
+}
 const DECOR_BY_BIOME=[
   side=>Math.random()<.6?snowMound():shardCluster(M.ice,M.iceDeep),           // Snowy Slopes
   side=>{const g=new THREE.Group(),a=pineTree();g.add(a);                     // Pine Forest: trees in pairs
     if(Math.random()<.75){const b=pineTree();b.position.set(side*(2.5+Math.random()*4),0,(Math.random()-.5)*2);g.add(b);}
     if(Math.random()<.25)g.add(snowMound());return g;},
+  side=>iceFloe(side),                                                           // Frozen Sea
   side=>{const r=Math.random();return r<.45?igloo(side):r<.8?snowMound():shardCluster(M.ice,M.iceDeep);}, // Sunset Igloos
+  side=>{const r=Math.random();return r<.45?lollipop():r<.75?candyCane(side):gumdrops();},             // Candy Hills
   side=>Math.random()<.55?shardCluster(DM.glow,DM.glowPink):snowMound(),      // Aurora Night
 ];
 // fill one scenery spot for biome b
@@ -1717,23 +1755,25 @@ function applyEnv(e){
   hemi.color.setHex(e.hs);hemi.groundColor.setHex(e.hg);hemi.intensity=e.hi;sun.color.setHex(e.sc);sun.intensity=e.si;
 }
 
-/* ---------- biomes in Levels: a new place every 1,000 m, looping after 4 ---------- */
-const BIOME_M=1000,BIOME_EVERY=BIOME_M*2;   // 2 world units = 1 m
+/* ---------- biomes in Levels: a new place every 500 m, looping after 6 ---------- */
+const BIOME_M=500,BIOME_EVERY=BIOME_M*2;   // 2 world units = 1 m
 const BIOMES=[
   {name:'Snowy Slopes',env:ENV0,ground:0xffffff},
   {name:'Pine Forest',env:{bg:0xbfe6d8,fog:0xcdeadf,near:30,far:96,hs:0xeefbf3,hg:0x86b39a,hi:.9,sc:0xfff3d6,si:.85},ground:0xf3fbf5},
+  {name:'Frozen Sea',env:{bg:0x9fd6f5,fog:0xb4e0f7,near:32,far:104,hs:0xeaf8ff,hg:0x4f93bf,hi:.92,sc:0xfff6e4,si:.9},ground:0x3f8fc6},
   {name:'Sunset Igloos',env:{bg:0xffbf94,fog:0xffcba6,near:32,far:100,hs:0xffe6cf,hg:0xb7929f,hi:.85,sc:0xffb26e,si:1},ground:0xfff0e6},
+  {name:'Candy Hills',env:{bg:0xffd3ea,fog:0xffdcef,near:30,far:98,hs:0xfff2fa,hg:0xd9a3c4,hi:.92,sc:0xfff0e0,si:.85},ground:0xffeef7},
   {name:'Aurora Night',env:{bg:0x0e1b44,fog:0x14244f,near:30,far:110,hs:0xa9bcff,hg:0x2c3a6e,hi:.82,sc:0xcbd8ff,si:.65},ground:0xc3cff2},
 ];
 function biomeAt(d){return Math.floor(Math.max(0,d)/BIOME_EVERY)%BIOMES.length;}
 // things in the sky, far away and outside the fog; they fade in with their biome
 function skyMat(o){o.userData.base=o.opacity;o.transparent=true;o.depthWrite=false;o.fog=false;return o;}
-const SKY_EXTRAS=[null,null,(()=>{        // a big low sun for the sunset
+const SKY_EXTRAS=[null,null,null,(()=>{        // a big low sun for the sunset
   const g=new THREE.Group(),mats=[];
   [[22,0xffd59a,.35],[14,0xfff1b8,1]].forEach(([r,c,op])=>{const m=skyMat(new THREE.MeshBasicMaterial({color:c,opacity:op}));mats.push(m);
     const o=new THREE.Mesh(new THREE.CircleGeometry(r,40),m);o.position.z=r===22?-.5:0;g.add(o);});
   g.position.set(62,13,-185);return{g,mats};
-})(),(()=>{                                // northern lights and stars at night
+})(),null,(()=>{                           // northern lights and stars at night
   const g=new THREE.Group(),mats=[];
   const am=skyMat(new THREE.MeshBasicMaterial({map:auroraTexture(),opacity:.85,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));
   const a=new THREE.Mesh(new THREE.PlaneGeometry(300,70),am);a.position.set(0,40,-178);g.add(a);mats.push(am);
