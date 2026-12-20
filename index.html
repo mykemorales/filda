@@ -228,8 +228,10 @@ button.go.alt:active{box-shadow:0 1px 0 #2f7fb3}
 .roBtns{display:grid;grid-template-columns:1fr 2fr;gap:10px;align-items:stretch}
 .roBtns .soft{padding:12px 10px;font-size:19px}
 .roBtns .go{padding:12px 10px;font-size:19px;white-space:nowrap}
-/* phones in portrait: keep the music button clear of the buttons */
-@media (max-width:520px){#raceOver,#raceSetup,#friends,#lobby{padding-block-end:calc(env(safe-area-inset-bottom,0px) + 68px)}}
+/* phones and tablets: no music button (people use the device's own volume and mute) */
+@media (hover:none) and (pointer:coarse){.musicBtn{display:none}}
+/* narrow mouse windows: keep the music button clear of the buttons */
+@media (max-width:520px) and (hover:hover){#raceOver,#raceSetup,#friends,#lobby{padding-block-end:calc(env(safe-area-inset-bottom,0px) + 68px)}}
 /* wide, short screens: results on the left, "Race next" on the right, no scrolling */
 @media (min-width:640px) and (max-height:560px){
   #raceOver{place-items:center}
@@ -1371,7 +1373,9 @@ const SONGS={
 const musicBtn=$('musicBtn');
 const MUSIC_VOL=.35,FADE=.8;
 const FROM_DISK=location.protocol==='file:'; // fetch is blocked there, so use plain audio tags
-let musicOn=true;try{musicOn=localStorage.getItem('filda-music')!=='off';}catch(e){}
+// touch devices have no music button, so music is always on there (the device's volume controls it)
+const TOUCH_ONLY=matchMedia('(hover:none) and (pointer:coarse)').matches;
+let musicOn=true;try{musicOn=TOUCH_ONLY||localStorage.getItem('filda-music')!=='off';}catch(e){}
 let actx=null,gain=null,unlocked=false;
 let song='menu';              // the song that should be playing now
 const bufs={},loads={};       // decoded songs and their loading promises
