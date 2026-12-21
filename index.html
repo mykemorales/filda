@@ -55,13 +55,16 @@ body{
   background:linear-gradient(180deg,rgba(14,42,64,0) 30%,rgba(14,42,64,.38));
 }
 #start{place-items:end center;padding-block-end:calc(env(safe-area-inset-bottom,0px) + 20px);background:linear-gradient(180deg,rgba(14,42,64,0) 55%,rgba(14,42,64,.3))}
-#start .card{gap:10px;padding:18px 20px}
+#start .card{gap:10px;padding:18px 20px;box-sizing:border-box;max-width:380px}
+#start .row2 .go{padding-left:8px;padding-right:8px}
 #start h1{font-size:44px}
-#start h1.logo{font-size:56px}
+/* the title sits in the sky above the penguin; it scales with the screen so it stays clear of his head and hats */
+#start h1.logo{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 5vh);text-align:center;font-size:min(20vw,12vh,104px);pointer-events:none}
+@media (min-aspect-ratio:4/5){#start h1.logo{top:calc(env(safe-area-inset-top,0px) + 1.5vh);font-size:min(20vw,10.5vh,104px);padding-top:0}} /* wide screens: higher up, so tall hats don't touch it */
 .logo .gap{display:inline-block;width:.3em}
 .logo{font-family:'Lilita One',var(--display);font-weight:400;letter-spacing:.02em;padding:4px 0 8px;white-space:nowrap}
-.logo i{font-style:normal;display:inline-block;color:var(--c);-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;
-  text-shadow:0 5px 0 var(--ink);transform:rotate(var(--r));animation:logoHop 3.2s ease-in-out infinite;animation-delay:calc(var(--n) * .09s)}
+.logo i{font-style:normal;display:inline-block;color:var(--c);-webkit-text-stroke:.125em var(--ink);paint-order:stroke fill;
+  text-shadow:0 .09em 0 var(--ink);transform:rotate(var(--r));animation:logoHop 3.2s ease-in-out infinite;animation-delay:calc(var(--n) * .09s)}
 @keyframes logoHop{0%,62%,100%{transform:rotate(var(--r)) translateY(0)}70%{transform:rotate(var(--r)) translateY(-8px)}78%{transform:rotate(var(--r)) translateY(1px)}84%{transform:rotate(var(--r)) translateY(0)}}
 @media (prefers-reduced-motion:reduce){.logo i{animation:none}}
 .card{
@@ -209,7 +212,7 @@ button.go{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 button.go.alt{background:#5aaedf;color:#08263d;box-shadow:0 4px 0 #2f7fb3}
 button.go.alt:active{box-shadow:0 1px 0 #2f7fb3}
-#start .soft{justify-self:stretch;padding:9px 22px;font-size:18px}
+#start .soft{justify-self:stretch;padding:14px 28px;font-size:22px} /* same height as Race and Levels */
 #raceSetup,#raceOver,#friends,#lobby{place-items:end center;padding-block-end:calc(env(safe-area-inset-bottom,0px) + 16px)}
 .roCard{gap:10px;padding:18px 18px 16px;box-sizing:border-box;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
 .roCard h2{font-size:34px}
@@ -349,8 +352,8 @@ button.go.alt:active{box-shadow:0 1px 0 #2f7fb3}
 
 <!-- HOME -->
 <div class="overlay" id="start">
+  <h1 class="logo" aria-label="Filda Go"><span aria-hidden="true"><i style="--c:#29b6f6;--r:-4deg;--n:0">F</i><i style="--c:#3ddc84;--r:3deg;--n:1">i</i><i style="--c:#a07cf5;--r:-3deg;--n:2">l</i><i style="--c:#ff5c8a;--r:4deg;--n:3">d</i><i style="--c:#ffc83a;--r:-2deg;--n:4">a</i><span class="gap"></span><i style="--c:#f4a81d;--r:3deg;--n:5">G</i><i style="--c:#ff7a45;--r:-4deg;--n:6">o</i></span></h1>
   <div class="card">
-    <h1 class="logo" aria-label="Filda Go"><span aria-hidden="true"><i style="--c:#29b6f6;--r:-4deg;--n:0">F</i><i style="--c:#3ddc84;--r:3deg;--n:1">i</i><i style="--c:#a07cf5;--r:-3deg;--n:2">l</i><i style="--c:#ff5c8a;--r:4deg;--n:3">d</i><i style="--c:#ffc83a;--r:-2deg;--n:4">a</i><span class="gap"></span><i style="--c:#f4a81d;--r:3deg;--n:5">G</i><i style="--c:#ff7a45;--r:-4deg;--n:6">o</i></span></h1>
     <div class="homeBest homeStats" id="homeBest" hidden><span id="homeBestRun">Best run <b id="homeBestN">0</b> m</span><span id="homeBankWrap"><svg class="fi" viewBox="0 0 24 14" aria-hidden="true"><path d="M1.5 7C4.5 1.8 11.5.8 16.5 4.6L22 .8v12.4l-5.5-3.8C11.5 13.2 4.5 12.2 1.5 7Z" fill="#4f9fd3"/><circle cx="6.6" cy="6" r="1.3" fill="#16324a"/></svg><b id="homeBank">0</b> fish</span></div>
     <div class="row2">
       <button class="go" id="raceBtn" type="button"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5 4.5h14v9H5z" fill="#fff" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5 4.5h3.5V9H5zM12 4.5h3.5V9H12zM8.5 9H12v4.5H8.5zM15.5 9H19v4.5h-3.5z" fill="currentColor"/></svg>Race</button>
