@@ -296,6 +296,37 @@ button.go.alt:active{box-shadow:0 1px 0 #2f7fb3}
 .lbPick.locked .skins{opacity:.5;pointer-events:none}
 #lbReady[aria-pressed="true"]{background:#3fae4a;color:#fff;box-shadow:0 4px 0 #2a7d33}
 #raceOver.mp .roNext{display:none}
+.tracks{grid-template-columns:repeat(4,1fr)}
+.tcard svg:not(.lk){width:52px;height:52px}
+.tcard .nm{font-size:13.5px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(22,50,74,.08);border-radius:14px;padding:4px}
+.modes button{border:0;border-radius:11px;background:transparent;padding:9px 6px;font-family:var(--display);font-weight:600;font-size:17px;color:var(--muted);cursor:pointer;touch-action:manipulation}
+.modes button[aria-checked="true"]{background:#fff;color:var(--ink);box-shadow:0 2px 0 rgba(22,50,74,.18)}
+.modes button:focus-visible,.cupCard:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+.cups{display:grid;gap:8px}
+.cupCard{border:0;width:100%;box-sizing:border-box;border-radius:18px;background:#fff8ea;padding:12px 10px 10px;display:grid;gap:9px;color:var(--ink);font-family:var(--body);
+  box-shadow:inset 0 0 0 3px var(--beak),0 3px 0 var(--beak-deep);text-align:center}
+.cupCard .ct{display:flex;align-items:center;justify-content:center;gap:8px;font-family:var(--display);font-weight:600;font-size:22px;line-height:1}
+.cupCard .ct svg{width:30px;height:30px;flex:none}
+.cupCard .cr{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.cupCard .cr div{display:grid;justify-items:center;gap:4px;font-family:var(--display);font-weight:600;font-size:13.5px;line-height:1.05}
+.cupCard .cr svg{width:56px;height:56px;display:block}
+.cupCard .tag{font-weight:800;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#b8640a}
+.roList li.pt{grid-template-columns:38px 14px 1fr auto auto}
+.roList .add{font-family:var(--display);font-weight:600;font-size:16px;color:#1f8a3a}
+.roList .tot{font-family:var(--display);font-weight:600;font-size:17px;min-width:48px;text-align:right;font-variant-numeric:tabular-nums}
+#raceOver.cup .roNext{display:none}
+#roAgain[aria-pressed="true"]{background:#3fae4a;color:#fff;box-shadow:0 4px 0 #2a7d33}
+.roWait{margin:0;font-weight:800;font-size:14px;color:var(--ink);min-height:18px}
+#podium{place-items:end center;padding-block-end:calc(env(safe-area-inset-bottom,0px) + 16px);background:none}
+#podium .roCard{gap:9px}
+#podium .ct{display:flex;align-items:center;justify-content:center;gap:10px}
+#podium .ct svg{width:42px;height:42px}
+#podium h2{font-size:27px}
+.toast.title{background:var(--frost);color:var(--ink);text-shadow:none;border-radius:20px;padding:10px 22px 12px;font-size:32px;text-align:center}
+.toast.title small{font-size:15px;color:var(--muted)}
+@media (min-width:640px) and (max-height:560px){#podium{place-items:center end}#podium .roCard{max-width:320px;grid-template-columns:1fr}}
+@media (max-width:520px) and (hover:hover){#podium{padding-block-end:calc(env(safe-area-inset-bottom,0px) + 68px)}}
 .trackInfo{margin:0;font-weight:800;font-size:14px;color:var(--ink)}
 .diffs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .diff{border:0;border-radius:14px;background:#fff;padding:10px 4px 8px;cursor:pointer;touch-action:manipulation;display:grid;gap:4px;color:var(--ink);
@@ -379,8 +410,9 @@ button.go.alt:active{box-shadow:0 1px 0 #2f7fb3}
     <p class="lead">Filda Go is a snowy sliding game starring Filda the penguin. Slide on your belly, catch fish, and steer round snowmen, seals and ice.</p>
     <section>
       <h3><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5 4.5h14v9H5z" fill="#fff" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5 4.5h3.5V9H5zM12 4.5h3.5V9H12zM8.5 9H12v4.5H8.5zM15.5 9H19v4.5h-3.5z" fill="currentColor"/></svg>Race</h3>
-      <p>Race three other penguins for 3 laps. Hold the left or right side of the screen to steer, and slide over rainbow pads to go fast. Finish in the top 3 to unlock the next track. There are six: Snowy Meadow, Crystal Cave, Aurora Night, Sunset Harbor, Frosty Funfair and Volcano Island.</p>
-      <p>To race friends on their own phones and tablets, tap <b>Race with friends</b>: one of you starts a room, and the others join with its 4-digit number. Sunset Harbor, Frosty Funfair and Volcano Island are open there from the start.</p>
+      <p>Race three other penguins for 3 laps. Hold the left or right side of the screen to steer, and slide over rainbow pads to go fast. Finish in the top 3 to unlock the next track. There are eight: Snowy Meadow, Crystal Cave, Aurora Night, Sunset Harbor, Frosty Funfair, Volcano Island, Tropical Lagoon and Rainforest Run.</p>
+      <p>In the <b>Wild Island Cup</b> you race three tracks in a row. You get 4 points for 1st, 3 for 2nd, 2 for 3rd and 1 for 4th, and the most points wins the trophy. If it's a tie, the last race decides.</p>
+      <p>To race friends on their own phones and tablets, tap <b>Race with friends</b>: one of you starts a room, and the others join with its 4-digit number. The newer tracks and the cup are open there from the start.</p>
     </section>
     <section>
       <h3><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h5v-5h5v-5h5V5h3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Levels</h3>
@@ -479,7 +511,8 @@ button.go.alt:active{box-shadow:0 1px 0 #2f7fb3}
       <div class="skins" id="lbSkins" role="radiogroup" aria-label="Your penguin for this race"></div>
     </div>
     <div class="roNext" id="lbHostPick">
-      <div class="eyebrow">Track</div>
+      <div class="modes" id="lbModes" role="radiogroup" aria-label="Kind of race"><button type="button" role="radio" data-id="single">Single race</button><button type="button" role="radio" data-id="cup">Cup</button></div>
+      <div class="cups" id="lbCups" hidden></div>
       <div class="tracks" id="lbTracks" role="radiogroup" aria-label="Track"></div>
       <div class="eyebrow">How fast are the computer penguins?</div>
       <div class="diffs" id="lbDiffs" role="radiogroup" aria-label="How fast are the computer penguins"></div>
@@ -498,6 +531,8 @@ button.go.alt:active{box-shadow:0 1px 0 #2f7fb3}
       <button class="back" id="raceBack" type="button" aria-label="Back to home"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <h2>Race</h2><span></span>
     </div>
+    <div class="modes" id="modes" role="radiogroup" aria-label="Kind of race"><button type="button" role="radio" data-id="single">Single race</button><button type="button" role="radio" data-id="cup">Cup</button></div>
+    <div class="cups" id="cups" hidden></div>
     <div class="tracks" id="tracks" role="radiogroup" aria-label="Track"></div>
     <p class="trackInfo" id="trackInfo"></p>
     <p class="rivals" id="raceRivals"></p>
@@ -531,6 +566,7 @@ button.go.alt:active{box-shadow:0 1px 0 #2f7fb3}
     <div class="eyebrow" id="roEyebrow">Snowy Meadow</div>
     <h2 id="roTitle">You won!</h2>
     <ol class="roList" id="roList"></ol>
+    <p class="roWait" id="roWait" role="status" hidden></p>
     <div class="new" id="roNew" hidden></div>
     <div class="roStats">
       <div class="stat"><span id="roFish">0</span><small>Fish caught</small></div>
@@ -550,6 +586,20 @@ button.go.alt:active{box-shadow:0 1px 0 #2f7fb3}
       <button class="go" id="roAgain" type="button">Race again</button>
     </div>
    </div>
+  </div>
+</div>
+
+<!-- CUP PODIUM -->
+<div class="overlay" id="podium" hidden>
+  <div class="card roCard">
+    <div class="eyebrow" id="pdCup"></div>
+    <div class="ct"><span id="pdTrophy"></span><h2 id="pdTitle"></h2></div>
+    <ol class="roList" id="pdList"></ol>
+    <div class="youHave"><span id="pdBonus"></span> You have <svg class="fi" viewBox="0 0 24 14" aria-hidden="true"><path d="M1.5 7C4.5 1.8 11.5.8 16.5 4.6L22 .8v12.4l-5.5-3.8C11.5 13.2 4.5 12.2 1.5 7Z" fill="#4f9fd3"/><circle cx="6.6" cy="6" r="1.3" fill="#16324a"/></svg><b id="pdBank">0</b> fish</div>
+    <div class="roBtns">
+      <button class="soft" id="pdHome" type="button">Home</button>
+      <button class="go" id="pdAgain" type="button">Race the cup again</button>
+    </div>
   </div>
 </div>
 
@@ -1291,7 +1341,7 @@ function resetPose(){
   lane=1;px=0;py=STAND_Y;vy=0;grounded=true;invuln=0;player.visible=true;
   player.rotation.set(0,0,0);rig.rotation.set(0,0,0);pose.rotation.set(0,0,0);
 }
-function show(id){['start','about','shop','over','prize','raceSetup','raceOver','friends','lobby'].forEach(k=>$(k).hidden=k!==id);
+function show(id){['start','about','shop','over','prize','raceSetup','raceOver','podium','friends','lobby'].forEach(k=>$(k).hidden=k!==id);
   $('hud').hidden=id!==null||race.on;$('raceHud').hidden=id!==null||!race.on;}
 const FISH_SVG='<svg class="fi" viewBox="0 0 24 14" aria-hidden="true"><path d="M1.5 7C4.5 1.8 11.5.8 16.5 4.6L22 .8v12.4l-5.5-3.8C11.5 13.2 4.5 12.2 1.5 7Z" fill="#4f9fd3"/><circle cx="6.6" cy="6" r="1.3" fill="#16324a"/></svg>';
 function updateHome(){
@@ -1454,6 +1504,8 @@ const SONGS={
   harbor:{file:'race-harbor',sec:320/7},   // 48 bars of 6/8
   funfair:{file:'race-funfair',sec:48},
   volcano:{file:'race-volcano',sec:160/3},
+  lagoon:{file:'race-lagoon',sec:60},
+  rainforest:{file:'race-rainforest',sec:384/7},
 };
 const musicBtn=$('musicBtn');
 const MUSIC_VOL=.35,FADE=.8;
@@ -1720,9 +1772,32 @@ const TRACKS={
       [.635,-2.4,'magma'],[.68,0,'geyser',{per:3.4,ph:.2}],[.72,2.5,'geyser',{per:3.4,ph:.6}],[.775,-1.5,'geyser',{per:3,ph:.1}],[.905,-2.6,'magma'],[.955,2.4,'geyser',{per:3.2,ph:.5}]],
     fish:[[.015,3.4],[.125,0],[.24,4.8],[.3615,0,2],[.44,-3.4],[.585,0],[.7,-3.4],[.76,3.2],[.8465,0,2],[.94,-3.2]],
   },
+  lagoon:{name:'Tropical Lagoon',theme:'lagoon',friends:true,blurb:'A sandy slide between the palms, with crabs and a shortcut through the shallows',
+    points:[[0,20],[0,-50],[8,-115],[45,-165],[105,-180],[160,-155],[182,-100],[165,-45],[125,-10],[118,40],[150,85],[145,140],[95,168],[35,150],[5,90]].map(([x,z])=>[x*.9,z*.9]),
+    landmark:[84,-88],shallows:-1,
+    widths:[[.265,.375,18],[.5,.62,14],[.73,.85,14]],splits:[[.28,.36,1.8]],jumps:[.945],
+    boosts:[[.04,0],[.155,-3],[.295,-5.3],[.42,-3],[.53,3.5],[.665,-3],[.79,-4],[.915,0]],
+    hazards:[[.075,-2.6,'sandcastle'],[.115,0,'crab',{amp:3.4,per:5.2,ph:0}],[.2,2.6,'coconuts'],[.24,0,'crab',{amp:3.4,per:5,ph:.4}],[.33,-5.4,'crab',{amp:1.7,per:3.6,ph:.2}],
+      [.455,2.6,'beachball'],[.485,0,'crab',{amp:3.4,per:5,ph:.7}],[.575,-3.2,'sandcastle'],[.7,2.6,'coconuts'],[.755,0,'crab',{amp:4.4,per:5.6,ph:.1}],[.825,4,'beachball'],[.88,0,'crab',{amp:3.4,per:5,ph:.55}]],
+    fish:[[.055,3.4],[.13,-3.4],[.215,-3.4],[.305,5.3],[.4,3],[.55,3.5],[.64,3.4],[.72,-4],[.85,-3],[.9515,0,2]],
+  },
+  rainforest:{name:'Rainforest Run',theme:'rainforest',friends:true,blurb:'Hop the log ramps and find the secret cave behind the waterfall',
+    points:[[0,0],[-5,-60],[-40,-105],[-35,-155],[15,-180],[65,-160],[80,-110],[60,-60],[80,-15],[130,-10],[170,-45],[215,-30],[225,25],[190,70],[135,75],[95,110],[50,130],[10,105],[-5,50]].map(([x,z])=>[x*.82,z*.82]),
+    landmark:[106,28],secret:-1,
+    widths:[[.165,.265,17]],splits:[[.18,.25,1.7]],tunnels:[[.6,.69]],jumps:[.06,.79,.95],
+    boosts:[[.04,0],[.125,-3],[.205,-5],[.3,-3],[.375,3],[.435,3],[.55,-3],[.625,-3],[.765,0],[.84,-3],[.93,0]],
+    hazards:[[.02,2.5,'mushroom'],[.105,0,'frog',{amp:3.4,per:4.8,ph:0}],[.145,2.4,'mossrock'],[.235,-5,'mushroom'],[.285,2.4,'mushroom'],[.33,0,'frog',{amp:3.4,per:4.6,ph:.3}],
+      [.4,-2.4,'mossrock'],[.465,0,'frog',{amp:3.4,per:4.6,ph:.6}],[.52,-2.5,'mushroom'],[.58,2.5,'mossrock'],[.65,0,'frog',{amp:3,per:4.4,ph:.15}],[.735,-2.5,'mossrock'],[.87,0,'frog',{amp:3.4,per:4.8,ph:.8}],[.908,2.5,'mushroom']],
+    fish:[[.0665,0,2],[.165,3],[.222,5],[.31,3.4],[.42,-3.4],[.5,3.2],[.61,3],[.7,-3.4],[.7965,0,2],[.855,3.4],[.9565,0,2]],
+  },
 };
 const TRACK_IDS=Object.keys(TRACKS);
-const THUMB={meadow:['#e4f2f9','#5aaedf'],cave:['#2a2350','#a98bff'],night:['#0f1d40','#5ee0b0'],harbor:['#ffc59a','#1d7ea6'],funfair:['#ffe1f0','#e23d92'],volcano:['#3a1a20','#ff7a2e']};
+/* Cups: three races in a row for points. The race server has the same list (CUPS in server/src/index.js). */
+const CUPS={
+  wild:{name:'Wild Island Cup',tracks:['lagoon','rainforest','volcano'],blurb:'From the beach, through the jungle, to the volcano'},
+};
+const CUP_PTS=[4,3,2,1],CUP_BONUS=[100,60,40,25];
+const THUMB={meadow:['#e4f2f9','#5aaedf'],cave:['#2a2350','#a98bff'],night:['#0f1d40','#5ee0b0'],harbor:['#ffc59a','#1d7ea6'],funfair:['#ffe1f0','#e23d92'],volcano:['#3a1a20','#ff7a2e'],lagoon:['#8fe6e4','#d98f3a'],rainforest:['#1f5a3c','#8fe06a']};
 
 const raceGroup=new THREE.Group();raceGroup.visible=false;scene.add(raceGroup);
 const V=()=>new THREE.Vector3();
@@ -1791,6 +1866,8 @@ const ENVS={
   harbor:{bg:0xffbe93,fog:0xffbe93,near:45,far:260,hs:0xffe6d2,hg:0x7d86b4,hi:.85,sc:0xffc98c,si:.8},
   funfair:{bg:0xffd9ea,fog:0xffd9ea,near:50,far:290,hs:0xfdf0ff,hg:0xc9a6d8,hi:.72,sc:0xfff0dc,si:.62},
   volcano:{bg:0x5a2424,fog:0x5a2424,near:35,far:230,hs:0xffc4a0,hg:0x5a2a2c,hi:.8,sc:0xffb58a,si:.65},
+  lagoon:{bg:0xbdf0f2,fog:0xbdf0f2,near:60,far:300,hs:0xf2fdff,hg:0xd9b98a,hi:.82,sc:0xfff0cc,si:.78},
+  rainforest:{bg:0xa8d9b4,fog:0xa8d9b4,near:26,far:185,hs:0xe6ffe2,hg:0x4c7a4a,hi:.82,sc:0xfff2c0,si:.72},
 };
 function applyEnv(e){
   scene.background.setHex(e.bg);scene.fog.color.setHex(e.fog);scene.fog.near=e.near;scene.fog.far=e.far;
@@ -1894,6 +1971,56 @@ RK.gift=()=>{const g=new THREE.Group(),k=giftN++;
   g.rotation.y=.4;const o=new THREE.Group();o.add(g);return{obj:o};};
 RK.magma=()=>{const g=new THREE.Group();const r=mesh(new THREE.DodecahedronGeometry(1.05,0),RM.basalt);r.scale.set(1,.9,1);r.position.y=.65;g.add(r);
   const q=mesh(new THREE.DodecahedronGeometry(1.02,0),RM.hot,false);q.scale.set(1.08,.8,1.08);q.rotation.set(.5,.9,.3);q.position.y=.6;g.add(q);return{obj:g};};
+// many small shapes joined into one, each with its own colour, so a whole palm or crab is drawn in one go
+// parts: [geometry, colour, [x,y,z], [rx,ry,rz], scale or [sx,sy,sz]]
+function mergeGeo(parts){
+  const pos=[],nor=[],col=[],m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),c=new THREE.Color();
+  for(const [geo,color,p=[0,0,0],r=[0,0,0],sc=1] of parts){
+    m.compose(new THREE.Vector3(...p),q.setFromEuler(e.set(...r)),Array.isArray(sc)?new THREE.Vector3(...sc):new THREE.Vector3(sc,sc,sc));
+    const g=geo.index?geo.toNonIndexed():geo.clone();if(!g.attributes.normal)g.computeVertexNormals();g.applyMatrix4(m);
+    pos.push(...g.attributes.position.array);nor.push(...g.attributes.normal.array);c.setHex(color);
+    for(let i=0;i<g.attributes.position.count;i++)col.push(c.r,c.g,c.b);}
+  const g=new THREE.BufferGeometry();[['position',pos],['normal',nor],['color',col]].forEach(([k,a])=>g.setAttribute(k,new THREE.Float32BufferAttribute(a,3)));return g;
+}
+const VC=std(0xffffff,{vertexColors:true,roughness:.75}),VCF=std(0xffffff,{vertexColors:true,roughness:.85,flatShading:true,side:THREE.DoubleSide});
+const ball=(d=10)=>new THREE.SphereGeometry(1,d+2,d),cyl=(a,b,h,n=8)=>new THREE.CylinderGeometry(a,b,h,n);
+// one leaf: rises, then droops towards its tip, folded a little along the middle
+function leafGeo(len,rise,droop,w,n=6){
+  const v=[],P=k=>{const u=k/n,x=len*u,y=rise*u-droop*u*u,ww=w*Math.sin(Math.PI*Math.min(1,.14+.86*u));return[[x,y-ww*.35,-ww],[x,y,0],[x,y-ww*.35,ww]];};
+  for(let k=0;k<n;k++){const a=P(k),b=P(k+1);for(let j=0;j<2;j++)v.push(...a[j],...a[j+1],...b[j],...a[j+1],...b[j+1],...b[j]);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();return g;
+}
+const lazy=f=>{let v;return()=>v||(v=f());};
+const palmGeo=lazy(()=>{const parts=[],bend=u=>2.4*u*u;
+  for(let k=0;k<7;k++){const u=k/7;parts.push([cyl(.27-u*.08,.36-u*.1,1.16,8),k%2?0xa87a4c:0x94683f,[bend(u+.07),.55+k*1.05,0],[0,0,-.62*u]]);}
+  const top=[2.4,7.5,0];
+  for(let k=0;k<9;k++){const a=k/9*6.283;parts.push([leafGeo(4.2,k%2?1.9:1.1,k%2?3.6:3.4,.62),k%3?0x3fae52:0x2f9147,top,[0,a,0]]);}
+  for(let k=0;k<3;k++)parts.push([ball(4),0x6b4326,[top[0]+Math.cos(k*2.1)*.4,top[1]-.35,Math.sin(k*2.1)*.4],[0,0,0],.3]);
+  return mergeGeo(parts);});
+const fernGeo=lazy(()=>{const parts=[];for(let k=0;k<11;k++)parts.push([leafGeo(2.3,k%2?2.6:1.9,k%2?2.9:2.4,.34,5),k%3===0?0x6fc04a:k%3===1?0x3f9a45:0x58ad48,[0,0,0],[0,k/11*6.283,0]]);return mergeGeo(parts);});
+const crabGeo=lazy(()=>{const R=0xf2542d,D=0xc93a1c,parts=[[ball(12),R,[0,.62,0],[0,0,0],[.95,.5,.68]],[ball(10),0xffc49a,[0,.45,.12],[0,0,0],[.8,.36,.6]]];
+  [-1,1].forEach(s=>{parts.push([cyl(.06,.06,.42),D,[s*.28,1.18,.3]],[ball(8),0xffffff,[s*.28,1.48,.32],[0,0,0],.2],[ball(6),0x1c1c1f,[s*.28,1.5,.48],[0,0,0],.1],
+    [cyl(.1,.12,.7),D,[s*1.05,.75,.45],[.5,0,-s*.9]],[ball(8),R,[s*1.38,1.05,.62],[0,0,-s*.4],[.36,.46,.24]],[new THREE.ConeGeometry(.17,.55,6),R,[s*1.22,1.55,.62],[0,0,s*.25]],[new THREE.ConeGeometry(.17,.55,6),R,[s*1.6,1.5,.62],[0,0,-s*.35]]);
+    for(let k=0;k<3;k++)parts.push([cyl(.05,.09,.85,6),D,[s*1.05,.35,.12-k*.32],[0,0,s*.95]]);});
+  return mergeGeo(parts);});
+const frogGeo=lazy(()=>{const G=0x4fbf3a,L=0xc9f08a,D=0x37962c;const parts=[[ball(12),G,[0,.62,0],[-.25,0,0],[.82,.58,.95]],[ball(10),L,[0,.5,.25],[0,0,0],[.68,.45,.75]],[ball(10),G,[0,.95,.55],[0,0,0],[.66,.42,.5]]];
+  [-1,1].forEach(s=>{parts.push([ball(8),G,[s*.38,1.36,.55],[0,0,0],.27],[ball(8),0xffffff,[s*.4,1.42,.7],[0,0,0],.2],[ball(6),0x1c1c1f,[s*.41,1.44,.84],[0,0,0],.11],
+    [ball(8),D,[s*.85,.45,-.4],[.3,s*.3,0],[.3,.4,.62]],[ball(6),D,[s*.95,.12,.05],[0,s*.5,0],[.26,.1,.42]],[cyl(.11,.13,.6),D,[s*.6,.3,.65],[-.3,0,-s*.25]],[ball(6),D,[s*.68,.08,.88],[0,0,0],[.22,.08,.28]]);});
+  parts.push([new THREE.TorusGeometry(.34,.035,6,14,Math.PI),0x2a7022,[0,.98,.99],[0,0,Math.PI]]);return mergeGeo(parts);});
+RK.crab=()=>{const g=new THREE.Group(),m=mesh(crabGeo(),VC);g.add(m);return{obj:g,wig:m};};
+RK.frog=()=>{const g=new THREE.Group(),m=mesh(frogGeo(),VC);m.scale.setScalar(1.15);g.add(m);return{obj:g,turn:m,hop:1};};
+RK.sandcastle=()=>{const g=new THREE.Group(),S=0xf4dc9e,D=0xe2bf78,parts=[[cyl(1.05,1.2,.7,16),D,[0,.35,0]],[cyl(.5,.6,1.3,14),S,[0,1.2,0]],[new THREE.ConeGeometry(.58,.7,14),D,[0,2.2,0]]];
+  for(let k=0;k<4;k++){const a=k*1.571+.78;parts.push([cyl(.3,.34,.9,10),S,[Math.cos(a)*.8,.95,Math.sin(a)*.8]],[new THREE.ConeGeometry(.36,.45,10),D,[Math.cos(a)*.8,1.6,Math.sin(a)*.8]]);}
+  parts.push([cyl(.03,.03,.8,5),0xffffff,[0,2.85,0]],[new THREE.ConeGeometry(.2,.55,3),0xe8344e,[.28,3.05,0],[0,0,-1.571]]);g.add(mesh(mergeGeo(parts),VC));return{obj:g};};
+RK.coconuts=()=>{const g=new THREE.Group(),parts=[[0,.5,.45],[-.62,.5,-.25],[.62,.5,-.25],[0,1.3,0]].map(([x,y,z],i)=>[ball(10),i%2?0x7a4d2b:0x68401f,[x,y,z],[0,0,0],.58]);
+  parts.push([leafGeo(1.9,.8,1.3,.36),0x3fae52,[0,1.7,0],[0,.6,0]],[leafGeo(1.7,.8,1.4,.36),0x2f9147,[0,1.7,0],[0,3.4,0]]);g.add(mesh(mergeGeo(parts),VCF));return{obj:g};};
+RK.beachball=()=>{const g=new THREE.Group(),parts=[],C=[0xff4d6d,0xffffff,0xffd60a,0xffffff,0x29b6f6,0xffffff];C.forEach((c,k)=>parts.push([new THREE.SphereGeometry(1.05,5,16,k/6*Math.PI*2,Math.PI/3),c]));
+  const m=mesh(mergeGeo(parts),std(0xffffff,{vertexColors:true,roughness:.3}));m.position.y=1.05;m.rotation.set(.5,0,.4);g.add(m);return{obj:g};};
+let shroomN=0;
+const shroomParts=(cap,s=1)=>{const p=[[cyl(.3*s,.42*s,1*s,12),0xfff3dc,[0,.5*s,0]],[new THREE.SphereGeometry(1.1*s,18,10,0,6.284,0,1.571),cap,[0,.85*s,0],[0,0,0],[1,.85,1]],[cyl(1.08*s,.5*s,.18*s,18),0xffe3c4,[0,.8*s,0]]];
+  for(let k=0;k<7;k++){const a=k*2.4,e=k?.55+.35*(k%2):0;p.push([ball(6),0xffffff,[Math.sin(e)*Math.cos(a)*1.02*s,(.85+Math.cos(e)*.87)*s,Math.sin(e)*Math.sin(a)*1.02*s],[0,0,0],[.2*s,.12*s,.2*s]]);}return p;};
+RK.mushroom=()=>{const g=new THREE.Group();g.add(mesh(mergeGeo(shroomParts([0xe8344e,0x9b5cf0,0xff8a2a][shroomN++%3])),VC));return{obj:g};};
+RK.mossrock=()=>{const g=new THREE.Group();g.add(mesh(mergeGeo([[new THREE.DodecahedronGeometry(1.05,0),0x7d8a84,[0,.55,0],[0,.6,0],[1,.8,1]],[new THREE.DodecahedronGeometry(.86,0),0x6fb544,[0,1,0],[.3,.2,0],[1,.55,1]]]),VCF));return{obj:g};};
 // a vent that glows as a warning, then shoots up for a moment; sliding over it in between is safe
 const GEYSER_ON=.36,GEYSER_WARN=.25;
 RK.geyser=()=>{const g=new THREE.Group();
@@ -1917,7 +2044,7 @@ function moveHazards(w,t){
       G.jet.visible=on;if(on){const k=Math.min(1,f/.05)*Math.min(1,(GEYSER_ON-f)/.06);G.jet.scale.set(.8+k*.2,Math.max(.02,k),.8+k*.2);
         G.blobs.forEach((b,i)=>{const u=mod(t*1.5+i/7,1),a=i*2.4;b.position.set(Math.cos(a)*u*1.5,3.6+Math.sin(u*Math.PI)*1.7-u*1.4,Math.sin(a)*u*1.5);b.scale.setScalar(1-u*.6);});}
       continue;}
-    h.d=hazD(h,t);h.o.position.set(h.bx+h.nx*h.d,0,h.bz+h.nz*h.d);
+    h.d=hazD(h,t);h.o.position.set(h.bx+h.nx*h.d,h.hop?Math.abs(Math.sin(t*5))*.55:0,h.bz+h.nz*h.d);if(h.wig)h.wig.rotation.z=Math.sin(t*16)*.07;
     // face the way it's going, turning at each end
     if(h.turn)h.turn.rotation.y=-Math.PI/2*Math.max(-1,Math.min(1,Math.cos((t/h.mv.per+h.mv.ph)*Math.PI*2)*2.5));}
 }
@@ -1932,6 +2059,14 @@ const lavaTex=()=>canvasTex(256,256,x=>{x.fillStyle='#ff6a1c';x.fillRect(0,0,256
   for(let i=0;i<34;i++){x.fillStyle='rgba(92,24,18,.85)';x.beginPath();const a=20+Math.random()*216,b=20+Math.random()*216,r=5+Math.random()*13;
     for(let k=0;k<7;k++){const q=k/7*6.28,rr=r*(.6+Math.random()*.6);x.lineTo(a+Math.cos(q)*rr*1.5,b+Math.sin(q)*rr);}x.closePath();x.fill();}});
 const plankTex=()=>canvasTex(64,128,x=>{for(let i=0;i<8;i++){x.fillStyle=['#a9794f','#9a6a43','#b58559','#a07048'][i%4];x.fillRect(0,i*16,64,16);x.fillStyle='rgba(60,34,18,.7)';x.fillRect(0,i*16,64,2);}});
+// wet sand with ripples, jungle floor, and falling water
+const sandTex=(base,dark,light)=>canvasTex(256,256,x=>{x.fillStyle=base;x.fillRect(0,0,256,256);
+  for(let i=0;i<900;i++){x.fillStyle=Math.random()<.5?dark:light;x.globalAlpha=.35;x.fillRect(Math.random()*256,Math.random()*256,1.5,1.5);}x.globalAlpha=1;
+  for(let i=0;i<16;i++){const y=i*16;x.lineWidth=2.4;for(const [c,o] of [[dark,0],[light,3]]){x.strokeStyle=c;x.globalAlpha=.45;x.beginPath();for(let a=0;a<=256;a+=8)x.lineTo(a,y+o+Math.sin(a/256*Math.PI*4+i*1.3)*3.4);x.stroke();}}x.globalAlpha=1;});
+const mossTex=()=>canvasTex(256,256,x=>{x.fillStyle='#5f9a48';x.fillRect(0,0,256,256);
+  for(let i=0;i<420;i++){x.fillStyle=['rgba(60,110,44,.35)','rgba(140,190,80,.3)','rgba(96,74,44,.2)'][i%3];x.beginPath();x.ellipse(Math.random()*256,Math.random()*256,3+Math.random()*12,2+Math.random()*7,Math.random()*3,0,7);x.fill();}});
+const fallTex=()=>canvasTex(128,256,x=>{x.clearRect(0,0,128,256);x.fillStyle='rgba(150,222,240,.55)';x.fillRect(0,0,128,256);
+  for(let i=0;i<110;i++){x.fillStyle=Math.random()<.6?'rgba(255,255,255,.55)':'rgba(70,170,205,.4)';const y=Math.random()*256,h=40+Math.random()*120,a=Math.random()*128,w=1+Math.random()*4;x.fillRect(a,y,w,h);x.fillRect(a,y-256,w,h);}});
 const stripes=(a,b,n)=>canvasTex(64,8,x=>{for(let i=0;i<2;i++){x.fillStyle=i?b:a;x.fillRect(i*32,0,32,8);}},n,1);
 const puffTex=canvasTex(64,64,x=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);});
 function skyDome(x0,z0,stops){
@@ -1952,11 +2087,11 @@ function buildRaceWorld(tr){
   const def=tr.def,g=new THREE.Group(),theme=def.theme;
   const H=i=>tr.HW[i],tile=L=>tr.L/Math.max(1,Math.round(tr.L/L)),idx=f=>Math.floor(mod(f*tr.L,tr.L)/tr.step);
   const at=(i,d,y)=>tr.P[i].clone().addScaledVector(tr.Nl[i],d).setY(y);
-  const night=theme==='night',cave=theme==='cave',harbor=theme==='harbor',funfair=theme==='funfair',volcano=theme==='volcano',dark=night||cave||volcano;
+  const night=theme==='night',cave=theme==='cave',harbor=theme==='harbor',funfair=theme==='funfair',volcano=theme==='volcano',lagoon=theme==='lagoon',rain=theme==='rainforest',dark=night||cave||volcano;
   // ground
   const c=tr.P.reduce((a,p)=>a.add(p),V()).multiplyScalar(1/tr.N);
-  const sn=harbor?waterTex():snowTexture();sn.repeat.set(harbor?45:110,harbor?45:110);
-  const ground=new THREE.Mesh(new THREE.PlaneGeometry(900,900),new THREE.MeshStandardMaterial({color:cave?0x8f88b8:night?0xd2dcf2:harbor?0x3f9cc4:funfair?0xf6dcf0:volcano?0x5e4a56:0xffffff,map:sn,roughness:harbor?.45:.92}));
+  const sn=harbor||lagoon?waterTex():rain?mossTex():snowTexture(),gr0=harbor||lagoon?45:rain?70:110;sn.repeat.set(gr0,gr0);
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(900,900),new THREE.MeshStandardMaterial({color:cave?0x8f88b8:night?0xd2dcf2:harbor?0x3f9cc4:funfair?0xf6dcf0:volcano?0x5e4a56:lagoon?0x3fd0cf:0xffffff,map:sn,roughness:harbor||lagoon?.45:.92}));
   ground.rotation.x=-Math.PI/2;ground.position.set(c.x,-.02,c.z);ground.receiveShadow=true;g.add(ground);
   const lavaT=volcano?lavaTex():null,lavaMat=volcano?new THREE.MeshBasicMaterial({map:lavaT}):null; // lava glows, so it ignores the light
   // dark water (or lava) under the ice bridges
@@ -1966,9 +2101,9 @@ function buildRaceWorld(tr){
     g.add(ribbon(tr,i=>[at(i,15,-.01),at(i,-15,-.01)],tile(10),new THREE.MeshStandardMaterial({color:0x0b2747,roughness:.3,emissive:0x061a33,emissiveIntensity:.6}),i0,i1));
   });
   // ice surface
-  const ice=iceTexture();ice.repeat.set(1,1);
+  const ice=lagoon?sandTex('#dba65c','#bb7f3a','#f3cf90'):iceTexture();ice.repeat.set(1,1);
   // (laid in strips, so the streaks stay straight where the track gets wider or narrower)
-  const iceMat=new THREE.MeshStandardMaterial({color:0xffffff,map:ice,roughness:.35,metalness:.05,
+  const iceMat=new THREE.MeshStandardMaterial({color:rain?0xb4f2dc:0xffffff,map:ice,roughness:.35,metalness:.05,
     emissive:night?0x0b3156:cave?0x1a2a5a:volcano?0x0e3a5c:0x000000,emissiveIntensity:dark?.55:0});
   for(let k=0;k<8;k++)g.add(ribbon(tr,i=>[at(i,H(i)*(1-k/4),0),at(i,H(i)*(1-(k+1)/4),0)],tile(10),iceMat,0,tr.N,k/8,(k+1)/8));
   // striped walls: inner face + top, both sides
@@ -1981,11 +2116,17 @@ function buildRaceWorld(tr){
   // islands that split the track in two
   tr.splits.forEach(sp=>{
     const i0=Math.floor(sp.s0/tr.step),i1=Math.floor(sp.s1/tr.step);
-    const islandMat=new THREE.MeshStandardMaterial({color:0x5a4f8a,roughness:.85,flatShading:true});
+    const islandMat=new THREE.MeshStandardMaterial({color:lagoon?0xf6dfa4:rain?0x5f9a48:0x5a4f8a,roughness:.85,flatShading:true});
     g.add(ribbon(tr,i=>[at(i,sp.hw,.01),at(i,-sp.hw,.01)],volcano?6:harbor?3:tile(10),volcano?lavaMat:harbor?new THREE.MeshStandardMaterial({map:plankTex(),roughness:.9}):islandMat,i0,i1));
     [1,-1].forEach(s=>g.add(ribbon(tr,i=>s>0?[at(i,sp.hw,.01),at(i,sp.hw,.55)]:[at(i,-sp.hw,.55),at(i,-sp.hw,.01)],tile(4),wallMat,i0,i1)));
     // big crystals along the island, a tall one at the tip so you see the fork coming
     // (rowing boats on a jetty in the harbor, rocks in a lava stream on the volcano)
+    if(lagoon||rain){let n=0;for(let s=sp.s0+1.4;s<sp.s1-1;s+=n?3.6:4.4,n++){let o;
+      if(lagoon){o=new THREE.Group();if(!n){const p=mesh(cyl(.14,.18,6),RM.wood);p.position.y=3;o.add(p);[[5.4,0xff4d6d,.12],[4.3,0x29b6f6,-.12]].forEach(([y,c,r])=>{const b=mesh(new THREE.BoxGeometry(2.4,.75,.16),std(c));b.position.set(0,y,.2);b.rotation.z=r;o.add(b);});}
+        else if(n%3===1){const p=mesh(palmGeo(),VCF);p.scale.setScalar(.7);p.rotation.y=Math.PI/2;o.add(p);}
+        else{o=n%3===2?RK.coconuts().obj:mesh(fernGeo(),VCF);o.scale.setScalar(.75);}}
+      else{o=new THREE.Group();const m=mesh(n%2?fernGeo():mergeGeo(shroomParts([0xff8a2a,0x9b5cf0,0xe8344e][n%3],n?1:1.7)),n%2?VCF:VC);if(n%2)m.scale.setScalar(.75);o.add(m);}
+      placeOnTrack(o,tr,s,0);g.add(o);}return;}
     if(harbor||volcano){let n=0;for(let s=sp.s0+1.2;s<sp.s1;s+=harbor?6.5:5,n++){const o=new THREE.Group();
       if(!n){const p=mesh(new THREE.CylinderGeometry(harbor?.2:.3,harbor?.2:1,6,harbor?10:6),harbor?RM.wood:RM.basalt);p.position.y=3;o.add(p);
         const l=mesh(new THREE.SphereGeometry(.6,14,10),harbor?RM.lamp:RM.hot,false);l.position.y=6.2;o.add(l);}
@@ -1997,12 +2138,15 @@ function buildRaceWorld(tr){
       placeOnTrack(o,tr,s,0);g.add(o);}
   });
   // jump ramps
-  const rampMat=new THREE.MeshStandardMaterial({color:0xffffff,map:rail,roughness:.5,emissive:dark?0x3a2a10:0,emissiveIntensity:dark?.6:0});
+  const rampMat=rain?new THREE.MeshStandardMaterial({map:plankTex(),roughness:.85}):new THREE.MeshStandardMaterial({color:0xffffff,map:rail,roughness:.5,emissive:dark?0x3a2a10:0,emissiveIntensity:dark?.6:0});
   tr.jumps.forEach(sj=>{
     const i1=Math.floor(mod(sj,tr.L)/tr.step),i0=i1-8;
     g.add(ribbon(tr,i=>{const k=(mod(i-i0,tr.N))/8;return[at(i,H(i),.75*k+.02),at(i,-H(i),.75*k+.02)];},1,rampMat,i0,i1));
     const front=new THREE.Mesh(new THREE.PlaneGeometry(2*H(mod(i1,tr.N)),.77),new THREE.MeshStandardMaterial({color:0x2f7fb3,side:THREE.DoubleSide}));
     front.position.y=.385;const fg=new THREE.Group();fg.add(front);placeOnTrack(fg,tr,sj,0);g.add(fg);
+    if(rain){const w=2*H(mod(i1,tr.N))+1.6,lg2=new THREE.Group(),l=mesh(cyl(.42,.42,w,14),RM.wood);l.rotation.z=Math.PI/2;l.position.set(0,.36,.32);lg2.add(l); // the ramp ends in a big log
+      [-1,1].forEach(sd=>{const e=mesh(cyl(.36,.36,.06,14),std(0xe0b985),false);e.rotation.z=Math.PI/2;e.position.set(sd*w/2,.36,.32);lg2.add(e);});placeOnTrack(lg2,tr,sj,0);g.add(lg2);}
+    if(lagoon)g.add(ribbon(tr,i=>[at(i,H(i),.013),at(i,-H(i),.013)],10,std(0x3fd0cf,{transparent:true,opacity:.8,roughness:.2}),i1+4,i1+24)); // a tide pool to splash over
     if(def.lava)g.add(ribbon(tr,i=>[at(i,H(i),.012),at(i,-H(i),.012)],14,lavaMat,i1+6,i1+18)); // a crack full of lava to jump over
   });
   const bulbMats=funfair?[0xffd23f,0xff5fa2,0x4fd1ff,0x7be06a].map(c=>new THREE.MeshBasicMaterial({color:c})):null;
@@ -2010,6 +2154,12 @@ function buildRaceWorld(tr){
   (def.tunnels||[]).forEach(([f0,f1])=>{
     const i0=idx(f0),i1=idx(f1),seg=7,ry=8.5;
     const arch=(i,a)=>{const rx=H(i)+1.6;return at(i,Math.cos(a)*rx,Math.sin(a)*ry);};
+    if(rain){ // giant fern leaves leaning in from both sides, with daylight between them
+      const lp=[];for(let i=i0,n=0;i<i1;i+=5,n++)[1,-1].forEach(sd=>lp.push({i,sd,n}));
+      const lg3=mergeGeo([[leafGeo(9.6,12.5,5.6,1.7,9),0x4cab48]]),lm=new THREE.InstancedMesh(lg3,std(0xffffff,{vertexColors:true,flatShading:true,side:THREE.DoubleSide,emissive:0x1f5a24,emissiveIntensity:.75}),lp.length),mt=new THREE.Matrix4(),qq=new THREE.Quaternion(),cc=new THREE.Color();
+      lp.forEach((f,k)=>{const T=tr.T[mod(f.i,tr.N)],n=tr.Nl[mod(f.i,tr.N)];qq.setFromAxisAngle(new THREE.Vector3(0,1,0),Math.atan2(n.z*f.sd,-n.x*f.sd)+Math.sin(f.n*2.3)*.14);
+        mt.compose(at(mod(f.i,tr.N),f.sd*(H(mod(f.i,tr.N))+1.3),-.2),qq,new THREE.Vector3(1,1+Math.sin(f.n*1.7)*.08,1));lm.setMatrixAt(k,mt);lm.setColorAt(k,cc.setHex([0xffffff,0xd6ffb8,0xb8e8c0][f.n%3]));});
+      lm.frustumCulled=false;g.add(lm);return;}
     for(let k=0;k<seg;k++){const a0=k/seg*Math.PI,a1=(k+1)/seg*Math.PI;
       const m=ribbon(tr,i=>[arch(i,a1),arch(i,a0)],tile(6),new THREE.MeshStandardMaterial(funfair?{color:k%2?0xffffff:0xf0437f,roughness:.8,side:THREE.DoubleSide,emissive:k%2?0x5a4a52:0x5a1030,emissiveIntensity:.7}:
         {color:volcano?0x4a3036:0x3b3263,roughness:.95,flatShading:true,side:THREE.DoubleSide}),i0,i1);
@@ -2033,10 +2183,10 @@ function buildRaceWorld(tr){
   const pads=def.boosts.map(([f,d])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(2.8,4.4),padMat);m.rotation.x=-Math.PI/2;
     const o=new THREE.Group();o.add(m);placeOnTrack(o,tr,f*tr.L,d,.02);g.add(o);return{s:f*tr.L,d};});
   // hazards
-  const R={snowman:1.05,block:1.1,ball:.85,crystal:1,rock:1,buoy:.95,seal:1.1,bumper:1.15,gift:1.05,magma:1.05,geyser:.9};
+  const R={snowman:1.05,block:1.1,ball:.85,crystal:1,rock:1,buoy:.95,seal:1.1,bumper:1.15,gift:1.05,magma:1.05,geyser:.9,crab:1.1,frog:1,sandcastle:1.05,coconuts:1,beachball:1,mushroom:1,mossrock:1};
   const hazards=def.hazards.map(([f,d,k,mv])=>{const o=(RK[k]||KINDS[k])(),s=f*tr.L;placeOnTrack(o.obj,tr,s,d);g.add(o.obj);
     const h={s,d,d0:d,r:R[k],on:true,o:o.obj};
-    if(mv){const p=V(),t=V();trackAt(tr,s,p,t);Object.assign(h,{mv,gey:o.geyser,turn:o.turn,bx:p.x,bz:p.z,nx:t.z,nz:-t.x});if(o.geyser)h.on=false;}
+    if(mv){const p=V(),t=V();trackAt(tr,s,p,t);Object.assign(h,{mv,gey:o.geyser,turn:o.turn,hop:o.hop,wig:o.wig,bx:p.x,bz:p.z,nx:t.z,nz:-t.x});if(o.geyser)h.on=false;}
     return h;});
   // fish trails (5 each); collected fish come back a few seconds later
   const fish=[];
@@ -2315,6 +2465,125 @@ function buildRaceWorld(tr){
         else{ep[j]=lx+Math.cos(e.a)*e.r+Math.sin(u*9+i)*1.5;ep[j+1]=u*16;ep[j+2]=lz+Math.sin(e.a)*e.r;}}
       eg.attributes.position.needsUpdate=true;};
   }
+  // helpers for the two island worlds
+  const scat=(geo,mat,list,a,b,y=0)=>inst(geo,mat,list,p=>{const s=p.s=rnd(a,b);q.setFromAxisAngle(up,p.r=rnd(0,6.28));sc.setScalar(s);m4.compose(V().set(p.x,(p.y||0)+y,p.z),q,sc);});
+  const tintI=(im,list)=>{im.material=im.material.clone();const c2=new THREE.Color();for(let i=0;i<im.count;i++)im.setColorAt(i,c2.setHex(list[i%list.length]));im.instanceColor.needsUpdate=true;return im;};
+  const cloudsAt=(n,y,r)=>{const o=new THREE.Group();for(let i=0;i<n;i++){const a=i/n*6.28+rnd(-.2,.2);for(let k=0;k<4;k++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:puffTex,color:0xffffff,transparent:true,opacity:.85,depthWrite:false,fog:false}));
+    sp.position.set(Math.cos(a)*r+(k-1.5)*17,y+rnd(-5,5)+i%3*16,Math.sin(a)*r+(k-1.5)*7);const w=rnd(38,58);sp.scale.set(w,w*.5,1);sp.renderOrder=-8;o.add(sp);}}o.position.set(c.x,0,c.z);g.add(o);return o;};
+  if(lagoon){
+    g.add(skyDome(c.x,c.z,[[0,'#d8f7ee'],[.05,'#bdf0f2'],[.25,'#74d3f0'],[1,'#2f8fe0']]));
+    const cl=cloudsAt(11,46,330);
+    // the beach: dry sand on both sides of the slide, sloping into the water, with a line of foam
+    const dry=sandTex('#f6dfa4','#e6c57e','#fff2cc'),dryM=new THREE.MeshStandardMaterial({map:dry,roughness:.95}),foamM=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.6,depthWrite:false});
+    const bw=(i,s)=>{const u=i/tr.N*Math.PI*2;return 7.5+2.2*Math.sin(u*9+s)+1.6*Math.sin(u*17+s*2);};
+    [1,-1].forEach(sd=>{const e=(i,a,y)=>at(i,sd*(H(i)+a),y),rb=(a,b,m,t)=>g.add(ribbon(tr,i=>sd>0?[b(i),a(i)]:[a(i),b(i)],tile(t),m));
+      rb(i=>e(i,.5,.32),i=>e(i,bw(i,sd)*.55,.36),dryM,8);rb(i=>e(i,bw(i,sd)*.55,.36),i=>e(i,bw(i,sd),-.12),dryM,8);
+      rb(i=>e(i,bw(i,sd)-.9,.03),i=>e(i,bw(i,sd)+.5,.03),foamM,8);});
+    // the shortcut: shallow water on the inside of the big bend
+    const wm=new THREE.MeshStandardMaterial({color:0x3fd0cf,map:sn.clone(),transparent:true,opacity:.86,roughness:.2});wm.map.needsUpdate=true;wm.map.repeat.set(1,1);
+    tr.splits.forEach(sp=>g.add(ribbon(tr,i=>[at(i,-sp.hw,.012),at(i,-H(i),.012)],6,wm,Math.floor(sp.s0/tr.step),Math.floor(sp.s1/tr.step))));
+    // little islands in the lagoon
+    const isl=clearOf(spots(46,13,70),34);isl.forEach(p=>p.y=.1);
+    inst(new THREE.SphereGeometry(1,20,8),new THREE.MeshStandardMaterial({color:0xf6dfa4,roughness:.95}),isl,p=>{const s=p.w=rnd(4,9);q.setFromAxisAngle(up,rnd(0,6));sc.set(s,s*.16,s*rnd(.7,1));m4.compose(V().set(p.x,-.2,p.z),q,sc);});
+    const onIsl=(n,k)=>{const o=[];isl.forEach((p,i)=>{for(let j=0;j<n;j++){const a=rnd(0,6.28),r=Math.sqrt(Math.random())*p.w*k;o.push({x:p.x+Math.cos(a)*r,z:p.z+Math.sin(a)*r,y:p.w*.16*(1-r*r/p.w/p.w)*.8-.2});}});return o;};
+    // palms: on the islands and along the beach
+    const beach=(gap,off,k=1)=>sideSpots(gap,off).filter((_,i)=>i%k===0).map(f=>({x:f.p.x+rnd(-.8,.8),z:f.p.z+rnd(-.8,.8),y:.25,t:f.t}));
+    scat(palmGeo(),VCF,[...onIsl(2,.55),...beach(17,4.4)],.8,1.35);
+    scat(fernGeo(),VCF,[...onIsl(2,.7),...beach(13,3.6)],.4,.75);
+    // parasols with towels, surfboards and starfish
+    const PC=[0xff4d6d,0xffb020,0x29b6f6,0x3ddc84,0x9b7bff];
+    PC.forEach((pc,ci)=>{const parts=[[cyl(.07,.07,3.4),0xffffff,[0,1.7,0]]];for(let k=0;k<8;k++)parts.push([new THREE.ConeGeometry(2.1,.95,3,1,true,k/8*6.2832,.7854),k%2?0xffffff:pc,[0,3.3,0]]);parts.push([new THREE.BoxGeometry(1.3,.06,2.6),pc,[2.2,.08,0]],[new THREE.BoxGeometry(1.3,.065,.5),0xffffff,[2.2,.08,.6]]);
+      scat(mergeGeo(parts),VCF,beach(34+ci*7,3.7,2).slice(ci),.9,1.15);
+      scat(mergeGeo([[ball(12),pc,[0,1.9,0],[0,0,0],[.55,1.9,.1]],[ball(10),0xffffff,[0,1.9,.02],[0,0,0],[.16,1.8,.1]]]),VC,beach(52+ci*9,2.6,2).slice(ci),.9,1.1);});
+    const star=(()=>{const sh=new THREE.Shape();for(let k=0;k<10;k++){const a=k/10*6.2832,r=k%2?.22:.55;sh.lineTo(Math.cos(a)*r,Math.sin(a)*r);}const e=new THREE.ExtrudeGeometry(sh,{depth:.1,bevelEnabled:false});e.rotateX(-Math.PI/2);return e;})();
+    tintI(scat(star,std(0xffffff),beach(8,2.1),.8,1.3,.1),[0xff7a4d,0xff5fa2,0xffb347]);
+    // iguanas sunbathing on dark rocks, like in the Galápagos
+    const rocks=beach(41,5.2);scat(new THREE.DodecahedronGeometry(1.4,0),std(0x4a4650,{flatShading:true}),rocks,.8,1.2,.1);
+    const ig=mergeGeo([[ball(8),0x5d7a5a,[0,.3,0],[0,0,0],[.34,.28,.9]],[ball(8),0x6d8c66,[0,.55,.95],[0,0,0],[.26,.24,.36]],[new THREE.ConeGeometry(.2,1.7,7),0x5d7a5a,[0,.24,-1.5],[-1.571,0,0]],...[-1,1].flatMap(k=>[[ball(5),0x1c1c1f,[k*.2,.66,1.1],[0,0,0],.06],[cyl(.07,.09,.5),0x4d6a4c,[k*.4,.15,.45],[0,0,k*.7]],[cyl(.07,.09,.5),0x4d6a4c,[k*.4,.15,-.4],[0,0,k*.7]]]),...[0,1,2,3,4].map(k=>[new THREE.ConeGeometry(.08,.28,4),0xffa04a,[0,.62,.55-k*.28]])]);
+    inst(ig,VC,rocks,p=>{q.setFromAxisAngle(up,Math.atan2(p.t.x,p.t.z)+rnd(1,2.2));sc.setScalar(1.25);m4.compose(V().set(p.x,1.35*p.s,p.z),q,sc);});
+    // straw huts with a warm light inside
+    clearOf(spots(26,16,30),34).slice(0,11).forEach((p,i)=>{const o=new THREE.Group(),pr=[[cyl(3.4,3.6,.5,14),0xa9794f,[0,1.3,0]],[cyl(2.5,2.5,2.6,12),0xe2b878,[0,2.8,0]],[new THREE.ConeGeometry(3.9,2.6,14),0xd9a94e,[0,5.2,0]],[new THREE.ConeGeometry(2.4,1.8,14),0xecc56c,[0,6.4,0]],[new THREE.BoxGeometry(1.2,1.8,.2),0x6b4326,[0,2.4,2.45]]];
+      for(let k=0;k<6;k++)pr.push([cyl(.14,.14,2),0x8a5d38,[Math.cos(k*1.05)*2.8,.5,Math.sin(k*1.05)*2.8]]);
+      const m=mesh(mergeGeo(pr),VCF,false);o.add(m);o.position.set(p.x,0,p.z);let bi=0,bd=1e9;for(let k=0;k<tr.N;k+=4){const e=(tr.P[k].x-p.x)**2+(tr.P[k].z-p.z)**2;if(e<bd){bd=e;bi=k;}}o.lookAt(tr.P[bi].x,0,tr.P[bi].z);g.add(o);});
+    // the giant sandcastle in the middle
+    {const S=0xf4dc9e,D=0xe0bb74,pr=[[cyl(20,25,3,36),0xf6dfa4,[0,.8,0]],[cyl(8,9,9,20),S,[0,6,0]],[cyl(4.6,5,9,18),S,[0,14,0]],[new THREE.ConeGeometry(5.8,7,18),D,[0,22,0]],[new THREE.BoxGeometry(4,6,1),0x8a5d38,[0,5,8.6]]];
+      for(let k=0;k<8;k++){const a=k/8*6.2832+.39,x=Math.cos(a)*15,z=Math.sin(a)*15,h=k%2?9:7;pr.push([cyl(2.5,2.8,h,14),S,[x,2+h/2,z]],[new THREE.ConeGeometry(3.1,4,14),D,[x,4+h,z]],[new THREE.BoxGeometry(10.6,4,1.6),S,[Math.cos(a+.39)*13.9,4,Math.sin(a+.39)*13.9],[0,-a-.39+1.571,0]],[cyl(.08,.08,3),0xffffff,[x,7+h,z]],[new THREE.ConeGeometry(.7,2,3),PC[k%5],[x+1,7.8+h,z],[0,0,-1.571]]);
+        for(let j=0;j<6;j++)pr.push([new THREE.BoxGeometry(1.2,1.2,1.2),S,[Math.cos(k/8*6.2832+j*.13)*8,11,Math.sin(k/8*6.2832+j*.13)*8]]);}
+      pr.push([cyl(.14,.14,6),0xffffff,[0,28,0]],[new THREE.ConeGeometry(1.5,4.4,3),0xff4d6d,[2.2,29.4,0],[0,0,-1.571]]);
+      const m=mesh(mergeGeo(pr),VC,false);m.position.set(lx,0,lz);m.rotation.y=.9;g.add(m);}
+    // Volcano Island on the horizon: the last race of the cup
+    {const v=mesh(cyl(9,58,56,30),std(0x6f6a86,{flatShading:true}),false);v.position.set(330,26,20);v.material.fog=false;g.add(v);const f=mesh(cyl(60,70,5,30),std(0x4fa86a),false);f.position.set(330,0,20);f.material.fog=false;g.add(f);
+      for(let k=0;k<5;k++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:puffTex,color:k?0xf2e9ee:0xff9a5a,transparent:true,opacity:.75,depthWrite:false,fog:false}));sp.position.set(330+k*9,56+k*11,20);sp.scale.setScalar(20+k*11);g.add(sp);}}
+    // sailing boats, turtles and leaping dolphins
+    const bobs=clearOf(spots(20,20,60),36).slice(0,9).map((p,i)=>{const o=mesh(mergeGeo([[new THREE.SphereGeometry(1,16,8,0,6.284,1.571,1.571),[0xffffff,0xff7a4d,0x29b6f6][i%3],[0,1.1,0],[0,0,0],[1.5,1.2,3.8]],[cyl(1,1,.12,16),0xb58559,[0,1.12,0],[0,0,0],[1.45,1,3.7]],[cyl(.09,.12,8),0x8a5d38,[0,4.6,.3]]]),VC,false);
+      const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(3.2,.2);sh.lineTo(0,6.6);sh.closePath();const sl=mesh(new THREE.ShapeGeometry(sh),std(PC[i%5],{side:THREE.DoubleSide}),false);sl.rotation.y=Math.PI/2;sl.position.set(0,1.7,.2);o.add(sl);o.position.set(p.x,-.1,p.z);o.rotation.y=rnd(0,6);g.add(o);return{o,a:rnd(0,6)};});
+    const tg=mergeGeo([[ball(10),0x3f8a4e,[0,.1,0],[0,0,0],[.95,.5,1.15]],[ball(8),0x9ccf6a,[0,.12,1.35],[0,0,0],[.32,.26,.4]],...[[1,.7],[-1,.7],[1,-.7],[-1,-.7]].map(([x,z])=>[ball(6),0x9ccf6a,[x,0,z],[0,x*.6,0],[.6,.1,.28]])]);
+    const turts=clearOf(spots(16,9.5,8),30).slice(0,10).map(p=>{const o=mesh(tg,VC,false);g.add(o);return{o,p,a:rnd(0,6),r:rnd(1.5,3)};});
+    const dg=mergeGeo([[ball(12),0x5f8fc0,[0,0,0],[0,0,0],[.75,.8,2.5]],[ball(10),0xe6f2fa,[0,-.22,.2],[0,0,0],[.6,.66,2]],[new THREE.ConeGeometry(.28,1.1,8),0x5f8fc0,[0,-.05,2.8],[1.571,0,0]],[new THREE.ConeGeometry(.4,1,4),0x4f7cae,[0,1,-.1],[-.5,0,0],[.35,1,1]],[ball(6),0x4f7cae,[0,.1,-2.6],[0,0,0],[1,.12,.45]]]);
+    const dol=[];[0,1,2,3,4].forEach(k=>{const p=clearOf(spots(1,17,20),32)[0];if(!p)return;for(let j=0;j<2;j++){const o=mesh(dg,VC,false);g.add(o);dol.push({o,x:p.x+j*2.6,z:p.z,k:k*.21+j*.06,a:k*2.1});}});
+    animate=dt=>{sn.offset.x+=dt*.01;sn.offset.y+=dt*.016;wm.map.offset.y+=dt*.25;foamM.opacity=.45+Math.sin(race.t*1.4)*.2;cl.rotation.y+=dt*.004;
+      bobs.forEach(b=>{b.o.position.y=-.1+Math.sin(race.t*1.3+b.a)*.15;b.o.rotation.z=Math.sin(race.t+b.a)*.06;});
+      turts.forEach(b=>{b.a+=dt*.3;b.o.position.set(b.p.x+Math.cos(b.a)*b.r,.02,b.p.z+Math.sin(b.a)*b.r);b.o.rotation.y=-b.a;});
+      dol.forEach(b=>{const u=mod(race.t/4.4+b.k,1)/.42,on=u<1;b.o.visible=on;if(!on)return;const f=(u-.5)*13;b.o.position.set(b.x+Math.sin(b.a)*f,-1.4+Math.sin(u*Math.PI)*5,b.z+Math.cos(b.a)*f);b.o.rotation.set(0,b.a,0);b.o.rotateX(-(.5-u)*2.1);});};
+  }
+  if(rain){
+    g.add(skyDome(c.x,c.z,[[0,'#a8d9b4'],[.12,'#b9e6bd'],[.4,'#cdf2cf'],[1,'#8fd6c8']]));
+    const falls=[],ft=fallTex(),fallMat=(op=.85)=>new THREE.MeshBasicMaterial({map:ft,transparent:true,opacity:op,depthWrite:false,side:THREE.DoubleSide});
+    const rockTop=std(0x6a7d6c,{flatShading:true,roughness:.95}),mossM=std(0x5fa544,{flatShading:true,roughness:.95});
+    // the secret cave: a rocky tunnel over the inside lane, with a waterfall you slide straight through
+    const wallsP=[],topsP=[];
+    tr.splits.forEach(sp=>{const i0=Math.floor(sp.s0/tr.step)+9,i1=Math.floor(sp.s1/tr.step)-9,ry=8.4,rx=i=>(H(i)-sp.hw)/2+1.1,d0=i=>-(H(i)+sp.hw)/2;
+      const ar=(i,a,k=1)=>at(i,d0(i)+Math.cos(a)*rx(i)*k,Math.sin(a)*ry*k);
+      for(let k=0;k<8;k++){const a0=k/8*Math.PI,a1=(k+1)/8*Math.PI;const m=ribbon(tr,i=>[ar(i,a1),ar(i,a0)],6,k>2&&k<6?mossM:rockTop,i0,i1);m.receiveShadow=false;g.add(m);}
+      for(let i=i0;i<=i1;i+=4)for(let k=0;k<5;k++){const a=.7+k*.45+Math.sin(i+k)*.15,p=ar(i,a,1.27);if(Math.cos(a)>.2&&(i<i0+8||i>i1-8))continue;(k%2?wallsP:topsP).push({x:p.x,y:p.y,z:p.z,s:rnd(1.1,1.7)});}
+      // glowing mushrooms inside, and the cliff the water comes from
+      for(let i=i0+4;i<i1-3;i+=8){const m=new THREE.Mesh(mergeGeo(shroomParts(0x59f0d0,.55)),new THREE.MeshBasicMaterial({vertexColors:true}));const n=Math.floor(i/8)%2;m.position.copy(at(i,n?-H(i)-.55:-sp.hw+.25,.5));g.add(m);}
+      for(let i=i0-4;i<=i1+4;i+=6)for(let k=0;k<3;k++){const p=at(i,-(H(i)+5+k*4.4),0);const s=rnd(4,6)+k*1.6;wallsP.push({x:p.x,y:s*.55+k*3,z:p.z,s});if(k)topsP.push({x:p.x+rnd(-1,1),y:s*1.35+k*3,z:p.z,s:s*.72});keep.push(p);}
+      [i0,i1].forEach((i,n)=>{const o=new THREE.Group(),w=2*rx(i)+.6,f=new THREE.Mesh(new THREE.PlaneGeometry(w,ry+1.2,1,1),fallMat(.8));f.position.y=(ry+1.2)/2-.1;o.add(f);
+        const fm=new THREE.Mesh(new THREE.PlaneGeometry(w,2.2),new THREE.MeshBasicMaterial({map:puffTex,transparent:true,opacity:.9,depthWrite:false}));fm.position.set(0,.5,.35);o.add(fm);
+        placeOnTrack(o,tr,i*tr.step,d0(i));g.add(o);});});
+    inst(new THREE.DodecahedronGeometry(1,0),rockTop,wallsP,p=>{q.setFromAxisAngle(up,rnd(0,6));sc.setScalar(p.s);m4.compose(V().set(p.x,p.y,p.z),q,sc);});
+    inst(new THREE.DodecahedronGeometry(1,0),mossM,topsP,p=>{q.setFromAxisAngle(up,rnd(0,6));sc.set(p.s,p.s*.6,p.s);m4.compose(V().set(p.x,p.y,p.z),q,sc);});
+    // the big waterfall rock in the middle, with a pool round it
+    {const pool=new THREE.Mesh(new THREE.CircleGeometry(23,40),std(0x4fcbd0,{map:sn.clone(),roughness:.2}));pool.material.map=waterTex();pool.material.map.repeat.set(1,1);pool.rotation.x=-Math.PI/2;pool.position.set(lx,.03,lz);g.add(pool);
+      const pr=[];[[13.5,16,14],[10.5,13,26],[7,10,36]].forEach(([a,b,h],k)=>{const o=mesh(cyl(a,b,12.5,11),rockTop,false);o.position.set(lx,k*11.5+5.5,lz);o.rotation.y=k*.7;g.add(o);const t=mesh(cyl(a+.7,a+.2,1.4,11),mossM,false);t.position.set(lx,k*11.5+12.2,lz);t.rotation.y=k*.7;g.add(t);});
+      for(let k=0;k<5;k++){const a=k/5*6.2832+.3;[[17.2,12.6,0],[14,11.8,12.4],[10.6,11.8,24]].forEach(([r,h,y])=>{const f=new THREE.Mesh(new THREE.PlaneGeometry(k%2?5:7.5,h),fallMat(.92));f.position.set(lx+Math.cos(a)*r,y+h/2,lz+Math.sin(a)*r);f.rotation.y=-a+Math.PI/2;g.add(f);});
+        for(let j=0;j<2;j++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:puffTex,transparent:true,opacity:.75,depthWrite:false}));sp.position.set(lx+Math.cos(a)*18,1.6,lz+Math.sin(a)*18);sp.scale.set(12,6,1);g.add(sp);}}}
+    const clr=(l,r)=>clearOf(l,r);
+    // tall trees with leafy crowns, vines and wide roots
+    const trees=clr(spots(150,6,62),27).map(p=>Object.assign(p,{h:rnd(13,24),w:rnd(.8,1.5)}));
+    inst(cyl(.6,1,1,9),std(0x7a5a3c,{flatShading:true}),trees,p=>{q.setFromAxisAngle(up,p.r=rnd(0,6));sc.set(p.w,p.h,p.w);m4.compose(V().set(p.x,p.h/2-.2,p.z),q,sc);});
+    inst(new THREE.ConeGeometry(2,3.4,5),std(0x6b4d33,{flatShading:true}),trees,p=>{q.setFromAxisAngle(up,p.r);sc.set(p.w,1,p.w);m4.compose(V().set(p.x,1.5,p.z),q,sc);});
+    const crown=mergeGeo([[new THREE.IcosahedronGeometry(1,1),0x3f9a45,[0,0,0],[0,0,0],[4.4,2.5,4.4]],[new THREE.IcosahedronGeometry(1,1),0x57b04a,[1.9,1.4,.8],[0,1,0],[3,2,3]],[new THREE.IcosahedronGeometry(1,1),0x2f8240,[-2.2,-.5,-.9],[0,2,0],[2.9,1.8,2.9]],...[0,1,2,3,4].map(k=>[cyl(.05,.05,5+k%3*1.6,4),0x5c9a3a,[Math.cos(k*1.3)*3.1,-3.4,Math.sin(k*1.3)*3.1]])]);
+    inst(crown,VCF,trees,p=>{q.setFromAxisAngle(up,p.r);sc.setScalar(p.w);m4.compose(V().set(p.x,p.h,p.z),q,sc);});
+    inst(new THREE.IcosahedronGeometry(1,1),std(0x4c9a58,{flatShading:true,roughness:.95}),clr(spots(110,46,46),40),p=>{const s2=rnd(9,18);q.setFromAxisAngle(up,rnd(0,6));sc.set(s2,s2*rnd(.8,1.5),s2);m4.compose(V().set(p.x,2,p.z),q,sc);}); // jungle all round the horizon
+    // the giant old tree inside the first loop
+    {const gx=16,gz=-100,o=mesh(mergeGeo([[cyl(3.4,6,34,12),0x7f5d3d,[0,17,0]],...[0,1,2,3,4,5,6].map(k=>[new THREE.ConeGeometry(2.6,11,5),0x6f5034,[Math.cos(k*.9)*5,3.5,Math.sin(k*.9)*5],[Math.sin(k*.9)*.5,0,-Math.cos(k*.9)*-.5]]),
+      ...[0,1,2,3,4,5,6,7].map(k=>[new THREE.IcosahedronGeometry(1,1),[0x3f9a45,0x57b04a,0x2f8240][k%3],[Math.cos(k*.8)*11,33+k%3*3,Math.sin(k*.8)*11],[k,0,0],[8.5,5,8.5]]),[new THREE.IcosahedronGeometry(1,1),0x62bb50,[0,41,0],[0,0,0],[11,6,11]],
+      [new THREE.BoxGeometry(5,4,5),0xc98f55,[0,17,6.5]],[new THREE.ConeGeometry(4.6,3,4),0xe8604a,[0,20.4,6.5],[0,.785,0]],[new THREE.BoxGeometry(1.4,2.2,.2),0x5a3a22,[0,16.2,9.1]]]),VCF,false);o.position.set(gx,0,gz);g.add(o);
+      for(let i=trees.length-1;i>=0;i--)if((trees[i].x-gx)**2+(trees[i].z-gz)**2<14*14)trees.splice(i,1);}
+    // undergrowth: ferns, broad leaves, rocks, mushrooms and flowers
+    scat(fernGeo(),VCF,[...clr(spots(230,2.6,30),24),...sideSpots(6,2.3).map(f=>({x:f.p.x+rnd(-.6,.6),z:f.p.z+rnd(-.6,.6)}))],.6,1.35);
+    const broad=mergeGeo([0,1,2,3,4,5,6].map(k=>[leafGeo(3.4,4.6,3.2,.95,5),k%2?0x2f9a55:0x49b865,[0,0,0],[0,k*.9,0]]));scat(broad,VCF,clr(spots(80,4,28),24),.7,1.4);
+    scat(new THREE.DodecahedronGeometry(1,0),std(0x6f8f62,{flatShading:true}),clr(spots(60,3,40),24),.8,2.6,.2);
+    [0xe8344e,0x9b5cf0,0xff8a2a].forEach(cl=>scat(mergeGeo(shroomParts(cl)),VC,clr(spots(16,2.6,14),24),.6,2.3));
+    const fl2=mergeGeo([[cyl(.05,.06,1.1,5),0x3f9a45,[0,.55,0]],[ball(4),0xffd23f,[0,1.18,0],[0,0,0],.17],...[0,1,2,3,4].map(k=>[ball(3),0xffffff,[Math.cos(k*1.257)*.3,1.15,Math.sin(k*1.257)*.3],[0,-k*1.257,.3],[.26,.07,.18]])]);
+    tintI(scat(fl2,VC,[...clr(spots(120,2.4,14),24),...sideSpots(9,1.4).map(f=>({x:f.p.x,z:f.p.z}))],.8,1.6),[0xffffff,0xffb0d0,0xffe08a,0xc9b0ff,0xff9a8a]);
+    // sunbeams and mist
+    clr(spots(26,5,18),24).forEach(p=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(1.2,3.6,26,10,1,true),new THREE.MeshBasicMaterial({color:0xfffbd0,transparent:true,opacity:.12,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));b.position.set(p.x,12,p.z);b.rotation.z=.25;g.add(b);});
+    const mist=clr(spots(26,8,26),20).map(p=>{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:puffTex,color:0xe9fff0,transparent:true,opacity:.34,depthWrite:false}));sp.position.set(p.x,2.6,p.z);sp.scale.set(24,8,1);g.add(sp);return{sp,x:p.x,a:rnd(0,6)};});
+    // butterflies by the slide, parrots overhead
+    const wing=(()=>{const sh=new THREE.Shape();sh.moveTo(0,-.1);sh.quadraticCurveTo(.7,-.75,.75,-.1);sh.quadraticCurveTo(1.2,.9,.1,.35);sh.closePath();const w=new THREE.ShapeGeometry(sh);w.rotateX(-Math.PI/2);return w;})();
+    const flyM=[0x3fa9ff,0xff8a2a,0xff5fa2,0xffe04a].map(k=>new THREE.MeshBasicMaterial({color:k,side:THREE.DoubleSide}));
+    const flies=sideSpots(38,2.2).map((f,i)=>{const o=new THREE.Group(),a=new THREE.Mesh(wing,flyM[i%4]),b=new THREE.Mesh(wing,flyM[i%4]);b.scale.x=-1;o.add(a,b);g.add(o);return{o,a,b,p:f.p,k:i*1.9};});
+    const PB=[0xe8344e,0x2f8fe0,0xffc21a],birds=[0,1,2,3,4,5].map(i=>{const o=new THREE.Group(),b=mesh(mergeGeo([[ball(8),PB[i%3],[0,0,0],[0,0,0],[.5,.5,1.1]],[ball(8),PB[i%3],[0,.35,1],[0,0,0],.42],[new THREE.ConeGeometry(.2,.6,6),0xffa52a,[0,.28,1.55],[1.571,0,0]],[new THREE.BoxGeometry(.4,.06,1.7),PB[(i+1)%3],[0,0,-1.7]]]),VC,false);o.add(b);
+      const ws=[-1,1].map(k=>{const w=new THREE.Group(),m=mesh(new THREE.BoxGeometry(1.9,.07,.9),std(PB[(i+1)%3]),false);m.position.x=k*.95;w.add(m);w.position.x=k*.35;o.add(w);return[w,k];});g.add(o);return{o,ws,i};});
+    const bc=new THREE.Vector3(c.x,0,c.z);
+    animate=dt=>{ft.offset.y+=dt*.9;
+      mist.forEach(m=>{m.sp.position.x=m.x+Math.sin(race.t*.2+m.a)*5;});
+      flies.forEach(f=>{const u=race.t*.7+f.k,fl=.2+Math.abs(Math.sin(race.t*9+f.k))*1.1;f.o.position.set(f.p.x+Math.sin(u)*1.3,2+Math.sin(u*2.3)*.6,f.p.z+Math.cos(u*.8)*1.3);f.o.rotation.y=u;f.a.rotation.z=fl;f.b.rotation.z=-fl;});
+      birds.forEach(b=>{const a=race.t*.13*(b.i%2?1:-1)+b.i,r=55+b.i*11;b.o.position.set(bc.x+Math.cos(a)*r,13+b.i%3*3+Math.sin(race.t+b.i),bc.z+Math.sin(a)*r);b.o.rotation.y=b.i%2?-a:-a+Math.PI;b.ws.forEach(([w,k])=>w.rotation.z=k*Math.sin(race.t*8+b.i)*.6);});};
+  }
   return{group:g,pads,hazards,fish,animate};
 }
 
@@ -2357,7 +2626,7 @@ for(const d in DIFF)if(raceBest[d]){const k='meadow:'+d;if(!raceBest[k]||raceBes
 function saveRaceBest(){try{localStorage.setItem('filda-race-best',JSON.stringify(raceBest));}catch(e){}}
 saveRaceBest();
 const bestOn=id=>{let b=0;for(const d in DIFF){const v=raceBest[id+':'+d];if(v&&(!b||v<b))b=v;}return b;};
-const isUnlocked=id=>{const i=TRACK_IDS.indexOf(id);if(i<=0)return true;const b=bestOn(TRACK_IDS[i-1]);return b>0&&b<=3;};
+const isUnlocked=id=>{const i=TRACK_IDS.indexOf(id);if(i<=0||bestOn(id))return true;const b=bestOn(TRACK_IDS[i-1]);return b>0&&b<=3;}; // (a track you've raced in a cup stays open)
 // races with friends: the newest tracks are open to everyone straight away
 const openInRoom=id=>isUnlocked(id)||!!TRACKS[id].friends;
 try{const t=localStorage.getItem('filda-race-track');if(TRACKS[t]&&isUnlocked(t))race.trackId=t;}catch(e){}
@@ -2369,6 +2638,109 @@ function getTrack(id){
   if(!trackWorld[id]){trackWorld[id]=buildRaceWorld(tr);raceGroup.add(trackWorld[id].group);}
   for(const k in trackWorld)trackWorld[k].group.visible=k===id;
   return{tr,w:trackWorld[id]};
+}
+
+/* ---------- cups ---------- */
+let cupBest={};try{cupBest=JSON.parse(localStorage.getItem('filda-cups')||'{}')||{};}catch(e){}  // {'wild:easy':1}
+let raceMode='single';try{if(localStorage.getItem('filda-race-mode')==='cup')raceMode='cup';}catch(e){}
+const CUP_IDS=Object.keys(CUPS);let cupPick=CUP_IDS[0];
+const TROPHY=[['#f5c542','#c9952b'],['#c9d6e2','#8c9fb1'],['#e0935a','#a8602c']];
+const trophySVG=place=>{const [a,b]=TROPHY[place-1]||['#e3ebf0','#b4c3ce'];return `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M11 9H5c0 8 3 11 8 12M29 9h6c0 8-3 11-8 12" fill="none" stroke="${b}" stroke-width="3" stroke-linecap="round"/><path d="M10 5h20c0 12-3 19-10 19S10 17 10 5Z" fill="${a}" stroke="${b}" stroke-width="1.8" stroke-linejoin="round"/><path d="M18 24h4v6h-4z" fill="${b}"/><rect x="12" y="30" width="16" height="5.5" rx="1.8" fill="${a}" stroke="${b}" stroke-width="1.8"/></svg>`;};
+function cupBestOf(id){let b=0;for(const d in DIFF){const v=cupBest[id+':'+d];if(v&&(!b||v<b))b=v;}return b;}
+function cupsHTML(){return CUP_IDS.map(id=>{const C=CUPS[id],b=cupBestOf(id);
+  return `<div class="cupCard"><div class="ct">${trophySVG(b)}<span>${C.name}</span></div><div class="cr">${C.tracks.map(t=>`<div>${thumbSVG(t)}<span>${TRACKS[t].name}</span></div>`).join('')}</div>${b?`<span class="tag">Best ${ORD[b-1]}</span>`:''}</div>`;}).join('');}
+function renderModes(el,cur){el.querySelectorAll('button').forEach(b=>{const on=b.dataset.id===cur;b.setAttribute('aria-checked',String(on));b.tabIndex=on?0:-1;});}
+const CUP_INFO='3 races in a row. Most points wins the trophy!';
+// cup points are kept by place on the grid (slot 0-3), so a computer penguin can take over from a friend who leaves
+function newCup(id){return{id,i:0,pts:[0,0,0,0],last:null,skins:[],names:[],done:false};}
+// slots in order of points; the latest race decides a tie
+const cupOrder=c=>[0,1,2,3].sort((a,b)=>c.pts[b]-c.pts[a]||(c.last?c.last[a]-c.last[b]:a-b));
+function startCup(id){race.cup=newCup(id);race.cupPrize=0;startRace(CUPS[id].tracks[0]);}
+function cupNextRace(){const c=race.cup;c.i++;c.scored=false;startRace(CUPS[c.id].tracks[c.i]);}
+// solo: count the points when the results come up (with friends the server does it)
+function scoreCupSolo(){const c=race.cup;if(c.scored)return;c.scored=true;c.last=[];raceOrder().forEach((r,i)=>{c.last[r.slot]=i+1;c.pts[r.slot]+=CUP_PTS[i];});c.done=c.i===2;}
+function cupRows(big){
+  const c=race.cup,wait=!c.last;
+  if(wait)return raceOrder().filter(r=>r.done).map((r,i)=>`<li class="${r.isMe?'me':''}"><span class="pl">${ORD[i]}</span><i style="background:${r.pc||DOT[r.id]}"></i><span>${esc(r.name)}${r.isMe?' (you)':''}</span></li>`).join('');
+  return cupOrder(c).map((sl,i)=>{const r=race.racers.find(x=>x.slot===sl),me=sl===race.me.slot;
+    return `<li class="pt${me?' me':''}"><span class="pl">${ORD[i]}</span><i style="background:${r&&r.pc||DOT[c.skins[sl]]}"></i><span>${esc(c.names[sl])}${me?' (you)':race.mp&&!(r&&r.pc)?' <small>(computer)</small>':''}</span>${big?'':`<span class="add">+${CUP_PTS[c.last[sl]-1]}</span>`}<span class="tot">${c.pts[sl]} ${c.pts[sl]===1?'pt':'pts'}</span></li>`;}).join('');
+}
+// the buttons and messages on the results screen between cup races
+function renderCupOver(){
+  const c=race.cup;if(!c)return;
+  $('roEyebrow').textContent=CUPS[c.id].name+' · Race '+(c.i+1)+' of 3';
+  $('roList').innerHTML=cupRows(false);
+  const go=$('roAgain'),w=$('roWait'),next=!c.done&&CUPS[c.id].tracks[c.i+1];
+  $('roHome').textContent=race.mp?'Leave':'Quit cup';
+  go.className='go';go.removeAttribute('aria-disabled');go.removeAttribute('aria-pressed');w.hidden=true;
+  if(race.mp&&!c.last){go.className='go cant';go.setAttribute('aria-disabled','true');go.textContent='Next race';w.hidden=false;w.textContent='Waiting for everyone to finish…';return;}
+  if(c.done){go.textContent='See the podium';return;}
+  if(!race.mp){w.hidden=false;w.textContent='Next: '+TRACKS[next].name;go.textContent='Next race';return;}
+  const me=meIn(),ready=!!(me&&me.ready),names=netNames(net.players),wait=net.players.map((p,i)=>p.ready||p.id===net.you?'':names[i]).filter(Boolean);
+  const sec=Math.max(0,Math.ceil((c.nextAt-netNow())/1000));
+  go.setAttribute('aria-pressed',String(ready));go.textContent=ready?'Ready ✓':"I'm ready!";
+  w.hidden=false;w.textContent=(ready&&wait.length?'Waiting for '+wait.join(', '):'Next: '+TRACKS[next].name)+' · starts in '+sec+' s';
+}
+setInterval(()=>{if(race.on&&race.mp&&race.cup&&race.cup.last&&!race.cup.done&&!$('raceOver').hidden)renderCupOver();},1000);
+// the server has counted the points for a race
+function cupResult(m){
+  const c=race.cup;if(!race.on||!c)return;
+  Object.assign(c,{pts:m.run.pts,last:m.run.last,done:m.run.done,nextAt:m.nextAt});
+  preloadCupNext();
+  if(!race.me.done){race.me.done=true;race.phase='done';race.doneT=9;} // time ran out before this device finished
+  if(!$('raceOver').hidden)renderCupOver();
+}
+function preloadCupNext(){const c=race.cup,n=c&&!c.done&&CUPS[c.id].tracks[c.i+1];if(n){preloadSong(TRACKS[n].theme);getTrackData(n);}}
+
+/* ---------- the podium after a cup ---------- */
+const PD_H=[2,1.35,.85,0],PD_X=[0,-2.5,2.5,4.7];
+let podG=null,podT=0,podTrophy=null,podConf=null;const confV=[];
+function trophyModel(place){const [a]=TROPHY[place-1],m=new THREE.MeshStandardMaterial({color:a,roughness:.25,metalness:.55,emissive:a,emissiveIntensity:.35}),g=new THREE.Group();
+  const cup=mesh(new THREE.LatheGeometry([[0,0],[.5,0],[.5,.16],[.14,.28],[.12,.55],[.3,.68],[.58,1.05],[.66,1.6],[.58,1.6],[.5,1.1],[0,.8]].map(([x,y])=>new THREE.Vector2(x,y)),28),m);g.add(cup);
+  [-1,1].forEach(k=>{const h=mesh(new THREE.TorusGeometry(.3,.07,8,18,Math.PI*1.25),m);h.position.set(k*.68,1.22,0);h.rotation.z=k>0?-1.9:Math.PI-1.25+.6;g.add(h);});return g;}
+function openPodium(){
+  const c=race.cup,ord=cupOrder(c),tr=race.track,myPl=ord.indexOf(race.me.slot)+1;
+  race.phase='podium';podT=0;$('toast').hidden=true;$('countdown').hidden=true;
+  if(!race.cupPrize){race.cupPrize=CUP_BONUS[myPl-1];bank+=race.cupPrize;saveBank();
+    const k=c.id+':'+race.diff;if(!cupBest[k]||myPl<cupBest[k]){cupBest[k]=myPl;try{localStorage.setItem('filda-cups',JSON.stringify(cupBest));}catch(e){}}}
+  closePodium();podG=new THREE.Group();
+  const cols=[0xf5c542,0xc9d6e2,0xe0935a];
+  [0,1,2].forEach(i=>{const h=PD_H[i],b=mesh(new THREE.BoxGeometry(2.4,h,2.2),std(cols[i]));b.position.set(PD_X[i],h/2,0);b.receiveShadow=true;podG.add(b);
+    const t=canvasTex(128,128,x=>{x.fillStyle='#fff';x.beginPath();x.arc(64,64,52,0,7);x.fill();x.fillStyle='#16324a';x.font='700 84px Fredoka, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(String(i+1),64,70);});
+    const n=new THREE.Mesh(new THREE.PlaneGeometry(.74,.74),new THREE.MeshBasicMaterial({map:t,transparent:true}));n.position.set(PD_X[i],h/2,1.12);podG.add(n);});
+  podTrophy=trophyModel(1);podTrophy.position.set(0,PD_H[0]+4,0);podG.add(podTrophy);
+  placeOnTrack(podG,tr,26,0);raceGroup.add(podG);podG.updateMatrixWorld();
+  race.racers.forEach(r=>{r.obj.visible=false;if(r.tagS)r.tagS.visible=false;});
+  ord.forEach((sl,i)=>{let r=race.racers.find(x=>x.slot===sl);if(!r)return;r.pod=i;r.obj.visible=true;});
+  race.world.fish.forEach(f=>f.o.visible=false);race.world.pads.forEach(()=>{});
+  // confetti
+  const n=170,im=new THREE.InstancedMesh(new THREE.PlaneGeometry(.2,.3),new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide}),n),col=new THREE.Color();confV.length=0;
+  for(let i=0;i<n;i++){confV.push({x:(Math.random()-.5)*13,z:(Math.random()-.5)*7,u:Math.random(),v:.12+Math.random()*.12,a:Math.random()*6});im.setColorAt(i,col.setHex([0xff4d6d,0xff9f1c,0xffd60a,0x3ddc84,0x29b6f6,0x8e6cf0][i%6]));}
+  im.frustumCulled=false;podG.add(im);podConf=im;
+  $('pdCup').textContent=CUPS[c.id].name;$('pdTrophy').innerHTML=myPl<4?trophySVG(myPl):'';
+  $('pdTitle').textContent=myPl===1?'You won the cup!':'You came '+ORD[myPl-1]+'!';
+  $('pdList').innerHTML=cupRows(true);$('pdBonus').textContent='Cup prize: +'+race.cupPrize+'.';$('pdBank').textContent=bank;
+  $('pdHome').textContent=race.mp?'Leave':'Home';$('pdAgain').textContent=race.mp?'Back to room':'Play again';
+  show('podium');setTimeout(()=>{if(lastKey)$('pdAgain').focus({preventScroll:true});},50);
+}
+function closePodium(){if(podG){raceGroup.remove(podG);podG.traverse(o=>{if(o.geometry)o.geometry.dispose();});podG=null;}
+  race.racers.forEach(r=>{r.obj.visible=true;r.pod=null;});camera.clearViewOffset();}
+const _pm=new THREE.Matrix4(),_pe=new THREE.Euler(),_pq=new THREE.Quaternion(),_pv=new THREE.Vector3(),_p1=new THREE.Vector3(1,1,1);
+function podiumUpdate(dt){
+  podT+=dt;if(race.world.animate)race.world.animate(dt);moveHazards(race.world,raceClock());
+  for(const r of race.racers){if(r.pod==null)continue;const i=r.pod,hop=i<3?Math.abs(Math.sin(podT*(i?4:5.2)+i))*(i?.16:.34):0;
+    _pv.set(PD_X[i],PD_H[i]+STAND_Y+hop,i<3?0:.4);podG.localToWorld(_pv);r.obj.position.copy(_pv);r.obj.rotation.set(0,podG.rotation.y+(i===3?-.3:0),0);
+    r.rig.rotation.set(0,0,Math.sin(podT*6+i)*.05);r.pose.rotation.x=0;if(r.headPivot)r.headPivot.rotation.set(0,0,Math.sin(podT*4+i)*.12);
+    if(r.arms){const w=i<3?2.3+Math.sin(podT*12+i)*.35:.5+Math.abs(Math.sin(podT*9))*.5;r.arms[0].rotation.z=-ARM_SPLAY-(i?.1:w);r.arms[1].rotation.z=ARM_SPLAY+w;}}
+  podTrophy.rotation.y+=dt*1.6;podTrophy.position.y=PD_H[0]+4+Math.sin(podT*2)*.12;
+  confV.forEach((q,i)=>{q.u=(q.u+q.v*dt)%1;_pv.set(q.x+Math.sin(podT*2+q.a)*.4,9.5*(1-q.u),q.z);_pq.setFromEuler(_pe.set(podT*3+q.a,podT*2+q.a,q.a));_pm.compose(_pv,_pq,_p1);podConf.setMatrixAt(i,_pm);});podConf.instanceMatrix.needsUpdate=true;
+  // in front of the podium; the picture is moved clear of the card
+  const W=host.clientWidth||innerWidth,H=host.clientHeight||innerHeight,side=W>=640&&H<=560,back=side?17:camera.aspect<.8?23:20;
+  _pv.set(Math.sin(podT*.35)*1.2,4.2,back);podG.localToWorld(_pv);camera.position.copy(_pv);_pv.set(.9,4.1,0);podG.localToWorld(_pv);camera.lookAt(_pv);
+  camera.fov=camera.aspect<.8?50:42;const card=$('podium').querySelector('.card').getBoundingClientRect();
+  if(side)camera.setViewOffset(W,H,(W-card.left)/2,0,W,H);else camera.setViewOffset(W,H,0,(H-card.top)/2,W,H);
+  camera.updateProjectionMatrix();
+  sun.position.set(podG.position.x+7,14,podG.position.z+8);sun.target.position.copy(podG.position);
 }
 
 /* ---------- setup screen ---------- */
@@ -2390,23 +2762,27 @@ function trackCardsHTML(id,open=isUnlocked){
     return `<button class="tcard${lk?' locked':''}" type="button" role="radio" aria-checked="${on}" tabindex="${on?0:-1}" data-id="${t}" aria-label="${TRACKS[t].name}${lk?', locked':''}">
       ${thumbSVG(t)}<span class="nm">${TRACKS[t].name}</span><span class="tag">${lk?LOCK_SVG+'Locked':b?'Best '+ORD[b-1]:'New'}</span></button>`;}).join('');
 }
-function diffsHTML(id){
-  return Object.entries(DIFF).map(([d,D])=>{const on=d===race.diff,b=raceBest[id+':'+d];
+function diffsHTML(id,from=raceBest){
+  return Object.entries(DIFF).map(([d,D])=>{const on=d===race.diff,b=from[id+':'+d];
     return `<button class="diff" type="button" role="radio" aria-checked="${on}" tabindex="${on?0:-1}" data-id="${d}">
       <span class="nm">${D.name}</span><span class="tag">${b?'Best '+ORD[b-1]:'Not raced'}</span></button>`;}).join('');
 }
 const lockText=id=>'Finish in the top 3 on '+TRACKS[TRACK_IDS[TRACK_IDS.indexOf(id)-1]].name+' to unlock '+TRACKS[id].name;
 function renderRaceSetup(){
-  const id=race.trackId,def=TRACKS[id],lock=!isUnlocked(id);
-  $('tracks').innerHTML=trackCardsHTML(id);
-  $('trackInfo').textContent=lock?lockText(id):def.blurb+' · 3 laps';
+  const cup=raceMode==='cup',id=race.trackId,def=TRACKS[id],lock=!cup&&!isUnlocked(id);
+  renderModes($('modes'),raceMode);$('cups').hidden=!cup;$('tracks').hidden=cup;
+  if(cup)$('cups').innerHTML=cupsHTML();else $('tracks').innerHTML=trackCardsHTML(id);
+  $('trackInfo').textContent=cup?CUP_INFO:lock?lockText(id):def.blurb+' · 3 laps';
   const others=rivalIds().map(k=>SKINS[k].name);
   $('raceRivals').textContent='Racing '+others.slice(0,-1).join(', ')+' and '+others[others.length-1];
-  $('diffs').innerHTML=diffsHTML(id);
+  $('diffs').innerHTML=diffsHTML(cup?cupPick:id,cup?cupBest:raceBest);
   const go=$('raceGo');
   if(lock){go.className='go cant';go.textContent='Locked';go.setAttribute('aria-disabled','true');}
-  else{go.className='go';go.textContent='Start race';go.removeAttribute('aria-disabled');}
+  else{go.className='go';go.textContent=cup?'Start cup':'Start race';go.removeAttribute('aria-disabled');}
 }
+function pickMode(m){raceMode=m;try{localStorage.setItem('filda-race-mode',m);}catch(e){}if(m==='cup')preloadSong(TRACKS[CUPS[cupPick].tracks[0]].theme);renderRaceSetup();
+  const b=$('modes').querySelector('[data-id="'+m+'"]');b&&b.focus({preventScroll:true});}
+$('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pickMode(b.dataset.id);});
 function pickTrack(t){race.trackId=t;if(isUnlocked(t))preloadSong(TRACKS[t].theme);try{if(isUnlocked(t))localStorage.setItem('filda-race-track',t);}catch(e){}renderRaceSetup();
   const nb=document.querySelector('#tracks [data-id="'+t+'"]');nb&&nb.focus({preventScroll:true});}
 function pickDiff(d){race.diff=d;try{localStorage.setItem('filda-race-diff',d);}catch(e){}renderRaceSetup();
@@ -2416,6 +2792,7 @@ function radioNav(el,ids,cur,pick){el.addEventListener('keydown',e=>{const i=ids
   if(n<0)return;e.preventDefault();pick(ids[n]);});}
 $('tracks').addEventListener('click',e=>{const b=e.target.closest('.tcard');if(b)pickTrack(b.dataset.id);});
 $('diffs').addEventListener('click',e=>{const b=e.target.closest('.diff');if(b)pickDiff(b.dataset.id);});
+radioNav($('modes'),['single','cup'],()=>raceMode,pickMode);
 radioNav($('tracks'),TRACK_IDS,()=>race.trackId,pickTrack);
 radioNav($('diffs'),Object.keys(DIFF),()=>race.diff,pickDiff);
 
@@ -2450,14 +2827,16 @@ function newRacer(base,id,i,p,d){
 }
 function startRace(trackId,mp){
   if(typeof trackId==='string')race.trackId=trackId;
-  if(!mp&&!isUnlocked(race.trackId))return;
+  if(!mp&&!race.cup&&!isUnlocked(race.trackId))return;
+  closePodium();
+  if(mp){if(!mp.cup)race.cup=null;else{if(!race.cup||mp.cup.i===0){race.cup=newCup(mp.cup.id);race.cupPrize=0;}Object.assign(race.cup,{i:mp.cup.i,pts:mp.cup.pts,last:null,done:false});}}
   race.mp=!!mp;if(mp)race.diff=mp.diff;
   clearWorld();resetPose();endPreview();
   if(mp)applySkin(net.skin); // race as the penguin picked in the room (it may be a borrowed one)
   const {tr,w}=getTrack(race.trackId);race.track=tr;race.world=w;
   camera.clearViewOffset();camera.zoom=1;frameOff.x=frameOff.y=0;frameOff.z=1;
   state='race';race.on=true;race.phase='count';$('countdown').textContent='';
-  race.t=0;race.count=3.6;race.fish=0;race.doneT=0;race.finishOrder=[];race.input.l=race.input.r=0;race.unlocked=null;
+  race.t=0;race.count=race.cup?5.8:3.6;race.fish=0;race.doneT=0;race.finishOrder=[];race.input.l=race.input.r=0;race.unlocked=null;
   applyEnv(ENVS[TRACKS[race.trackId].theme]);camera.far=600;setSong(TRACKS[race.trackId].theme);camera.updateProjectionMatrix();
   endless.visible=false;raceGroup.visible=true;
   w.fish.forEach(f=>{f.back=0;f.o.visible=true;});
@@ -2479,25 +2858,28 @@ function startRace(trackId,mp){
       if(h&&h.id===net.you){race.me=newRacer({obj:player,rig,pose,headPivot,arms,isMe:true,human:false,maxV:PLAYER_V,pref:0,nid:h.id,pname:h.name},net.skin,slot,gp,gd);race.racers.push(race.me);}
       else if(h){const m=makeRacerModel(h.skin,'net'+slot,h.hat);raceGroup.add(m.obj);
         race.racers.push(newRacer({...m,isMe:false,remote:true,human:true,nid:h.id,maxV:PLAYER_V,pref:0,pname:h.name},h.skin,slot,gp,gd));}
-      else{const k=ai++,id=aiSkins[k%aiSkins.length],m=makeRacerModel(id,'ai'+k);raceGroup.add(m.obj);
-        race.racers.push(newRacer({...m,isMe:false,ai:true,remote:mp.host!==net.you,nid:'ai'+k,maxV:PLAYER_V*D.speeds[Math.min(2,k)],pref:[-1.4,1.4,0][k%3]},id,slot,gp,gd));}
+      else{const k=ai++,id=race.cup&&race.cup.skins[slot]||aiSkins[k%aiSkins.length],m=makeRacerModel(id,'ai'+k);raceGroup.add(m.obj);
+        race.racers.push(newRacer({...m,isMe:false,ai:true,remote:mp.host!==net.you,nid:'ai'+(race.cup?slot:k),maxV:PLAYER_V*D.speeds[Math.min(2,k)],pref:[-1.4,1.4,0][k%3]},id,slot,gp,gd));}
     }
     const names=netNames(race.racers.map(r=>({skin:r.id,name:r.pname})));race.racers.forEach((r,i)=>r.name=names[i]);
     // friends get their colour, and a pointer with their name floating above them
     race.racers.forEach(r=>{if(r.pname==null)return;r.pc=PCOL[r.slot];
       if(r.human){r.tagS=makeTag(r.name,r.pc);raceGroup.add(r.tagS);}});
+    if(race.cup)race.racers.forEach(r=>{const n=race.cup.names[r.slot];if(n&&r.pname==null)r.name=n;}); // took over from a friend who left
     race.startAt=mp.startAt;race.count=Math.max(.7,(mp.startAt-netNow())/1000);
   }
   player.rotation.set(0,0,0);rig.rotation.set(0,Math.PI,0);pose.rotation.set(0,0,0);
+  if(race.cup)race.racers.forEach(r=>{race.cup.skins[r.slot]=r.id;race.cup.names[r.slot]=r.name;});
   race.racers.forEach(r=>poseRacer(r,0));
   snapRaceCam();buildMinimap();
   $('rLap').textContent='1';$('rFish').textContent='0';$('rPlace').textContent=ORD[3];$('rPlace').classList.remove('first');
   show(null);
-  const h=$('raceHint');h.hidden=false;h.style.opacity='1';clearTimeout(race.hintTimer);
+  if(race.cup){toast('',1.9);$('toast').classList.add('title');$('toast').innerHTML=TRACKS[race.trackId].name+'<small>'+CUPS[race.cup.id].name+' · Race '+(race.cup.i+1)+' of 3</small>';}
+  const h=$('raceHint');h.hidden=!!(race.cup&&race.cup.i);h.style.opacity='1';clearTimeout(race.hintTimer);
   race.hintTimer=setTimeout(()=>{h.style.opacity='0';setTimeout(()=>h.hidden=true,700);},6000);
 }
 function endRaceMode(){
-  race.on=false;race.mp=false;race.phase='';net.snap.clear();raceGroup.visible=false;endless.visible=true;resetBiomes();camera.far=220;setSong('menu');
+  closePodium();race.cup=null;race.on=false;race.mp=false;race.phase='';net.snap.clear();raceGroup.visible=false;endless.visible=true;resetBiomes();camera.far=220;setSong('menu');
   race.racers.forEach(r=>{if(!r.isMe)raceGroup.remove(r.obj);if(r.tagS)raceGroup.remove(r.tagS);});race.racers=[];
   $('raceHint').hidden=true;$('countdown').hidden=true;$('toast').hidden=true;
   sun.position.set(7,14,8);sun.target.position.set(0,0,-6);
@@ -2575,6 +2957,7 @@ function rubber(r){
 }
 function raceUpdate(dt){
   const tr=race.track,w=race.world;race.t+=dt;
+  if(race.phase==='podium'){podiumUpdate(dt);return;}
   if(race.phase==='count'){
     const before=Math.ceil(race.count-.6);race.count-=dt;const now=Math.ceil(race.count-.6);
     const cd=$('countdown');
@@ -2710,7 +3093,7 @@ function snapRaceCam(){
   trackAt(tr,me.p-3,_c,_t);trackAt(tr,me.p,_p);_n.set(_t.z,0,-_t.x);
   race.camP.set(_p.x+_n.x*me.d*.7-_t.x*c.back,c.up,_p.z+_n.z*me.d*.7-_t.z*c.back);
 }
-function toast(txt,sec){const el=$('toast');el.textContent=txt;el.hidden=false;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');race.toastT=sec;}
+function toast(txt,sec){const el=$('toast');el.classList.remove('title');el.textContent=txt;el.hidden=false;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');race.toastT=sec;}
 
 function finishRace(){
   race.phase='done';race.doneT=0;
@@ -2730,22 +3113,25 @@ function settleRace(place){
 }
 function raceOrder(){return[...race.finishOrder,...race.racers.filter(r=>!race.finishOrder.includes(r)).sort((a,b)=>b.p-a.p)];}
 function renderRoList(){
+  if(race.cup)return renderCupOver();
   $('roList').innerHTML=raceOrder().map((r,i)=>`<li class="${r.isMe?'me':''}"><span class="pl">${ORD[i]}</span><i style="background:${r.pc||DOT[r.id]}"></i><span>${esc(r.isMe?r.name+' (you)':r.name)}${race.mp&&!r.pc?' <small>(computer)</small>':''}</span></li>`).join('');
 }
 function showRaceOver(){
-  if(race.mp&&!race.settled){const i=raceOrder().indexOf(race.me);settleRace(i>=0?i+1:placeOf(race.me));}
+  const cup=race.cup;
+  if(race.mp&&!race.settled){const i=raceOrder().indexOf(race.me);settleRace(cup&&cup.last?cup.last[race.me.slot]:i>=0?i+1:placeOf(race.me));}
+  if(cup&&!race.mp){scoreCupSolo();preloadCupNext();}
   race.lastTrack=race.trackId;
   $('roEyebrow').textContent=TRACKS[race.trackId].name+' · '+(race.mp?'With friends':DIFF[race.diff].name);
   $('roTitle').textContent=race.place===1?'You won!':'You came '+ORD[race.place-1];
   renderRoList();
-  $('raceOver').classList.toggle('mp',race.mp);
+  $('raceOver').classList.toggle('mp',race.mp);$('raceOver').classList.toggle('cup',!!cup);$('roWait').hidden=true;$('roAgain').removeAttribute('aria-pressed');
   $('roAgain').textContent=race.mp?'Back to room':'Race again';$('roAgain').className='go';$('roAgain').removeAttribute('aria-disabled');
   $('roHome').textContent=race.mp?'Leave':'Home';
   $('roFish').textContent=race.fish;$('roBonus').textContent='+'+race.bonus;$('roBank').textContent=bank;
   const nb=$('roNew');
   if(race.unlocked){nb.hidden=false;nb.textContent='New track unlocked: '+TRACKS[race.unlocked].name+'!';}
   else{nb.hidden=!race.newBest;nb.textContent=race.place===1?'Gold on '+DIFF[race.diff].name+'!':'New best on '+DIFF[race.diff].name+'!';}
-  if(!race.mp)renderRaceNext();
+  if(cup){renderCupOver();nb.hidden=true;}else if(!race.mp)renderRaceNext();
   show('raceOver');$('raceOver').querySelector('.roCard').scrollTop=0;
   setTimeout(()=>{if(lastKey)$('roAgain').focus({preventScroll:true});else if(document.activeElement)document.activeElement.blur();},50);
 }
@@ -2769,8 +3155,12 @@ radioNav($('roTracks'),TRACK_IDS,()=>race.trackId,pickNextTrack);
 radioNav($('roDiffs'),Object.keys(DIFF),()=>race.diff,pickNextDiff);
 $('raceBtn').addEventListener('click',openRaceSetup);
 $('raceBack').addEventListener('click',goHome);
-$('raceGo').addEventListener('click',()=>{if(isUnlocked(race.trackId))startRace();});
-$('roAgain').addEventListener('click',()=>{if(race.mp)return backToLobby();if(isUnlocked(race.trackId))startRace();});
+$('raceGo').addEventListener('click',()=>{if(raceMode==='cup')return startCup(cupPick);race.cup=null;if(isUnlocked(race.trackId))startRace();});
+$('pdHome').addEventListener('click',goHome);
+$('pdAgain').addEventListener('click',()=>{if(race.mp)return backToLobby();closePodium();startCup(race.cup.id);});
+function cupButton(){const c=race.cup;if(race.mp&&!c.last)return;if(c.done)return openPodium();if(!race.mp)return cupNextRace();
+  const m=meIn();if(m){m.ready=!m.ready;netSend({t:'ready',on:m.ready});renderCupOver();}}
+$('roAgain').addEventListener('click',()=>{if(race.cup)return cupButton();if(race.mp)return backToLobby();if(isUnlocked(race.trackId))startRace();});
 $('roHome').addEventListener('click',goHome);
 $('raceQuit').addEventListener('click',goHome);
 
@@ -2781,7 +3171,7 @@ $('raceQuit').addEventListener('click',goHome);
    also runs the computer penguins for everyone. The server decides the finishing order. */
 // The race server's address. Fill this in after deploying the server (see server/README.md).
 const RACE_SERVER='https://filda-race.mentiondesign.workers.dev';
-const net={ws:null,on:false,code:'',mode:'',you:'',host:'',players:[],phase:'',track:'meadow',diff:'easy',
+const net={ws:null,on:false,code:'',mode:'',you:'',host:'',players:[],phase:'',track:'meadow',cup:'',diff:'easy',
   offset:0,rtt:1e9,order:[],snap:new Map(),sendT:0,tries:0,leaving:false,skin:'filda'};
 const netNow=()=>Date.now()+net.offset;
 function netSend(m){if(net.ws&&net.ws.readyState===1)net.ws.send(JSON.stringify(m));}
@@ -2841,13 +3231,14 @@ function netMessage(m){
       if(m.reason==='taken'&&net.mode==='host'&&net.tries++<6){net.leaving=true;return netHost();}
       net.leaving=true;friendsError(m.reason);break;
     case 'room':
-      net.host=m.host;net.players=m.players;net.phase=m.phase;net.track=m.track;net.diff=m.diff;
+      net.host=m.host;net.players=m.players;net.phase=m.phase;net.track=m.track;net.diff=m.diff;net.cup=CUPS[m.cup]?m.cup:'';
+      if(race.on&&race.cup&&!$('raceOver').hidden)renderCupOver();
       if(!race.on&&$('raceOver').hidden)showLobby();else if(!$('lobby').hidden)renderLobby();
       break;
     case 'notready':if(!$('lobby').hidden){renderLobby();$('lbInfo').textContent='Wait until everyone has tapped Ready.';}break;
     case 'go':
       net.host=m.host;net.players=m.players;net.order=[];net.snap.clear();
-      startRace(m.track,{players:m.players,startAt:m.startAt,host:m.host,diff:m.diff});
+      startRace(m.track,{players:m.players,startAt:m.startAt,host:m.host,diff:m.diff,cup:m.cup&&CUPS[m.cup.id]?m.cup:null});
       break;
     case 'pos':
       if(!race.on||!race.mp)break;
@@ -2858,10 +3249,16 @@ function netMessage(m){
       if(race.on&&race.mp){race.finishOrder=m.ids.map(id=>race.racers.find(r=>r.nid===id)).filter(Boolean);
         if(!$('raceOver').hidden)renderRoList();}
       break;
+    case 'cup':cupResult(m);break;
     case 'gone':{
-      net.host=m.host;
+      net.host=m.host;net.players=net.players.filter(p=>p.id!==m.id);
       if(race.on&&race.mp){const r=race.racers.find(x=>x.nid===m.id);
-        if(r&&r.human){raceGroup.remove(r.obj);if(r.tagS)raceGroup.remove(r.tagS);race.racers.splice(race.racers.indexOf(r),1);buildMinimap();toast(r.name+' left',1.6);}
+        if(r&&r.human&&race.cup){ // in a cup a computer penguin takes over, points and all
+          if(r.tagS){raceGroup.remove(r.tagS);r.tagS=null;}
+          Object.assign(r,{human:false,pc:null,pname:null});
+          if(!r.done)Object.assign(r,{ai:true,nid:'ai'+(4+r.slot),remote:m.host!==net.you,maxV:PLAYER_V*DIFF[race.diff].speeds[1],plan:{}});
+          buildMinimap();if(race.phase!=='podium')toast(r.name+' left',1.6);if(!$('raceOver').hidden)renderCupOver();}
+        else if(r&&r.human){raceGroup.remove(r.obj);if(r.tagS)raceGroup.remove(r.tagS);race.racers.splice(race.racers.indexOf(r),1);buildMinimap();toast(r.name+' left',1.6);}
         // the new host takes over the computer penguins from where they are
         if(m.host===net.you)race.racers.forEach(x=>{if(x.ai&&x.remote){x.remote=false;x.plan={};}});}
       break;}
@@ -2883,7 +3280,7 @@ function showLobby(){
   if(!raceSkins().includes(net.skin))net.skin='filda';
   applySkin(net.skin); // the penguin behind the room card is the one you'll race as
   show('lobby');renderLobby();
-  if(net.track)preloadSong(TRACKS[net.track].theme);
+  preloadSong(TRACKS[net.cup?CUPS[net.cup].tracks[0]:net.track].theme);
 }
 function netNames(list){ // players by their name (computer penguins by theirs); two the same get a number
   const seen={};return list.map(p=>{const n=p.name||SKINS[p.skin].name;seen[n]=(seen[n]||0)+1;return seen[n]>1?n+' '+seen[n]:n;});
@@ -2910,20 +3307,22 @@ function renderLobby(){
   const waiting=net.players.filter(p=>p.id!==net.host&&!p.ready).map(p=>names[net.players.indexOf(p)]);
   $('lbHostPick').hidden=!host;$('lbGuest').hidden=host;
   if(host){
-    $('lbTracks').innerHTML=trackCardsHTML(net.track,openInRoom);
+    renderModes($('lbModes'),net.cup?'cup':'single');$('lbCups').hidden=!net.cup;$('lbTracks').hidden=!!net.cup;
+    if(net.cup)$('lbCups').innerHTML=cupsHTML();else $('lbTracks').innerHTML=trackCardsHTML(net.track,openInRoom);
     $('lbDiffs').innerHTML=Object.entries(DIFF).map(([d,D])=>`<button class="diff" type="button" role="radio" aria-checked="${d===net.diff}" tabindex="${d===net.diff?0:-1}" data-id="${d}"><span class="nm">${D.name}</span></button>`).join('');
   }else{
-    $('lbGuest').innerHTML=`${thumbSVG(net.track)}<div><b>${TRACKS[net.track].name}</b><span>${DIFF[net.diff].name} computer penguins · 3 laps</span></div>`;
+    if(net.cup)$('lbGuest').innerHTML=`${trophySVG(1)}<div><b>${CUPS[net.cup].name}</b><span>${CUPS[net.cup].tracks.map(t=>TRACKS[t].name).join(', ')}</span></div>`;
+    else $('lbGuest').innerHTML=`${thumbSVG(net.track)}<div><b>${TRACKS[net.track].name}</b><span>${DIFF[net.diff].name} computer penguins · 3 laps</span></div>`;
   }
   const hostName=names[net.players.findIndex(p=>p.id===net.host)]||'the host';
-  const lock=host&&!openInRoom(net.track);
+  const lock=host&&!net.cup&&!openInRoom(net.track);
   const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
   $('lbInfo').textContent=busy?'Waiting for everyone to finish the last race…':
     lock?lockText(net.track):
     host?(net.players.length<2?'Waiting for friends to join. You can also start now.':
       waiting.length?'Waiting for '+list(waiting)+' to tap Ready':'Everyone is ready! Empty places race as computer penguins.'):
     ready?'Waiting for '+hostName+' to start the race':'Pick your penguin, then tap Ready';
-  const go=$('lbStart');go.hidden=!host;
+  const go=$('lbStart');go.hidden=!host;go.textContent=net.cup?'Start cup':'Start race';
   if(busy||lock||waiting.length){go.className='go cant';go.setAttribute('aria-disabled','true');}else{go.className='go';go.removeAttribute('aria-disabled');}
 }
 function lobbySkin(id){
@@ -2938,12 +3337,15 @@ $('lbSkins').addEventListener('keydown',e=>{const ids=raceSkins(),i=ids.indexOf(
   if(n<0)return;e.preventDefault();lobbySkin(ids[n]);});
 $('lbReady').addEventListener('click',()=>{const m=meIn();if(!m||isNetHost()||net.phase!=='lobby')return;
   m.ready=!m.ready;netSend({t:'ready',on:m.ready});renderLobby();});
-function lobbySettings(track,diff){if(!isNetHost())return;netSend({t:'settings',track,diff});}
+function lobbySettings(track,diff,cup=net.cup){if(!isNetHost())return;netSend({t:'settings',track,diff,cup});}
+const lobbyMode=m=>lobbySettings(net.track,net.diff,m==='cup'?cupPick:'');
+$('lbModes').addEventListener('click',e=>{const b=e.target.closest('button');if(b)lobbyMode(b.dataset.id);});
+radioNav($('lbModes'),['single','cup'],()=>net.cup?'cup':'single',lobbyMode);
 $('lbTracks').addEventListener('click',e=>{const b=e.target.closest('.tcard');if(b)lobbySettings(b.dataset.id,net.diff);});
 $('lbDiffs').addEventListener('click',e=>{const b=e.target.closest('.diff');if(b)lobbySettings(net.track,b.dataset.id);});
 radioNav($('lbTracks'),TRACK_IDS,()=>net.track,t=>lobbySettings(t,net.diff));
 radioNav($('lbDiffs'),Object.keys(DIFF),()=>net.diff,d=>lobbySettings(net.track,d));
-$('lbStart').addEventListener('click',()=>{if(!isNetHost()||net.phase!=='lobby'||!openInRoom(net.track))return;netSend({t:'start'});});
+$('lbStart').addEventListener('click',()=>{if(!isNetHost()||net.phase!=='lobby'||!(net.cup||openInRoom(net.track)))return;netSend({t:'start'});});
 $('lbLeave').addEventListener('click',()=>{netLeave();openRaceSetup();});
 $('lbShare').addEventListener('click',async()=>{
   const link=location.origin+location.pathname+'#race='+net.code,text='Race me in Filda Go! Room '+net.code;
