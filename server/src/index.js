@@ -8,11 +8,17 @@
 import { DurableObject } from "cloudflare:workers";
 
 const MAX_PLAYERS = 4;
-const TRACKS = ["meadow", "cave", "night", "harbor", "funfair", "volcano"];
+const TRACKS = ["meadow", "cave", "night", "harbor", "funfair", "volcano", "lagoon", "rainforest"];
+// cups: three races in a row for points (the game has the same list)
+const CUPS = { wild: ["lagoon", "rainforest", "volcano"] };
+const CUP_PTS = [4, 3, 2, 1];
 const DIFFS = ["easy", "medium", "hard"];
 const SKINS = ["filda", "beba", "dyda", "birn", "kristalik", "rainbow", "gold", "emerald", "diamond"];
 const HATS = ["none", "tophat", "bunny", "alien", "pumpkin", "tree", "crown"];
 const COUNTDOWN_MS = 4500;      // time from "Start" to GO, covers slow connections + the 3-2-1
+const CUP_COUNTDOWN_MS = 6500;  // a little longer, to show which race of the cup is next
+const CUP_BREAK_MS = 45 * 1000; // the next cup race starts by itself after this, even if someone isn't ready
+const CUP_LAST_MS = 40 * 1000;  // time to finish once the first player has finished
 const RACE_TIMEOUT_MS = 6 * 60 * 1000;
 
 const pick = (v, list, dflt) => (list.includes(v) ? v : dflt);
@@ -65,7 +71,10 @@ function corsHeaders(request, env) {
 export class RaceRoom extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
-    this.room = null; // {phase, host, track, diff, startAt, finished:[ids], nextId}
+    this.room = null; // {phase, host, track, cup, diff, startAt, finished:[ids], nextId, run}
+    // phase: "lobby", "racing", or "break" (between two races of a cup)
+    // run (the cup being raced): {id, i: which race, pts: [by slot], last: [places by slot], done}
+    this.prog = [0, 0, 0, 0]; // how far each slot has got, to place anyone who hasn't finished
   }
 
   async load() {
@@ -87,7 +96,7 @@ export class RaceRoom extends DurableObject {
   }
   roomMsg() {
     const r = this.room;
-    return { t: "room", phase: r.phase, host: r.host, track: r.track, diff: r.diff,
+    return { t: "room", phase: r.phase, host: r.host, track: r.track, cup: r.cup || "", diff: r.diff,
       players: this.people().map(({ id, skin, hat, slot, name, ready }) => ({ id, skin, hat, slot, name, ready: !!ready })).sort((a, b) => a.slot - b.slot) };
   }
 
@@ -99,16 +108,16 @@ export class RaceRoom extends DurableObject {
     const [client, server] = Object.values(new WebSocketPair());
     const refuse = (reason) => { this.ctx.acceptWebSocket(server); this.send(server, { t: "error", reason }); server.close(4000, reason); return new Response(null, { status: 101, webSocket: client }); };
 
-    if (room && room.phase === "racing" && Date.now() - room.startAt > RACE_TIMEOUT_MS) { room.phase = "lobby"; }
+    if (room && room.phase !== "lobby" && Date.now() - room.startAt > RACE_TIMEOUT_MS) { room.phase = "lobby"; room.run = null; }
     if (!people.length) room = null; // nobody left: the code is free again
     if (mode === "host" && room) return refuse("taken");
     if (mode === "join" && !room) return refuse("nobody");
     if (room && people.length >= MAX_PLAYERS) return refuse("full");
-    if (room && room.phase === "racing") return refuse("racing");
+    if (room && room.phase !== "lobby") return refuse("racing");
 
     if (!room) {
       await this.ctx.storage.deleteAll();
-      room = this.room = { phase: "lobby", host: null, track: "meadow", diff: "easy", startAt: 0, finished: [], nextId: 1 };
+      room = this.room = { phase: "lobby", host: null, track: "meadow", cup: "", run: null, diff: "easy", startAt: 0, finished: [], nextId: 1 };
     }
     const used = new Set(people.map((p) => p.slot));
     let slot = 0; while (used.has(slot)) slot++;
@@ -149,29 +158,30 @@ export class RaceRoom extends DurableObject {
         ws.serializeAttachment(me); this.broadcast(this.roomMsg());
         break;
       case "ready": // a friend says they're ready to race (or takes it back)
-        if (room.phase !== "lobby") break;
+        if (room.phase === "racing") break;
         me.ready = !!msg.on;
         ws.serializeAttachment(me); this.broadcast(this.roomMsg());
+        if (room.phase === "break" && this.people().every((p) => p.ready)) await this.go(room);
         break;
       case "settings":
         if (!isHost || room.phase !== "lobby") break;
         room.track = pick(msg.track, TRACKS, room.track); room.diff = pick(msg.diff, DIFFS, room.diff);
+        if (msg.cup != null) room.cup = CUPS[msg.cup] ? msg.cup : "";
         await this.save(); this.broadcast(this.roomMsg());
         break;
       case "start": {
         if (!isHost || room.phase !== "lobby") break;
         // the host can only start once every friend has tapped Ready
         if (this.people().some((p) => p.id !== room.host && !p.ready)) { this.send(ws, { t: "notready" }); break; }
-        room.phase = "racing"; room.startAt = Date.now() + COUNTDOWN_MS; room.finished = [];
-        await this.save();
-        const r = this.roomMsg();
-        this.broadcast({ t: "go", startAt: room.startAt, track: room.track, diff: room.diff, host: room.host, players: r.players });
+        room.run = room.cup ? { id: room.cup, i: -1, pts: [0, 0, 0, 0], last: null, done: false } : null;
+        await this.go(room);
         break;
       }
       case "pos": { // positions, passed straight on (the host also sends the computer penguins)
         if (room.phase !== "racing" || !Array.isArray(msg.s)) break;
         const s = msg.s.filter((p) => p && (p.id === me.id || (isHost && /^ai\d$/.test(p.id)))).slice(0, 4);
         if (s.length) this.broadcast({ t: "pos", s }, ws);
+        if (room.run) for (const p of s) { const k = p.id === me.id ? me.slot : +p.id[2] % 4; if (p.p > this.prog[k]) this.prog[k] = p.p; }
         break;
       }
       case "finish": { // first to report crossing the line gets the higher place
@@ -180,19 +190,63 @@ export class RaceRoom extends DurableObject {
         if (!who || room.finished.includes(who)) break;
         room.finished.push(who);
         this.broadcast({ t: "order", ids: room.finished });
+        if (room.run) {
+          room.places = room.places || [];
+          const k = who === me.id ? me.slot : +who[2] % 4;
+          if (!room.places.includes(k)) room.places.push(k);
+          // once a player is home, the others have a while to finish
+          if (who === me.id && !room.closing) { room.closing = true; await this.ctx.storage.setAlarm(Date.now() + CUP_LAST_MS); }
+        }
         await this.maybeBackToLobby(room);
         break;
       }
       case "lobby": // host can always bring everyone back to the lobby
         if (!isHost) break;
-        room.phase = "lobby"; this.unready(); await this.save(); this.broadcast(this.roomMsg());
+        room.phase = "lobby"; room.run = null; this.unready(); await this.save(); this.broadcast(this.roomMsg());
         break;
     }
+  }
+
+  // start a race (or the next race of a cup)
+  async go(room) {
+    room.phase = "racing"; room.finished = []; room.places = []; room.closing = false; this.prog = [0, 0, 0, 0];
+    let track = room.track;
+    if (room.run) {
+      room.run.i++; room.run.last = null;
+      track = CUPS[room.run.id][room.run.i];
+      await this.ctx.storage.setAlarm(Date.now() + RACE_TIMEOUT_MS);
+    }
+    room.startAt = Date.now() + (room.run ? CUP_COUNTDOWN_MS : COUNTDOWN_MS);
+    await this.save();
+    this.broadcast({ t: "go", startAt: room.startAt, track, diff: room.diff, host: room.host, players: this.roomMsg().players, cup: room.run });
+  }
+
+  // a cup race is over: give out the points, then a break, or back to the lobby after the last race
+  async cupRaceOver(room) {
+    const run = room.run, rest = [0, 1, 2, 3].filter((k) => !room.places.includes(k)).sort((a, b) => this.prog[b] - this.prog[a]);
+    run.last = [];
+    [...room.places, ...rest].forEach((slot, i) => { run.last[slot] = i + 1; run.pts[slot] += CUP_PTS[i]; });
+    run.done = run.i >= CUPS[run.id].length - 1;
+    this.unready();
+    const nextAt = Date.now() + CUP_BREAK_MS;
+    this.broadcast({ t: "cup", run, nextAt });
+    if (run.done) { room.phase = "lobby"; room.run = null; await this.ctx.storage.deleteAlarm(); }
+    else { room.phase = "break"; await this.ctx.storage.setAlarm(nextAt); }
+    this.broadcast(this.roomMsg());
+  }
+
+  // time's up: for finishing a cup race, or for the break between two
+  async alarm() {
+    const room = await this.load();
+    if (!room || !room.run || !this.people().length) return;
+    if (room.phase === "racing") { await this.cupRaceOver(room); await this.save(); }
+    else if (room.phase === "break") await this.go(room);
   }
 
   // once every player still here has finished, the room is ready for another race
   async maybeBackToLobby(room, ids = this.people().map((p) => p.id)) {
     if (room.phase === "racing" && ids.every((id) => room.finished.includes(id))) {
+      if (room.run) { await this.cupRaceOver(room); await this.save(); return; }
       room.phase = "lobby";
       this.unready();
       this.broadcast(this.roomMsg());
@@ -221,6 +275,7 @@ export class RaceRoom extends DurableObject {
     ws.serializeAttachment({});
     this.broadcast({ t: "gone", id: me.id, host: room.host });
     this.broadcast(this.roomMsg());
+    if (room.phase === "break" && rest.every((p) => p.ready)) { await this.go(room); return; }
     await this.maybeBackToLobby(room, rest.map((p) => p.id));
   }
 }
