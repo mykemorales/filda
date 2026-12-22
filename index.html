@@ -2167,11 +2167,11 @@ function buildRaceWorld(tr){
   (def.tunnels||[]).forEach(([f0,f1])=>{
     const i0=idx(f0),i1=idx(f1),seg=7,ry=8.5;
     const arch=(i,a)=>{const rx=H(i)+1.6;return at(i,Math.cos(a)*rx,Math.sin(a)*ry);};
-    if(rain){ // giant fern leaves leaning in from both sides, with daylight between them
+    if(rain){ // giant fern leaves leaning in from both sides, with daylight between them (tall enough for the camera to pass under)
       const lp=[];for(let i=i0,n=0;i<i1;i+=5,n++)[1,-1].forEach(sd=>lp.push({i,sd,n}));
-      const lg3=mergeGeo([[leafGeo(9.6,12.5,5.6,1.7,9),0x4cab48]]),lm=new THREE.InstancedMesh(lg3,std(0xffffff,{vertexColors:true,flatShading:true,side:THREE.DoubleSide,emissive:0x1f5a24,emissiveIntensity:.75}),lp.length),mt=new THREE.Matrix4(),qq=new THREE.Quaternion(),cc=new THREE.Color();
+      const lg3=mergeGeo([[leafGeo(10.4,27,13.5,1.9,10),0x4cab48]]),lm=new THREE.InstancedMesh(lg3,std(0xffffff,{vertexColors:true,flatShading:true,side:THREE.DoubleSide,emissive:0x1f5a24,emissiveIntensity:.75}),lp.length),mt=new THREE.Matrix4(),qq=new THREE.Quaternion(),cc=new THREE.Color();
       lp.forEach((f,k)=>{const T=tr.T[mod(f.i,tr.N)],n=tr.Nl[mod(f.i,tr.N)];qq.setFromAxisAngle(new THREE.Vector3(0,1,0),Math.atan2(n.z*f.sd,-n.x*f.sd)+Math.sin(f.n*2.3)*.14);
-        mt.compose(at(mod(f.i,tr.N),f.sd*(H(mod(f.i,tr.N))+1.3),-.2),qq,new THREE.Vector3(1,1+Math.sin(f.n*1.7)*.08,1));lm.setMatrixAt(k,mt);lm.setColorAt(k,cc.setHex([0xffffff,0xd6ffb8,0xb8e8c0][f.n%3]));});
+        mt.compose(at(mod(f.i,tr.N),f.sd*(H(mod(f.i,tr.N))+2.4),-.2),qq,new THREE.Vector3(1,1+Math.sin(f.n*1.7)*.08,1));lm.setMatrixAt(k,mt);lm.setColorAt(k,cc.setHex([0xffffff,0xd6ffb8,0xb8e8c0][f.n%3]));});
       lm.frustumCulled=false;g.add(lm);return;}
     for(let k=0;k<seg;k++){const a0=k/seg*Math.PI,a1=(k+1)/seg*Math.PI;
       const m=ribbon(tr,i=>[arch(i,a1),arch(i,a0)],tile(6),new THREE.MeshStandardMaterial(funfair?{color:k%2?0xffffff:0xf0437f,roughness:.8,side:THREE.DoubleSide,emissive:k%2?0x5a4a52:0x5a1030,emissiveIntensity:.7}:
