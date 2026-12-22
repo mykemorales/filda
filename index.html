@@ -419,7 +419,7 @@ button.go.alt:active{box-shadow:0 1px 0 #2f7fb3}
     <section>
       <h3><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5 4.5h14v9H5z" fill="#fff" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5 4.5h3.5V9H5zM12 4.5h3.5V9H12zM8.5 9H12v4.5H8.5zM15.5 9H19v4.5h-3.5z" fill="currentColor"/></svg>Race</h3>
       <p>Race three other penguins for 3 laps. Hold the left or right side of the screen to steer, and slide over rainbow pads to go fast. Finish in the top 3 to unlock the next track. There are eight: Snowy Meadow, Crystal Cave, Aurora Night, Sunset Harbor, Frosty Funfair, Volcano Island, Tropical Lagoon and Rainforest Run.</p>
-      <p>In the <b>Wild Island Cup</b> you race three tracks in a row. You get 4 points for 1st, 3 for 2nd, 2 for 3rd and 1 for 4th, and the most points wins the trophy. If it's a tie, the last race decides.</p>
+      <p>In the <b>Wild Island Cup</b> you race three tracks in a row. You get 4 points for 1st, 3 for 2nd, 2 for 3rd and 1 for 4th, and the most points wins the trophy. If it's a tie, the last race decides. Look for the blue fire rings on the cup tracks: they give a longer boost than the rainbow pads.</p>
       <p>To race friends on their own phones and tablets, tap <b>Race with friends</b>: one of you starts a room, and the others join with its 4-digit number. The newer tracks and the cup are open there from the start.</p>
     </section>
     <section>
@@ -746,7 +746,7 @@ const diamondBeakMat=new THREE.MeshPhysicalMaterial({color:0xbfe3ff,roughness:.0
 const SPECIAL_BODY={gold:goldMat,emerald:emeraldMat,diamond:diamondMat},SPECIAL_BEAK={emerald:emeraldBeakMat,diamond:diamondBeakMat};
 const goldBeakMat=new THREE.MeshStandardMaterial({color:0xe39a1c,metalness:1,roughness:.24,envMap:goldEnv,envMapIntensity:1.1,emissive:0x2a1400,emissiveIntensity:.25});
 SPECIAL_BEAK.gold=goldBeakMat;
-function makeRainbowMat(root){
+function makeRainbowMat(root,fire){
   const u={uTime:{value:0},uInv:{value:new THREE.Matrix4()}};
   const m=new THREE.MeshStandardMaterial({roughness:.42,metalness:.05});
   m.onBeforeCompile=sh=>{
@@ -755,10 +755,10 @@ function makeRainbowMat(root){
       .replace('#include <project_vertex>','#include <project_vertex>\nvRb=(uInv*modelMatrix*vec4(transformed,1.0)).xyz;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uTime;\nvarying vec3 vRb;\n'+
       'vec3 rbHue(float h){vec3 k=clamp(abs(mod(h*6.0+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.);return mix(vec3(1.),k*k*(3.-2.*k),.88);}')
-      .replace('#include <color_fragment>','#include <color_fragment>\nvec3 rb=rbHue(fract(vRb.y*.3+vRb.x*.12-uTime*.35));diffuseColor.rgb=rb;')
-      .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=rb*.18;');
+      .replace('#include <color_fragment>','#include <color_fragment>\n'+(fire?'float fw=vRb.y*2.4-uTime*7.+sin(vRb.x*5.+uTime*5.)*.7;vec3 rb=mix(vec3(.05,.3,1.),vec3(.55,.1,1.),.5+.5*sin(fw));rb=mix(rb,vec3(.45,.8,1.),.7*smoothstep(.75,1.,sin(fw*1.7+vRb.x*3.)));':'vec3 rb=rbHue(fract(vRb.y*.3+vRb.x*.12-uTime*.35));')+'diffuseColor.rgb=rb;')
+      .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=rb*'+(fire?'.55':'.18')+';');
   };
-  m.customProgramCacheKey=()=>'rainbow-skin';
+  m.customProgramCacheKey=()=>fire?'blue-fire':'rainbow-skin';
   rainbowMats.push({u,root});return m;
 }
 function updateRainbow(time){for(const r of rainbowMats){if(!r.root.parent&&r.root!==model)continue;
@@ -1161,7 +1161,7 @@ const HATS={
 };
 const hatMeshes={};
 for(const [id,h] of Object.entries(HATS)){if(!h.build)continue;
-  const m=h.build();m.position.y=HAT_Y;m.visible=false;head.add(m);hatMeshes[id]=m;}
+  const m=h.build();m.position.y=HAT_Y;m.visible=false;m.userData.hat=1;head.add(m);hatMeshes[id]=m;}
 function setHatY(){if(!hatsReady)return;for(const k in hatMeshes)hatMeshes[k].position.y=hatY;
   const c=hatMeshes.crown;if(c){const kr=hatY===KR_HAT_Y;c.position.y=kr?.2:hatY;c.scale.setScalar(kr?.78:1);}}
 hatsReady=true;setHatY();
@@ -1732,6 +1732,7 @@ const rivalIds=()=>RIVAL_ORDER.filter(id=>id!==skin&&SKINS[id]).slice(0,3);
    jumps: ramp tops  tunnels / bridges: [from,to]  fish: [at,d,height?]
    hazards: [at,d,kind,motion?]. With {amp,per,ph} it slides from side to side (amp units each way, per seconds
    there and back); a geyser takes {per,ph}. They run on the shared race clock, so every player sees the same thing.
+   rings: [at,d] blue fire rings, a longer boost (only on the cup tracks for now).
    friends:true = open to everyone in Race with friends, even before it's unlocked. The race server
    (server/src/index.js) has its own list of track ids: add new ones there too. */
 const TRACKS={
@@ -1777,7 +1778,7 @@ const TRACKS={
     points:[[97,56],[111,18],[110,-23],[94,-61],[66,-91],[29,-108],[-12,-111],[-51,-100],[-83,-75],[-105,-40],[-113,0],[-110,44],[-88,78],[-52,78],[-24,92],[-6,124],[28,138],[58,122],[74,88]].map(([x,z])=>[x*1.08,z*1.08]),
     landmark:[0,-6],lava:true,
     widths:[[.105,.155,7.5],[.215,.305,16],[.57,.61,7.5]],bridges:[[.1,.16],[.565,.615]],splits:[[.23,.29,1.7]],tunnels:[[.43,.52]],jumps:[.355,.84],
-    boosts:[[.035,0],[.09,0],[.185,3],[.26,-4.8],[.33,0],[.405,3],[.475,-3],[.545,0],[.655,3],[.745,-3],[.815,0],[.93,2.8]],
+    boosts:[[.035,0],[.09,0],[.185,3],[.26,-4.8],[.33,0],[.405,3],[.475,-3],[.545,0],[.655,3],[.745,-3],[.815,0],[.93,2.8]],rings:[[.606,0],[.795,3]],
     hazards:[[.065,-2.4,'geyser',{per:3.4,ph:0}],[.195,-2.6,'magma'],[.315,2.6,'magma'],[.415,-1.5,'geyser',{per:3.2,ph:.4}],[.455,2.4,'magma'],[.5,1.5,'geyser',{per:3,ph:.7}],
       [.635,-2.4,'magma'],[.68,0,'geyser',{per:3.4,ph:.2}],[.72,2.5,'geyser',{per:3.4,ph:.6}],[.775,-1.5,'geyser',{per:3,ph:.1}],[.905,-2.6,'magma'],[.955,2.4,'geyser',{per:3.2,ph:.5}]],
     fish:[[.015,3.4],[.125,0],[.24,4.8],[.3615,0,3.7],[.44,-3.4],[.585,0],[.7,-3.4],[.76,3.2],[.8465,0,3.7],[.94,-3.2]],
@@ -1786,7 +1787,7 @@ const TRACKS={
     points:[[0,20],[0,-50],[8,-115],[45,-165],[105,-180],[160,-155],[182,-100],[165,-45],[125,-10],[118,40],[150,85],[145,140],[95,168],[35,150],[5,90]].map(([x,z])=>[x*.9,z*.9]),
     landmark:[84,-88],shallows:-1,
     widths:[[.265,.375,18],[.5,.62,14],[.73,.85,14]],splits:[[.28,.36,1.8]],jumps:[.945],
-    boosts:[[.04,0],[.155,-3],[.295,-5.3],[.42,-3],[.53,3.5],[.665,-3],[.79,-4],[.915,0]],
+    boosts:[[.04,0],[.155,-3],[.295,-5.3],[.42,-3],[.53,3.5],[.665,-3],[.79,-4],[.915,0]],rings:[[.18,-3.2],[.6,3]],
     hazards:[[.075,-2.6,'sandcastle'],[.115,0,'crab',{amp:3.4,per:5.2,ph:0}],[.2,2.6,'coconuts'],[.24,0,'crab',{amp:3.4,per:5,ph:.4}],[.33,-5.4,'crab',{amp:1.7,per:3.6,ph:.2}],
       [.455,2.6,'beachball'],[.485,0,'crab',{amp:3.4,per:5,ph:.7}],[.575,-3.2,'sandcastle'],[.7,2.6,'coconuts'],[.755,0,'crab',{amp:4.4,per:5.6,ph:.1}],[.825,4,'beachball'],[.88,0,'crab',{amp:3.4,per:5,ph:.55}]],
     fish:[[.055,3.4],[.13,-3.4],[.215,-3.4],[.305,5.3],[.4,3],[.55,3.5],[.64,3.4],[.72,-4],[.85,-3],[.9515,0,2]],
@@ -1795,7 +1796,8 @@ const TRACKS={
     points:[[0,0],[-5,-60],[-40,-105],[-35,-155],[15,-180],[65,-160],[80,-110],[60,-60],[80,-15],[130,-10],[170,-45],[215,-30],[225,25],[190,70],[135,75],[95,110],[50,130],[10,105],[-5,50]].map(([x,z])=>[x*.82,z*.82]),
     landmark:[106,28],secret:-1,
     widths:[[.165,.265,17]],splits:[[.18,.25,1.7]],tunnels:[[.6,.69]],jumps:[.06,.79,.95],
-    boosts:[[.04,0],[.125,-3],[.205,-5],[.3,-3],[.375,3],[.435,3],[.55,-3],[.625,-3],[.765,0],[.84,-3],[.93,0]],
+    rings:[[.205,-5],[.715,3]], // the first one is hidden in the cave behind the waterfall
+    boosts:[[.04,0],[.125,-3],[.3,-3],[.375,3],[.435,3],[.55,-3],[.625,-3],[.765,0],[.84,-3],[.93,0]],
     hazards:[[.02,2.5,'mushroom'],[.105,0,'frog',{amp:3.4,per:4.8,ph:0}],[.145,2.4,'mossrock'],[.235,-5,'mushroom'],[.285,2.4,'mushroom'],[.33,0,'frog',{amp:3.4,per:4.6,ph:.3}],
       [.4,-2.4,'mossrock'],[.465,0,'frog',{amp:3.4,per:4.6,ph:.6}],[.52,-2.5,'mushroom'],[.58,2.5,'mossrock'],[.65,0,'frog',{amp:3,per:4.4,ph:.15}],[.735,-2.5,'mossrock'],[.87,0,'frog',{amp:3.4,per:4.8,ph:.8}],[.908,2.5,'mushroom']],
     fish:[[.0665,0,2],[.165,3],[.222,5],[.31,3.4],[.42,-3.4],[.5,3.2],[.61,3],[.7,-3.4],[.7965,0,2],[.855,3.4],[.9565,0,2]],
@@ -2195,6 +2197,8 @@ function buildRaceWorld(tr){
   const padMat=new THREE.MeshBasicMaterial({map:boostTex});
   const pads=def.boosts.map(([f,d])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(2.8,4.4),padMat);m.rotation.x=-Math.PI/2;
     const o=new THREE.Group();o.add(m);placeOnTrack(o,tr,f*tr.L,d,.02);g.add(o);return{s:f*tr.L,d};});
+  const rings=(def.rings||[]).map(([f,d])=>{const r=fireRing();placeOnTrack(r.g,tr,f*tr.L,d);g.add(r.g);pads.push({s:f*tr.L,d,ring:true});return r;});
+  pads.sort((a,b)=>a.s-b.s);
   // hazards
   const R={snowman:1.05,block:1.1,ball:.85,crystal:1,rock:1,buoy:.95,seal:1.1,bumper:1.15,gift:1.05,magma:1.05,geyser:.9,crab:1.1,frog:1,sandcastle:1.05,coconuts:1,beachball:1,mushroom:1,mossrock:1};
   const hazards=def.hazards.map(([f,d,k,mv])=>{const o=(RK[k]||KINDS[k])(),s=f*tr.L;placeOnTrack(o.obj,tr,s,d);g.add(o.obj);
@@ -2597,7 +2601,7 @@ function buildRaceWorld(tr){
       flies.forEach(f=>{const u=race.t*.7+f.k,fl=.2+Math.abs(Math.sin(race.t*9+f.k))*1.1;f.o.position.set(f.p.x+Math.sin(u)*1.3,2+Math.sin(u*2.3)*.6,f.p.z+Math.cos(u*.8)*1.3);f.o.rotation.y=u;f.a.rotation.z=fl;f.b.rotation.z=-fl;});
       birds.forEach(b=>{const a=race.t*.13*(b.i%2?1:-1)+b.i,r=55+b.i*11;b.o.position.set(bc.x+Math.cos(a)*r,13+b.i%3*3+Math.sin(race.t+b.i),bc.z+Math.sin(a)*r);b.o.rotation.y=b.i%2?-a:-a+Math.PI;b.ws.forEach(([w,k])=>w.rotation.z=k*Math.sin(race.t*8+b.i)*.6);});};
   }
-  return{group:g,pads,hazards,fish,animate};
+  return{group:g,pads,rings,hazards,fish,animate};
 }
 
 /* ---------- racers ---------- */
@@ -2737,7 +2741,7 @@ function openPodium(){
   show('podium');setTimeout(()=>{if(lastKey)$('pdAgain').focus({preventScroll:true});},50);
 }
 function closePodium(){if(podG){raceGroup.remove(podG);podG.traverse(o=>{if(o.geometry)o.geometry.dispose();});podG=null;}
-  race.racers.forEach(r=>{r.obj.visible=true;r.pod=null;});camera.clearViewOffset();}
+  race.racers.forEach(r=>{setFire(r,false);r.obj.visible=true;r.pod=null;});camera.clearViewOffset();}
 const _pm=new THREE.Matrix4(),_pe=new THREE.Euler(),_pq=new THREE.Quaternion(),_pv=new THREE.Vector3(),_p1=new THREE.Vector3(1,1,1);
 function podiumUpdate(dt){
   podT+=dt;if(race.world.animate)race.world.animate(dt);moveHazards(race.world,raceClock());
@@ -2836,7 +2840,7 @@ function placeTag(r){
 
 /* ---------- starting / leaving ---------- */
 function newRacer(base,id,i,p,d){
-  return Object.assign(base,{id,slot:i,name:SKINS[id].name,p,d,vd:0,v:0,y:0,vy:0,air:false,flop:0,boostT:0,spinT:0,bumpT:0,plan:{},wobT:0,wobD:0,done:false});
+  return Object.assign(base,{id,slot:i,name:SKINS[id].name,p,d,vd:0,v:0,y:0,vy:0,air:false,flop:0,boostT:0,hot:false,fire:false,spinT:0,bumpT:0,plan:{},wobT:0,wobD:0,done:false});
 }
 function startRace(trackId,mp){
   if(typeof trackId==='string')race.trackId=trackId;
@@ -2888,7 +2892,7 @@ function startRace(trackId,mp){
   $('rLap').textContent='1';$('rFish').textContent='0';$('rPlace').textContent=ORD[3];$('rPlace').classList.remove('first');
   show(null);
   if(race.cup){toast('',1.9);$('toast').classList.add('title');$('toast').innerHTML=TRACKS[race.trackId].name+'<small>'+CUPS[race.cup.id].name+' · Race '+(race.cup.i+1)+' of 3</small>';}
-  const h=$('raceHint');h.hidden=!!(race.cup&&race.cup.i);h.style.opacity='1';clearTimeout(race.hintTimer);
+  const h=$('raceHint');h.textContent='Hold the left or right side to steer · '+(w.rings.length?'rainbow pads and blue fire rings make you fast':'slide over rainbow pads to go fast');h.hidden=!!(race.cup&&race.cup.i);h.style.opacity='1';clearTimeout(race.hintTimer);
   race.hintTimer=setTimeout(()=>{h.style.opacity='0';setTimeout(()=>h.hidden=true,700);},6000);
 }
 function endRaceMode(){
@@ -2959,6 +2963,42 @@ function aiSteer(r,tr,dt){
   return Math.max(-1,Math.min(1,(target-r.d)*.55));
 }
 
+/* ---------- blue fire boost ---------- */
+const PAD_BOOST=1.4,FIRE_BOOST=2;   // seconds: rainbow pad, fire ring
+// blue and purple flames, drawn by a small shader: a ring of fire, or a tail behind a penguin
+const fireTime={value:0};
+function flameMat(ring){return new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false,uniforms:{t:fireTime,fade:{value:1},seed:{value:Math.random()*20}},
+  vertexShader:'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`precision highp float;varying vec2 u;uniform float t,fade,seed;
+  float h(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+  float n(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
+  void main(){float d,k,len,core;vec3 q;`+(ring?`
+    vec2 p=u*3.5;float r=length(p);vec2 e=p/max(r,.001);d=r-1.95;q=vec3(e*3.4,r*1.5-t*3.2)+20.+seed;
+    len=.3+1.55*pow(n(q)*.65+n(q*2.3)*.35,1.5)*(1.+.35*e.y);k=smoothstep(-.2,.02,d)*(1.-smoothstep(len*.45,len,d));core=exp(-d*d*42.);`:`
+    d=(u.y+1.)*.5;q=vec3(u.x*2.2,d*2.6-t*5.,seed)+20.;float w=(1.-d*.75)*.8;len=.35+.75*n(q);
+    k=(1.-smoothstep(w*.45,w,abs(u.x+(n(q*1.7)-.5)*d*.9)))*(1.-smoothstep(len*.5,len,d));core=k*exp(-d*3.5)*.8;`)+`
+    float m=n(q*1.4+7.);vec3 c=mix(vec3(.13,.36,1.),vec3(.56,.16,1.),smoothstep(.25,.75,m+d*.35));c=mix(c,vec3(.45,.78,1.),smoothstep(.62,.9,k*(1.-d*.8))*.55);c=mix(c,vec3(.9,.93,1.),core*.85);
+    float al=clamp(max(k*1.15,core),0.,1.)*fade;if(al<.01)discard;gl_FragColor=vec4(c,al);}`});}
+const tailGeo=lazy(()=>{const g=new THREE.PlaneGeometry(1.9,2.9);g.rotateX(Math.PI/2);g.translate(0,0,1.45);return g;});
+function fireRing(){
+  const g=new THREE.Group(),m=new THREE.Mesh(new THREE.PlaneGeometry(7,7),flameMat(true));m.position.y=1.75;m.renderOrder=3;g.add(m);
+  // it fades as the camera goes through, so it never hides your penguin
+  return{g,tick(){const c=camera.position,p=g.position;m.material.uniforms.fade.value=.06+.94*smooth((Math.hypot(c.x-p.x,c.z-p.z)-6.5)/4);}};
+}
+// colour a penguin blue and purple with flames behind, or put everything back as it was
+function setFire(r,on){
+  on=!!on;if(!!r.fire===on)return;r.fire=on;const u=r.obj.userData;
+  if(on){
+    if(!u.fireMat){u.fireMat=makeRainbowMat(r.pose.children[0],true);
+      u.trail=new THREE.Group();[[.35,.22],[-.35,.1],[0,.3]].forEach(([tilt,y],k)=>{const f=new THREE.Mesh(tailGeo(),flameMat(false));f.position.set(0,y,.95);f.rotation.z=k<2?tilt:Math.PI/2;f.renderOrder=4;f.scale.x=k<2?1:.55;u.trail.add(f);});r.obj.add(u.trail);}
+    u.fireWas=[];const walk=o=>{if(o.userData.hat||o===u.trail)return;if(o.isMesh&&o.material!==P.eye){u.fireWas.push([o,o.material]);o.material=u.fireMat;}o.children.forEach(walk);};walk(r.pose);
+  }else{u.fireWas.forEach(([o,m])=>o.material=m);u.fireWas=[];}
+  u.trail.visible=on;
+}
+function fireTick(r){
+  if(r.boostT<=0)r.hot=false;setFire(r,r.hot);
+}
+
 /* ---------- per-frame race update ---------- */
 const _p=V(),_t=V(),_n=V(),_c=V();
 function rubber(r){
@@ -2980,7 +3020,7 @@ function raceUpdate(dt){
     if(race.count<=0){race.phase='race';race.t=0;}
   }else if(race.phase==='race'&&race.t>.8)$('countdown').hidden=true;
   const going=race.phase!=='count';
-  boostTex.offset.y-=dt*1.6;
+  boostTex.offset.y-=dt*1.6;fireTime.value=race.t;w.rings.forEach(o=>o.tick());
   if(w.animate)w.animate(dt);
   const clock=raceClock();moveHazards(w,clock);
 
@@ -3020,8 +3060,10 @@ function raceUpdate(dt){
       else if(tr.def.lava&&!r.air&&a1<-2.5&&a1>-9.5){r.air=true;r.y=.02;r.vy=6;if(r.isMe)toast('Hot hot hot!',.8);}}}
     const low=r.y<.5;
     // boost pads
-    if(low)for(const pd of w.pads){if(Math.abs(sDiff(tr,pd.s,s))<2.3&&Math.abs(pd.d-r.d)<1.9&&r.boostT<1.1){
-      r.boostT=1.4;r.v=Math.max(r.v,BOOST_V*.92);if(r.isMe){shake=Math.max(shake,.15);toast('Boost!',.7);}}}
+    for(const pd of w.pads)if(pd.ring&&r.y<1.8&&Math.abs(sDiff(tr,pd.s,s))<1.6&&Math.abs(pd.d-r.d)<1.75&&!(r.hot&&r.boostT>FIRE_BOOST-.4)){
+      r.boostT=FIRE_BOOST;r.hot=true;r.v=Math.max(r.v,BOOST_V*.92);if(r.isMe){shake=Math.max(shake,.2);toast('Fire boost!',.9);}}
+    if(low)for(const pd of w.pads){if(!pd.ring&&Math.abs(sDiff(tr,pd.s,s))<2.3&&Math.abs(pd.d-r.d)<1.9&&r.boostT<1.1){
+      r.boostT=PAD_BOOST;r.v=Math.max(r.v,BOOST_V*.92);if(r.isMe){shake=Math.max(shake,.15);toast('Boost!',.7);}}}
     // hazards: a spin-out, never a wipe-out
     if(low&&r.spinT<=0)for(const h of w.hazards){if(h.on&&Math.abs(sDiff(tr,h.s,s))<h.r+.7&&Math.abs(h.d-r.d)<h.r+.6){
       r.spinT=.9;r.v=Math.min(r.v,9);r.boostT=0;if(r.isMe){shake=.4;toast(h.gey?'Whoosh!':'Bonk!',.8);}break;}}
@@ -3035,7 +3077,7 @@ function raceUpdate(dt){
   if(!race.mp)for(let i=0;i<rs.length;i++)for(let j=i+1;j<rs.length;j++){const a=rs[i],b=rs[j];
     if(Math.abs(a.p-b.p)<1.7&&Math.abs(a.d-b.d)<1.5&&Math.abs(a.y-b.y)<1){const push=(1.5-Math.abs(a.d-b.d))/2,sg=a.d>=b.d?1:-1;a.d+=sg*push;b.d-=sg*push;
       const back=a.p<b.p?a:b;back.v*=.995;}}
-  for(const r of rs)poseRacer(r,dt);
+  for(const r of rs){fireTick(r);poseRacer(r,dt);}
   for(const r of rs)if(r.tagS)placeTag(r);
 
   // fish (only you collect them)
@@ -3097,7 +3139,7 @@ function raceCamera(dt){
   shake=Math.max(0,shake-dt);
   camera.position.copy(race.camP).add(V().set((Math.random()-.5)*shake*.6,(Math.random()-.5)*shake*.6,0));
   camera.lookAt(px+_t.x*c.ahead,.9+y,pz+_t.z*c.ahead);
-  const base=camera.aspect<.8?66:55,fov=base+(me.boostT>0?9:0);
+  const base=camera.aspect<.8?66:55,fov=base+(me.boostT>0?me.hot?12:9:0);
   if(Math.abs(camera.fov-fov)>.05){camera.fov+=(fov-camera.fov)*Math.min(1,dt*5);camera.updateProjectionMatrix();}
   sun.position.set(me.obj.position.x+7,14,me.obj.position.z+8);sun.target.position.copy(me.obj.position);
 }
@@ -3271,7 +3313,7 @@ function netMessage(m){
           Object.assign(r,{human:false,pc:null,pname:null});
           if(!r.done)Object.assign(r,{ai:true,nid:'ai'+(4+r.slot),remote:m.host!==net.you,maxV:PLAYER_V*DIFF[race.diff].speeds[1],plan:{}});
           buildMinimap();if(race.phase!=='podium')toast(r.name+' left',1.6);if(!$('raceOver').hidden)renderCupOver();}
-        else if(r&&r.human){raceGroup.remove(r.obj);if(r.tagS)raceGroup.remove(r.tagS);race.racers.splice(race.racers.indexOf(r),1);buildMinimap();toast(r.name+' left',1.6);}
+        else if(r&&r.human){setFire(r,false);raceGroup.remove(r.obj);if(r.tagS)raceGroup.remove(r.tagS);race.racers.splice(race.racers.indexOf(r),1);buildMinimap();toast(r.name+' left',1.6);}
         // the new host takes over the computer penguins from where they are
         if(m.host===net.you)race.racers.forEach(x=>{if(x.ai&&x.remote){x.remote=false;x.plan={};}});}
       break;}
@@ -3391,10 +3433,10 @@ function applyRemote(r){
   if(c){const k=(rt-a.at)/Math.max(1,c.at-a.at);s={...c,p:a.p+(c.p-a.p)*k,d:a.d+(c.d-a.d)*k,y:a.y+(c.y-a.y)*k};}
   else{const ex=Math.min(.35,(rt-a.at)/1000);if(ex>0)s={...a,p:a.p+a.v*ex};}
   // drawn 0.15 s in the past for smoothness, so move it on by its speed to where it is now
-  r.p=s.p+s.v*.15;r.d=s.d;r.y=s.y;r.v=s.v;r.vd=s.vd||0;r.vy=s.vy||0;r.air=!!s.a;r.spinT=s.sp||0;r.boostT=s.b?1:0;
+  r.p=s.p+s.v*.15;r.d=s.d;r.y=s.y;r.v=s.v;r.vd=s.vd||0;r.vy=s.vy||0;r.air=!!s.a;r.spinT=s.sp||0;r.boostT=s.b?1:0;r.hot=s.b===2;
 }
 function netState(r){return{id:r.nid,p:+r.p.toFixed(2),d:+r.d.toFixed(2),y:+r.y.toFixed(2),v:+r.v.toFixed(1),vd:+r.vd.toFixed(1),vy:+r.vy.toFixed(1),
-  a:r.air?1:0,sp:+r.spinT.toFixed(2),b:r.boostT>0?1:0};}
+  a:r.air?1:0,sp:+r.spinT.toFixed(2),b:r.boostT>0?r.hot?2:1:0};}
 function netTick(dt){
   net.sendT-=dt;if(net.sendT>0)return;net.sendT=.1;
   const s=[netState(race.me)];
