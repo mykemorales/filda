@@ -8,7 +8,7 @@
 import { DurableObject } from "cloudflare:workers";
 
 const MAX_PLAYERS = 4;
-const TRACKS = ["meadow", "cave", "night"];
+const TRACKS = ["meadow", "cave", "night", "harbor", "funfair", "volcano"];
 const DIFFS = ["easy", "medium", "hard"];
 const SKINS = ["filda", "beba", "dyda", "birn", "kristalik", "rainbow", "gold", "emerald", "diamond"];
 const HATS = ["none", "tophat", "bunny", "alien", "pumpkin", "tree", "crown"];
