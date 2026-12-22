@@ -247,6 +247,8 @@ button.go.alt:active{box-shadow:0 1px 0 #2f7fb3}
 .trk svg{width:52px;height:52px;display:block}
 .trk b{font-family:var(--display);font-weight:600;font-size:21px;display:block;line-height:1.1}
 .trk span{font-weight:700;font-size:13px;color:var(--muted)}
+#raceSetup .shopCard{max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box}
+#raceSetup .shopCard>*{flex-shrink:0}
 .rivals{margin:0;font-weight:700;font-size:14px;color:var(--muted)}
 .tracks{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .tcard{border:0;border-radius:16px;background:#fff;padding:8px 4px 8px;cursor:pointer;touch-action:manipulation;display:grid;justify-items:center;gap:5px;
@@ -377,8 +379,8 @@ button.go.alt:active{box-shadow:0 1px 0 #2f7fb3}
     <p class="lead">Filda Go is a snowy sliding game starring Filda the penguin. Slide on your belly, catch fish, and steer round snowmen, seals and ice.</p>
     <section>
       <h3><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5 4.5h14v9H5z" fill="#fff" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5 4.5h3.5V9H5zM12 4.5h3.5V9H12zM8.5 9H12v4.5H8.5zM15.5 9H19v4.5h-3.5z" fill="currentColor"/></svg>Race</h3>
-      <p>Race three other penguins for 3 laps. Hold the left or right side of the screen to steer, and slide over rainbow pads to go fast. Finish in the top 3 to unlock the next track: Snowy Meadow, Crystal Cave, then Aurora Night.</p>
-      <p>To race friends on their own phones and tablets, tap <b>Race with friends</b>: one of you starts a room, and the others join with its 4-digit number.</p>
+      <p>Race three other penguins for 3 laps. Hold the left or right side of the screen to steer, and slide over rainbow pads to go fast. Finish in the top 3 to unlock the next track. There are six: Snowy Meadow, Crystal Cave, Aurora Night, Sunset Harbor, Frosty Funfair and Volcano Island.</p>
+      <p>To race friends on their own phones and tablets, tap <b>Race with friends</b>: one of you starts a room, and the others join with its 4-digit number. Sunset Harbor, Frosty Funfair and Volcano Island are open there from the start.</p>
     </section>
     <section>
       <h3><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h5v-5h5v-5h5V5h3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Levels</h3>
@@ -1449,6 +1451,9 @@ const SONGS={
   meadow:{file:'race-meadow',sec:51.2},
   cave:{file:'race-cave',sec:384/7},
   night:{file:'race-night',sec:1280/21},
+  harbor:{file:'race-harbor',sec:320/7},   // 48 bars of 6/8
+  funfair:{file:'race-funfair',sec:48},
+  volcano:{file:'race-volcano',sec:160/3},
 };
 const musicBtn=$('musicBtn');
 const MUSIC_VOL=.35,FADE=.8;
@@ -1662,7 +1667,11 @@ const RIVAL_ORDER=['filda','beba','dyda','kristalik','birn','rainbow','gold','em
 const rivalIds=()=>RIVAL_ORDER.filter(id=>id!==skin&&SKINS[id]).slice(0,3);
 /* Tracks. Positions along the lap are fractions (0-1); d is sideways (+ left).
    widths: [from,to,full width]  splits: [from,to,half-width of the island in the middle]
-   jumps: ramp tops  tunnels / bridges: [from,to]  fish: [at,d,height?] */
+   jumps: ramp tops  tunnels / bridges: [from,to]  fish: [at,d,height?]
+   hazards: [at,d,kind,motion?]. With {amp,per,ph} it slides from side to side (amp units each way, per seconds
+   there and back); a geyser takes {per,ph}. They run on the shared race clock, so every player sees the same thing.
+   friends:true = open to everyone in Race with friends, even before it's unlocked. The race server
+   (server/src/index.js) has its own list of track ids: add new ones there too. */
 const TRACKS={
   meadow:{name:'Snowy Meadow',theme:'meadow',blurb:'Wide turns through the pine forest',
     points:[[0,0],[0,-110],[25,-175],[90,-200],[150,-165],[160,-100],[120,-55],[135,5],[185,45],[175,120],[110,150],[45,125],[10,70]].map(([x,z])=>[x*.88,z*.88]),
@@ -1684,9 +1693,36 @@ const TRACKS={
     hazards:[[.118,2.5,'snowman'],[.25,-2.5,'block'],[.35,2.4,'snowman'],[.46,-1,'ball'],[.66,2.6,'block'],[.76,-2.6,'snowman'],[.92,2.4,'ball']],
     fish:[[.0855,0,2],[.15,0],[.27,3.5],[.38,-3.5],[.548,0],[.69,-3.5],[.8735,0,2],[.97,3]],
   },
+  harbor:{name:'Sunset Harbor',theme:'harbor',friends:true,blurb:'A floating slide round the bay. Watch out for seals crossing',
+    points:[[0,0],[0,-80],[14,-135],[60,-168],[115,-172],[170,-150],[200,-100],[204,-35],[200,15],[190,44],[168,54],[146,44],[137,15],[132,-35],[116,-84],[92,-94],[72,-74],[67,-15],[66,18],[56,44],[33,54],[11,44],[1,20]].map(([x,z])=>[x*.9,z*.9]),
+    landmark:[91,-8],
+    widths:[[.185,.275,16]],splits:[[.2,.26,1.6]],jumps:[.415,.8],
+    boosts:[[.04,0],[.145,-3],[.23,4.7],[.31,3],[.385,0],[.5,-3],[.61,3],[.7,-2.5],[.775,0],[.9,-3]],
+    hazards:[[.075,2.6,'buoy'],[.115,0,'seal',{amp:3.6,per:5,ph:0}],[.29,-2.4,'buoy'],[.345,0,'seal',{amp:3.6,per:4.6,ph:.3}],[.475,2.4,'buoy'],
+      [.54,0,'seal',{amp:3.4,per:4.4,ph:.6}],[.655,0,'seal',{amp:3.6,per:5,ph:.15}],[.735,2.6,'buoy'],[.865,0,'seal',{amp:3.4,per:4.8,ph:.45}],[.94,2.6,'buoy']],
+    fish:[[.055,-3.6],[.165,3.4],[.215,-4.8],[.325,-3.4],[.4215,0,2],[.565,-3.2],[.675,3.6],[.8065,0,2],[.92,3.2]],
+  },
+  funfair:{name:'Frosty Funfair',theme:'funfair',friends:true,blurb:'Three jumps in a row, a circus tent tunnel and runaway bumper cars',
+    points:[[73,-62],[47,-67],[29,-80],[9,-104],[-23,-126],[-61,-128],[-90,-106],[-98,-68],[-90,-32],[-82,-7],[-84,15],[-94,45],[-98,83],[-81,117],[-47,130],[-10,119],[17,95],[35,74],[55,65],[86,59],[120,43],[142,12],[136,-25],[108,-51]],
+    landmark:[-6,0],
+    widths:[[.565,.69,17]],tunnels:[[.4,.485]],jumps:[.165,.21,.255,.775],
+    boosts:[[.035,0],[.12,-3],[.145,2.5],[.29,0],[.36,-3],[.44,3],[.51,-3],[.555,0],[.63,6],[.75,0],[.85,3],[.945,-3]],
+    hazards:[[.08,0,'bumper',{amp:3.4,per:4.4,ph:.2}],[.32,2.5,'gift'],[.345,0,'bumper',{amp:3.4,per:4,ph:.7}],[.425,-2.4,'gift'],[.465,2.4,'gift'],
+      [.59,-1,'bumper',{amp:5.4,per:5.4,ph:0}],[.625,0,'bumper',{amp:5.8,per:5,ph:.5}],[.66,1,'bumper',{amp:5.4,per:4.8,ph:.25}],[.725,-2.6,'gift'],[.835,-2.4,'gift'],[.9,0,'bumper',{amp:3.4,per:4.2,ph:.6}]],
+    fish:[[.055,3.5],[.1715,0,2],[.2165,0,2],[.2615,0,2],[.385,3.5],[.535,3.2],[.645,-6],[.7815,0,2],[.87,-3.5],[.965,3.4]],
+  },
+  volcano:{name:'Volcano Island',theme:'volcano',friends:true,blurb:'Ice meets fire: lava bridges, geysers that go off and jumps over the cracks',
+    points:[[97,56],[111,18],[110,-23],[94,-61],[66,-91],[29,-108],[-12,-111],[-51,-100],[-83,-75],[-105,-40],[-113,0],[-110,44],[-88,78],[-52,78],[-24,92],[-6,124],[28,138],[58,122],[74,88]].map(([x,z])=>[x*1.08,z*1.08]),
+    landmark:[0,-6],lava:true,
+    widths:[[.105,.155,7.5],[.215,.305,16],[.57,.61,7.5]],bridges:[[.1,.16],[.565,.615]],splits:[[.23,.29,1.7]],tunnels:[[.43,.52]],jumps:[.355,.84],
+    boosts:[[.035,0],[.09,0],[.185,3],[.26,-4.8],[.33,0],[.405,3],[.475,-3],[.545,0],[.655,3],[.745,-3],[.815,0],[.93,2.8]],
+    hazards:[[.065,-2.4,'geyser',{per:3.4,ph:0}],[.195,-2.6,'magma'],[.315,2.6,'magma'],[.415,-1.5,'geyser',{per:3.2,ph:.4}],[.455,2.4,'magma'],[.5,1.5,'geyser',{per:3,ph:.7}],
+      [.635,-2.4,'magma'],[.68,0,'geyser',{per:3.4,ph:.2}],[.72,2.5,'geyser',{per:3.4,ph:.6}],[.775,-1.5,'geyser',{per:3,ph:.1}],[.905,-2.6,'magma'],[.955,2.4,'geyser',{per:3.2,ph:.5}]],
+    fish:[[.015,3.4],[.125,0],[.24,4.8],[.3615,0,2],[.44,-3.4],[.585,0],[.7,-3.4],[.76,3.2],[.8465,0,2],[.94,-3.2]],
+  },
 };
 const TRACK_IDS=Object.keys(TRACKS);
-const THUMB={meadow:['#e4f2f9','#5aaedf'],cave:['#2a2350','#a98bff'],night:['#0f1d40','#5ee0b0']};
+const THUMB={meadow:['#e4f2f9','#5aaedf'],cave:['#2a2350','#a98bff'],night:['#0f1d40','#5ee0b0'],harbor:['#ffc59a','#1d7ea6'],funfair:['#ffe1f0','#e23d92'],volcano:['#3a1a20','#ff7a2e']};
 
 const raceGroup=new THREE.Group();raceGroup.visible=false;scene.add(raceGroup);
 const V=()=>new THREE.Vector3();
@@ -1752,6 +1788,9 @@ const ENVS={
   meadow:ENV0,
   cave:{bg:0x231c44,fog:0x231c44,near:16,far:82,hs:0x9d92e6,hg:0x2b2350,hi:.8,sc:0xd6c8ff,si:.6},
   night:{bg:0x0a1533,fog:0x0d1a3d,near:30,far:150,hs:0x8aa2e8,hg:0x1a2448,hi:.62,sc:0xb5c8ff,si:.55},
+  harbor:{bg:0xffbe93,fog:0xffbe93,near:45,far:260,hs:0xffe6d2,hg:0x7d86b4,hi:.85,sc:0xffc98c,si:.8},
+  funfair:{bg:0xffd9ea,fog:0xffd9ea,near:50,far:290,hs:0xfdf0ff,hg:0xc9a6d8,hi:.72,sc:0xfff0dc,si:.62},
+  volcano:{bg:0x5a2424,fog:0x5a2424,near:35,far:230,hs:0xffc4a0,hg:0x5a2a2c,hi:.8,sc:0xffb58a,si:.65},
 };
 function applyEnv(e){
   scene.background.setHex(e.bg);scene.fog.color.setHex(e.fog);scene.fog.near=e.near;scene.fog.far=e.far;
@@ -1809,9 +1848,9 @@ function resetBiomes(){setBiome(0,true);decor.forEach(d=>fillDecor(d,0));}
 
 /* ---------- building a track ---------- */
 // one quad strip over samples i0..i1 (the whole loop when i1 = N)
-function ribbon(tr,fn,vTile,mat,i0=0,i1=tr.N){
+function ribbon(tr,fn,vTile,mat,i0=0,i1=tr.N,u0=0,u1=1){
   const n=i1-i0,pos=new Float32Array((n+1)*6),uv=new Float32Array((n+1)*4),idx=[];
-  for(let k=0;k<=n;k++){const i=mod(i0+k,tr.N),[l,r]=fn(i);pos.set([l.x,l.y,l.z,r.x,r.y,r.z],k*6);const v=(i0+k)*tr.step/vTile;uv.set([0,v,1,v],k*4);}
+  for(let k=0;k<=n;k++){const i=mod(i0+k,tr.N),[l,r]=fn(i);pos.set([l.x,l.y,l.z,r.x,r.y,r.z],k*6);const v=(i0+k)*tr.step/vTile;uv.set([u0,v,u1,v],k*4);}
   for(let k=0;k<n;k++){const a=2*k,b=a+1,c=a+2,d=a+3;idx.push(a,b,c,b,d,c);}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));
   g.setIndex(idx);g.computeVertexNormals();
@@ -1828,31 +1867,113 @@ const RK={
     return{obj:g};},
   rock(){const g=new THREE.Group();const r=mesh(new THREE.DodecahedronGeometry(.95,0),rockMat);r.scale.set(1,.75,1);r.position.y=.6;r.rotation.y=.6;g.add(r);return{obj:g};},
 };
+// obstacles for Sunset Harbor, Frosty Funfair and Volcano Island
+const std=(color,o)=>new THREE.MeshStandardMaterial({color,roughness:.6,...o});
+const RM={red:std(0xe2373f),white:std(0xfffaf2),lamp:std(0xffe9a8,{emissive:0xffb648,emissiveIntensity:.9}),rubber:std(0x2b2b33,{roughness:.9}),
+  basalt:std(0x3b2d33,{roughness:.95,flatShading:true}),hot:new THREE.MeshBasicMaterial({color:0xff8a2a}),steel:std(0x9aa7b4,{roughness:.4}),wood:std(0x9a6a43,{roughness:.9})};
+RK.buoy=()=>{const g=new THREE.Group();
+  const a=mesh(new THREE.CylinderGeometry(.95,.8,.6,18),RM.red);a.position.y=.3;g.add(a);
+  const b=mesh(new THREE.CylinderGeometry(.42,.8,.7,18),RM.white);b.position.y=.95;g.add(b);
+  const c=mesh(new THREE.CylinderGeometry(.18,.42,.8,18),RM.red);c.position.y=1.7;g.add(c);
+  const l=mesh(new THREE.SphereGeometry(.24,12,8),RM.lamp,false);l.position.y=2.25;g.add(l);return{obj:g};};
+RK.seal=()=>{const g=new THREE.Group(),m=KINDS.seal().obj;m.scale.setScalar(1.2);g.add(m);return{obj:g,turn:m};};
+let bumperN=0;
+RK.bumper=()=>{const g=new THREE.Group(),c=new THREE.Group(),paint=CANDY[bumperN++%CANDY.length];
+  const ring=mesh(new THREE.TorusGeometry(.95,.24,10,24),RM.rubber);ring.rotation.x=Math.PI/2;ring.scale.set(1,1.25,1);ring.position.y=.35;c.add(ring);
+  const body=mesh(new THREE.SphereGeometry(.92,20,12,0,Math.PI*2,0,Math.PI/2),paint);body.scale.set(1,.85,1.25);body.position.y=.35;c.add(body);
+  const seat=mesh(new THREE.BoxGeometry(.95,.7,.2),RM.white);seat.position.set(0,1.05,-.6);c.add(seat);
+  [-.4,.4].forEach(x=>{const l=mesh(new THREE.SphereGeometry(.17,10,8),RM.lamp,false);l.position.set(x,.7,1);c.add(l);});
+  const pole=mesh(new THREE.CylinderGeometry(.04,.04,2.4,6),RM.steel);pole.position.set(0,1.9,-.75);c.add(pole);
+  const star=mesh(new THREE.OctahedronGeometry(.24),RM.lamp,false);star.position.set(0,3.15,-.75);c.add(star);
+  g.add(c);return{obj:g,turn:c};};
+let giftN=0;
+RK.gift=()=>{const g=new THREE.Group(),k=giftN++;
+  const b=mesh(new THREE.BoxGeometry(1.7,1.4,1.7),CANDY[(k*2+1)%CANDY.length]);b.position.y=.7;g.add(b);
+  [[1.74,1.44,.34],[.34,1.44,1.74]].forEach(d=>{const r=mesh(new THREE.BoxGeometry(...d),RM.white,false);r.position.y=.7;g.add(r);});
+  [-1,1].forEach(s=>{const t=mesh(new THREE.TorusGeometry(.3,.1,8,14),RM.white);t.position.set(s*.28,1.65,0);t.rotation.z=s*.5;g.add(t);});
+  g.rotation.y=.4;const o=new THREE.Group();o.add(g);return{obj:o};};
+RK.magma=()=>{const g=new THREE.Group();const r=mesh(new THREE.DodecahedronGeometry(1.05,0),RM.basalt);r.scale.set(1,.9,1);r.position.y=.65;g.add(r);
+  const q=mesh(new THREE.DodecahedronGeometry(1.02,0),RM.hot,false);q.scale.set(1.08,.8,1.08);q.rotation.set(.5,.9,.3);q.position.y=.6;g.add(q);return{obj:g};};
+// a vent that glows as a warning, then shoots up for a moment; sliding over it in between is safe
+const GEYSER_ON=.36,GEYSER_WARN=.25;
+RK.geyser=()=>{const g=new THREE.Group();
+  const rim=mesh(new THREE.TorusGeometry(1.05,.13,8,22),RM.basalt,false);rim.rotation.x=Math.PI/2;rim.position.y=.04;g.add(rim);
+  const pm=new THREE.MeshBasicMaterial({color:0x7a2a12});const pool=new THREE.Mesh(new THREE.CircleGeometry(1.05,22),pm);pool.rotation.x=-Math.PI/2;pool.position.y=.035;g.add(pool);
+  const jet=new THREE.Group();
+  [[.85,.5,3.6,0xff5a1f,.75],[.5,.28,4.4,0xffc04a,.95]].forEach(([r0,r1,h,c,op])=>{
+    const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r0,h,14,1,true),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:op,depthWrite:false,side:THREE.DoubleSide}));m.position.y=h/2;jet.add(m);});
+  const blobs=[];for(let i=0;i<7;i++){const b=new THREE.Mesh(new THREE.IcosahedronGeometry(.3,0),RM.hot);jet.add(b);blobs.push(b);}
+  jet.visible=false;g.add(jet);return{obj:g,geyser:{pm,jet,blobs}};};
+const _hot=new THREE.Color(0xffb03a),_cool=new THREE.Color(0x7a2a12);
+// where a moving obstacle is at time t (d), and whether it can be hit then
+const hazD=(h,t)=>h.mv&&h.mv.amp?h.d0+h.mv.amp*Math.sin((t/h.mv.per+h.mv.ph)*Math.PI*2):h.d0;
+const hazOn=(h,t)=>!h.gey||mod(t/h.mv.per+h.mv.ph,1)<GEYSER_ON;
+// seconds since GO, the same on every device in a race with friends
+const raceClock=()=>race.mp?(netNow()-race.startAt)/1000:race.phase==='count'?-race.count:race.t;
+function moveHazards(w,t){
+  for(const h of w.hazards){if(!h.mv)continue;
+    if(h.gey){const f=mod(t/h.mv.per+h.mv.ph,1),on=f<GEYSER_ON,G=h.gey;h.on=on;
+      const warn=on?1:Math.max(0,(f-(1-GEYSER_WARN))/GEYSER_WARN);G.pm.color.copy(_cool).lerp(_hot,warn);
+      G.jet.visible=on;if(on){const k=Math.min(1,f/.05)*Math.min(1,(GEYSER_ON-f)/.06);G.jet.scale.set(.8+k*.2,Math.max(.02,k),.8+k*.2);
+        G.blobs.forEach((b,i)=>{const u=mod(t*1.5+i/7,1),a=i*2.4;b.position.set(Math.cos(a)*u*1.5,3.6+Math.sin(u*Math.PI)*1.7-u*1.4,Math.sin(a)*u*1.5);b.scale.setScalar(1-u*.6);});}
+      continue;}
+    h.d=hazD(h,t);h.o.position.set(h.bx+h.nx*h.d,0,h.bz+h.nz*h.d);
+    // face the way it's going, turning at each end
+    if(h.turn)h.turn.rotation.y=-Math.PI/2*Math.max(-1,Math.min(1,Math.cos((t/h.mv.per+h.mv.ph)*Math.PI*2)*2.5));}
+}
+// textures and shared pieces for the new worlds
+function canvasTex(w,h,draw,rx=1,ry=1){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'));
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);return t;}
+const waterTex=()=>canvasTex(256,256,x=>{x.fillStyle='#e6eef2';x.fillRect(0,0,256,256);
+  for(let i=0;i<150;i++){x.strokeStyle=Math.random()<.55?'rgba(255,226,190,.55)':'rgba(120,165,190,.5)';x.lineWidth=1+Math.random()*2.5;
+    const a=Math.random()*256,b=Math.random()*256,l=12+Math.random()*34;x.beginPath();x.moveTo(a,b);x.quadraticCurveTo(a+l/2,b-5,a+l,b);x.stroke();}});
+const lavaTex=()=>canvasTex(256,256,x=>{x.fillStyle='#ff6a1c';x.fillRect(0,0,256,256);
+  for(let i=0;i<60;i++){x.fillStyle=Math.random()<.5?'rgba(255,190,60,.55)':'rgba(255,130,30,.6)';x.beginPath();x.ellipse(Math.random()*256,Math.random()*256,10+Math.random()*26,6+Math.random()*14,Math.random()*3,0,7);x.fill();}
+  for(let i=0;i<34;i++){x.fillStyle='rgba(92,24,18,.85)';x.beginPath();const a=20+Math.random()*216,b=20+Math.random()*216,r=5+Math.random()*13;
+    for(let k=0;k<7;k++){const q=k/7*6.28,rr=r*(.6+Math.random()*.6);x.lineTo(a+Math.cos(q)*rr*1.5,b+Math.sin(q)*rr);}x.closePath();x.fill();}});
+const plankTex=()=>canvasTex(64,128,x=>{for(let i=0;i<8;i++){x.fillStyle=['#a9794f','#9a6a43','#b58559','#a07048'][i%4];x.fillRect(0,i*16,64,16);x.fillStyle='rgba(60,34,18,.7)';x.fillRect(0,i*16,64,2);}});
+const stripes=(a,b,n)=>canvasTex(64,8,x=>{for(let i=0;i<2;i++){x.fillStyle=i?b:a;x.fillRect(i*32,0,32,8);}},n,1);
+const puffTex=canvasTex(64,64,x=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);});
+function skyDome(x0,z0,stops){
+  const t=canvasTex(4,256,x=>{const g=x.createLinearGradient(0,256,0,0);stops.forEach(([p,c])=>g.addColorStop(p,c));x.fillStyle=g;x.fillRect(0,0,4,256);});
+  t.wrapT=THREE.ClampToEdgeWrapping;
+  const m=new THREE.Mesh(new THREE.SphereGeometry(420,32,16,0,Math.PI*2,0,Math.PI/2),new THREE.MeshBasicMaterial({map:t,side:THREE.BackSide,fog:false,depthWrite:false,toneMapped:false}));
+  m.position.set(x0,-4,z0);m.renderOrder=-10;return m;
+}
 const rockMat=new THREE.MeshStandardMaterial({color:0x4b4170,roughness:.9,flatShading:true});
 const caveCrystal=[0x9b6cff,0x4fd6ff,0xff6ec7].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.25,flatShading:true,emissive:c,emissiveIntensity:.55}));
 
+function rowBoat(paint){const o=new THREE.Group();
+  const h=mesh(new THREE.SphereGeometry(1,16,10,0,Math.PI*2,Math.PI/2,Math.PI/2),paint);h.scale.set(1.1,.95,2.4);h.position.y=.95;o.add(h);
+  const rim=mesh(new THREE.TorusGeometry(1,.09,8,24),RM.white,false);rim.rotation.x=Math.PI/2;rim.scale.set(1.1,2.4,1);rim.position.y=.95;o.add(rim);
+  const deck=mesh(new THREE.CircleGeometry(1,20),RM.wood,false);deck.rotation.x=-Math.PI/2;deck.scale.set(1.08,2.36,1);deck.position.y=.8;o.add(deck);
+  [-.7,.7].forEach(z=>{const b=mesh(new THREE.BoxGeometry(1.9,.12,.4),RM.white,false);b.position.set(0,.92,z);o.add(b);});return o;}
 function buildRaceWorld(tr){
   const def=tr.def,g=new THREE.Group(),theme=def.theme;
   const H=i=>tr.HW[i],tile=L=>tr.L/Math.max(1,Math.round(tr.L/L)),idx=f=>Math.floor(mod(f*tr.L,tr.L)/tr.step);
   const at=(i,d,y)=>tr.P[i].clone().addScaledVector(tr.Nl[i],d).setY(y);
-  const night=theme==='night',cave=theme==='cave';
+  const night=theme==='night',cave=theme==='cave',harbor=theme==='harbor',funfair=theme==='funfair',volcano=theme==='volcano',dark=night||cave||volcano;
   // ground
   const c=tr.P.reduce((a,p)=>a.add(p),V()).multiplyScalar(1/tr.N);
-  const sn=snowTexture();sn.repeat.set(110,110);
-  const ground=new THREE.Mesh(new THREE.PlaneGeometry(900,900),new THREE.MeshStandardMaterial({color:cave?0x8f88b8:night?0xd2dcf2:0xffffff,map:sn,roughness:.92}));
+  const sn=harbor?waterTex():snowTexture();sn.repeat.set(harbor?45:110,harbor?45:110);
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(900,900),new THREE.MeshStandardMaterial({color:cave?0x8f88b8:night?0xd2dcf2:harbor?0x3f9cc4:funfair?0xf6dcf0:volcano?0x5e4a56:0xffffff,map:sn,roughness:harbor?.45:.92}));
   ground.rotation.x=-Math.PI/2;ground.position.set(c.x,-.02,c.z);ground.receiveShadow=true;g.add(ground);
-  // dark water under the ice bridges
+  const lavaT=volcano?lavaTex():null,lavaMat=volcano?new THREE.MeshBasicMaterial({map:lavaT}):null; // lava glows, so it ignores the light
+  // dark water (or lava) under the ice bridges
   (def.bridges||[]).forEach(([f0,f1])=>{
     const i0=idx(f0),i1=idx(f1);
+    if(volcano){g.add(ribbon(tr,i=>[at(i,16,-.01),at(i,-16,-.01)],16,lavaMat,i0,i1));return;}
     g.add(ribbon(tr,i=>[at(i,15,-.01),at(i,-15,-.01)],tile(10),new THREE.MeshStandardMaterial({color:0x0b2747,roughness:.3,emissive:0x061a33,emissiveIntensity:.6}),i0,i1));
   });
   // ice surface
   const ice=iceTexture();ice.repeat.set(1,1);
-  g.add(ribbon(tr,i=>[at(i,H(i),0),at(i,-H(i),0)],tile(10),new THREE.MeshStandardMaterial({color:0xffffff,map:ice,roughness:.35,metalness:.05,
-    emissive:night?0x0b3156:cave?0x1a2a5a:0x000000,emissiveIntensity:night||cave?.55:0})));
+  // (laid in strips, so the streaks stay straight where the track gets wider or narrower)
+  const iceMat=new THREE.MeshStandardMaterial({color:0xffffff,map:ice,roughness:.35,metalness:.05,
+    emissive:night?0x0b3156:cave?0x1a2a5a:volcano?0x0e3a5c:0x000000,emissiveIntensity:dark?.55:0});
+  for(let k=0;k<8;k++)g.add(ribbon(tr,i=>[at(i,H(i)*(1-k/4),0),at(i,H(i)*(1-(k+1)/4),0)],tile(10),iceMat,0,tr.N,k/8,(k+1)/8));
   // striped walls: inner face + top, both sides
   const rail=railTexture();rail.repeat.set(1,1);
-  const wallMat=new THREE.MeshStandardMaterial({color:0xffffff,map:rail,roughness:.6,side:THREE.DoubleSide,emissive:night||cave?0x3a2a10:0,emissiveIntensity:night||cave?.6:0});
+  const wallMat=new THREE.MeshStandardMaterial({color:0xffffff,map:rail,roughness:.6,side:THREE.DoubleSide,emissive:dark?0x3a2a10:0,emissiveIntensity:dark?.6:0});
   [1,-1].forEach(s=>{
     g.add(ribbon(tr,i=>s>0?[at(i,H(i),.55),at(i,H(i),0)]:[at(i,-H(i),0),at(i,-H(i),.55)],tile(4),wallMat));
     g.add(ribbon(tr,i=>s>0?[at(i,H(i)+.5,.55),at(i,H(i),.55)]:[at(i,-H(i),.55),at(i,-H(i)-.5,.55)],tile(4),wallMat));
@@ -1861,29 +1982,42 @@ function buildRaceWorld(tr){
   tr.splits.forEach(sp=>{
     const i0=Math.floor(sp.s0/tr.step),i1=Math.floor(sp.s1/tr.step);
     const islandMat=new THREE.MeshStandardMaterial({color:0x5a4f8a,roughness:.85,flatShading:true});
-    g.add(ribbon(tr,i=>[at(i,sp.hw,.01),at(i,-sp.hw,.01)],tile(10),islandMat,i0,i1));
+    g.add(ribbon(tr,i=>[at(i,sp.hw,.01),at(i,-sp.hw,.01)],volcano?6:harbor?3:tile(10),volcano?lavaMat:harbor?new THREE.MeshStandardMaterial({map:plankTex(),roughness:.9}):islandMat,i0,i1));
     [1,-1].forEach(s=>g.add(ribbon(tr,i=>s>0?[at(i,sp.hw,.01),at(i,sp.hw,.55)]:[at(i,-sp.hw,.55),at(i,-sp.hw,.01)],tile(4),wallMat,i0,i1)));
     // big crystals along the island, a tall one at the tip so you see the fork coming
+    // (rowing boats on a jetty in the harbor, rocks in a lava stream on the volcano)
+    if(harbor||volcano){let n=0;for(let s=sp.s0+1.2;s<sp.s1;s+=harbor?6.5:5,n++){const o=new THREE.Group();
+      if(!n){const p=mesh(new THREE.CylinderGeometry(harbor?.2:.3,harbor?.2:1,6,harbor?10:6),harbor?RM.wood:RM.basalt);p.position.y=3;o.add(p);
+        const l=mesh(new THREE.SphereGeometry(.6,14,10),harbor?RM.lamp:RM.hot,false);l.position.y=6.2;o.add(l);}
+      else if(harbor){const b=rowBoat(CANDY[n%CANDY.length]);b.rotation.y=n%2?.12:-.12;b.scale.setScalar(.8);b.position.y=.05;o.add(b);}
+      else{const r=mesh(new THREE.DodecahedronGeometry(1,0),RM.basalt);r.scale.set(1.1,1+n%3*.7,1.1);r.rotation.y=n;r.position.y=.6;o.add(r);}
+      placeOnTrack(o,tr,s,0);g.add(o);}return;}
     for(let s=sp.s0+1;s<sp.s1;s+=4.5){const o=new THREE.Group();const k=Math.floor(s/4.5)%3,tall=s<sp.s0+2;
       const cr=mesh(new THREE.ConeGeometry(.9,1,6),caveCrystal[k]);const h=tall?7:2.5+((s*7)%3);cr.scale.set(1,h,1);cr.position.y=h/2;o.add(cr);
       placeOnTrack(o,tr,s,0);g.add(o);}
   });
   // jump ramps
-  const rampMat=new THREE.MeshStandardMaterial({color:0xffffff,map:rail,roughness:.5,emissive:night||cave?0x3a2a10:0,emissiveIntensity:night||cave?.6:0});
+  const rampMat=new THREE.MeshStandardMaterial({color:0xffffff,map:rail,roughness:.5,emissive:dark?0x3a2a10:0,emissiveIntensity:dark?.6:0});
   tr.jumps.forEach(sj=>{
     const i1=Math.floor(mod(sj,tr.L)/tr.step),i0=i1-8;
     g.add(ribbon(tr,i=>{const k=(mod(i-i0,tr.N))/8;return[at(i,H(i),.75*k+.02),at(i,-H(i),.75*k+.02)];},1,rampMat,i0,i1));
     const front=new THREE.Mesh(new THREE.PlaneGeometry(2*H(mod(i1,tr.N)),.77),new THREE.MeshStandardMaterial({color:0x2f7fb3,side:THREE.DoubleSide}));
     front.position.y=.385;const fg=new THREE.Group();fg.add(front);placeOnTrack(fg,tr,sj,0);g.add(fg);
+    if(def.lava)g.add(ribbon(tr,i=>[at(i,H(i),.012),at(i,-H(i),.012)],14,lavaMat,i1+6,i1+18)); // a crack full of lava to jump over
   });
+  const bulbMats=funfair?[0xffd23f,0xff5fa2,0x4fd1ff,0x7be06a].map(c=>new THREE.MeshBasicMaterial({color:c})):null;
   // tunnels: a rocky arch with glowing crystals inside
   (def.tunnels||[]).forEach(([f0,f1])=>{
     const i0=idx(f0),i1=idx(f1),seg=7,ry=8.5;
     const arch=(i,a)=>{const rx=H(i)+1.6;return at(i,Math.cos(a)*rx,Math.sin(a)*ry);};
     for(let k=0;k<seg;k++){const a0=k/seg*Math.PI,a1=(k+1)/seg*Math.PI;
-      const m=ribbon(tr,i=>[arch(i,a1),arch(i,a0)],tile(6),new THREE.MeshStandardMaterial({color:0x3b3263,roughness:.95,flatShading:true,side:THREE.DoubleSide}),i0,i1);
+      const m=ribbon(tr,i=>[arch(i,a1),arch(i,a0)],tile(6),new THREE.MeshStandardMaterial(funfair?{color:k%2?0xffffff:0xf0437f,roughness:.8,side:THREE.DoubleSide,emissive:k%2?0x5a4a52:0x5a1030,emissiveIntensity:.7}:
+        {color:volcano?0x4a3036:0x3b3263,roughness:.95,flatShading:true,side:THREE.DoubleSide}),i0,i1);
       m.receiveShadow=false;g.add(m);}
     const list=[];for(let i=i0;i<i1;i+=9){[1,-1].forEach(s=>list.push({i,s,a:.25+Math.random()*.35,k:Math.floor(Math.random()*3),z:Math.random()}));}
+    if(funfair||volcano){ // party lights in the tent, glowing lava lumps in the rock tunnel
+      list.forEach((q,n)=>{const b=mesh(funfair?new THREE.SphereGeometry(.3,10,8):new THREE.DodecahedronGeometry(.6,0),funfair?bulbMats[n%bulbMats.length]:RM.hot,false);
+        const rx=H(q.i)+1.3,a=funfair?.75:q.a;b.position.copy(at(q.i,q.s*Math.cos(a)*rx,Math.sin(a)*ry*.95));g.add(b);});return;}
     list.forEach(q=>{const cr=mesh(new THREE.ConeGeometry(.35,1.8,5),caveCrystal[q.k],false);const rx=H(q.i)+1.3;
       cr.position.copy(at(q.i,q.s*Math.cos(q.a)*rx,Math.sin(q.a)*ry*.9));cr.lookAt(at(q.i,0,2.5));cr.rotateX(Math.PI/2);g.add(cr);});
   });
@@ -1899,8 +2033,11 @@ function buildRaceWorld(tr){
   const pads=def.boosts.map(([f,d])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(2.8,4.4),padMat);m.rotation.x=-Math.PI/2;
     const o=new THREE.Group();o.add(m);placeOnTrack(o,tr,f*tr.L,d,.02);g.add(o);return{s:f*tr.L,d};});
   // hazards
-  const R={snowman:1.05,block:1.1,ball:.85,crystal:1,rock:1};
-  const hazards=def.hazards.map(([f,d,k])=>{const o=(RK[k]||KINDS[k])();placeOnTrack(o.obj,tr,f*tr.L,d);g.add(o.obj);return{s:f*tr.L,d,r:R[k]};});
+  const R={snowman:1.05,block:1.1,ball:.85,crystal:1,rock:1,buoy:.95,seal:1.1,bumper:1.15,gift:1.05,magma:1.05,geyser:.9};
+  const hazards=def.hazards.map(([f,d,k,mv])=>{const o=(RK[k]||KINDS[k])(),s=f*tr.L;placeOnTrack(o.obj,tr,s,d);g.add(o.obj);
+    const h={s,d,d0:d,r:R[k],on:true,o:o.obj};
+    if(mv){const p=V(),t=V();trackAt(tr,s,p,t);Object.assign(h,{mv,gey:o.geyser,turn:o.turn,bx:p.x,bz:p.z,nx:t.z,nz:-t.x});if(o.geyser)h.on=false;}
+    return h;});
   // fish trails (5 each); collected fish come back a few seconds later
   const fish=[];
   def.fish.forEach(([f,d,y])=>{const air=y!=null;for(let j=0;j<5;j++){const o=fishModel();const s=f*tr.L+j*(air?2.3:2.6);
@@ -1917,7 +2054,7 @@ function buildRaceWorld(tr){
     const p=at(i,side*off,0);if(far(p.x,p.z,m))out.push(p);}return out;};
   const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),sc=V(),up=new THREE.Vector3(0,1,0);
   function inst(geo,mat,list,fn){const im=new THREE.InstancedMesh(geo,mat,list.length);
-    list.forEach((p,i)=>{fn(p,i);im.setMatrixAt(i,m4);});im.instanceMatrix.needsUpdate=true;g.add(im);return im;}
+    list.forEach((p,i)=>{fn(p,i);im.setMatrixAt(i,m4);});im.instanceMatrix.needsUpdate=true;im.frustumCulled=false;g.add(im);return im;} // (culling would use the shape at the origin, and hide them all)
   function pines(n,dark){
     const trees=spots(n,3,45).map(p=>({p,s:rnd(.8,1.7),r:rnd(0,6)}));
     const pine=new THREE.MeshStandardMaterial({color:dark?0x1f5a48:0x2f7d5b,roughness:.85,flatShading:true});
@@ -1989,6 +2126,195 @@ function buildRaceWorld(tr){
       for(let i=0;i<pos.count;i++){const x=base[i*3];pos.array[i*3+2]=Math.sin(x*.03+race.t*.5+b)*14;}
       pos.needsUpdate=true;m.material.opacity=.6+Math.sin(race.t*.7+b)*.15;});};
   }
+  // landmark in the middle of the course (centre of the bay, the fair or the island)
+  const [lx,lz]=def.landmark||[c.x,c.z];
+  // more big things, placed where you look towards them for most of the lap: [x,z,clear radius]
+  const big=funfair?[[-104,-156,12],[-90,158,12],[178,-22,12]]:volcano?[[-155,135,58],[135,-145,58],[-185,-82,58],[72,215,58],[-42,-195,58]]:[];
+  const clearOf=(list,r)=>list.filter(p=>(p.x-lx)**2+(p.z-lz)**2>r*r&&!big.some(([x,z,b])=>(p.x-x)**2+(p.z-z)**2<(b+4)**2));
+  if(harbor){
+    g.add(skyDome(c.x,c.z,[[0,'#ffbe93'],[.06,'#ffb48c'],[.2,'#ff9d8a'],[.45,'#c98bb5'],[1,'#6a7cc0']]));
+    // the low sun and its path on the water
+    const sunG=new THREE.Group();[[58,0xffd9a0,.35],[34,0xfff0c4,1]].forEach(([r,col,op],i)=>{const m=new THREE.Mesh(new THREE.CircleGeometry(r,40),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,fog:false,depthWrite:false}));m.position.z=i;m.renderOrder=-9;sunG.add(m);});
+    sunG.position.set(c.x-60,40,c.z-380);sunG.lookAt(c.x,40,c.z);g.add(sunG);
+    // boardwalk floating on both sides of the slide
+    const wood=new THREE.MeshStandardMaterial({map:plankTex(),roughness:.9});
+    [1,-1].forEach(s=>{const a=i=>s*(H(i)+.5),b=i=>s*(H(i)+3.2);
+      g.add(ribbon(tr,i=>s>0?[at(i,b(i),.3),at(i,a(i),.3)]:[at(i,a(i),.3),at(i,b(i),.3)],tile(4),wood));
+      g.add(ribbon(tr,i=>s>0?[at(i,b(i),-.1),at(i,b(i),.3)]:[at(i,b(i),.3),at(i,b(i),-.1)],tile(4),wood));});
+    const posts=sideSpots(9,2.9);
+    inst(new THREE.CylinderGeometry(.2,.2,1.5,8),RM.wood,posts,f=>{q.identity();sc.setScalar(1);m4.compose(V().set(f.p.x,.6,f.p.z),q,sc);});
+    const lampP=sideSpots(18,1.7);
+    inst(new THREE.CylinderGeometry(.08,.1,3.2,6),std(0x2c4660),lampP,f=>{q.identity();sc.setScalar(1);m4.compose(V().set(f.p.x,1.9,f.p.z),q,sc);});
+    inst(new THREE.SphereGeometry(.34,12,8),RM.lamp,lampP,f=>{q.identity();sc.setScalar(1);m4.compose(V().set(f.p.x,3.6,f.p.z),q,sc);});
+    // ice floes and icebergs
+    const fl=clearOf(spots(70,6,60),18);
+    inst(floeGeo,M.snow,fl,p=>{const s=p.s=rnd(1.6,4.2);q.setFromAxisAngle(up,rnd(0,6));sc.set(s,1,s*1.2);m4.compose(V().set(p.x,.05,p.z),q,sc);});
+    inst(new THREE.ConeGeometry(1,2.4,6),M.iceDeep,fl.filter((_,i)=>i%3===0),p=>{const h=rnd(1,2.6);q.setFromAxisAngle(up,rnd(0,6));sc.set(p.s*.7,h,p.s*.7);m4.compose(V().set(p.x,.2+1.2*h,p.z),q,sc);});
+    inst(new THREE.DodecahedronGeometry(1,0),std(0xeaf6ff,{flatShading:true}),spots(16,45,60),p=>{const s=rnd(8,17);q.setFromAxisAngle(up,rnd(0,6));sc.set(s,s*rnd(.7,1.3),s);m4.compose(V().set(p.x,0,p.z),q,sc);});
+    fl.filter((p,i)=>i%6===1).forEach(p=>{const s=KINDS.seal().obj;s.traverse(m=>{m.castShadow=false;});s.position.set(p.x,.2,p.z);s.rotation.y=rnd(0,6);g.add(s);});
+    const bob=[];
+    // fishing huts on stilts, one or two storeys of bright boards
+    const roof=std(0xf7fbfd,{roughness:.9});
+    clearOf(spots(12,8,18),20).forEach((p,i)=>{const o=new THREE.Group(),h=rnd(3,4.6);
+      const base=mesh(new THREE.BoxGeometry(6.4,.4,6.4),RM.wood,false);base.position.y=1;o.add(base);
+      [-2.6,2.6].forEach(x=>[-2.6,2.6].forEach(z=>{const l=mesh(new THREE.CylinderGeometry(.18,.18,1.6,6),RM.wood,false);l.position.set(x,.4,z);o.add(l);}));
+      const w=mesh(new THREE.BoxGeometry(4.6,h,4.6),std([0xd8443c,0x2f7fb3,0xf0b429,0x3f9a6c][i%4],{roughness:.8}),false);w.position.y=1.2+h/2;o.add(w);
+      const r=mesh(new THREE.ConeGeometry(4.1,2.2,4),roof,false);r.rotation.y=Math.PI/4;r.position.y=1.2+h+1.1;o.add(r);
+      const d=mesh(new THREE.BoxGeometry(1.2,1.9,.1),RM.white,false);d.position.set(-1,2.15,2.33);o.add(d);
+      const n=mesh(new THREE.BoxGeometry(1.2,1.1,.1),RM.lamp,false);n.position.set(1.1,2.7,2.33);o.add(n);
+      let bi=0,bd=1e9;for(let k=0;k<tr.N;k+=4){const e=(tr.P[k].x-p.x)**2+(tr.P[k].z-p.z)**2;if(e<bd){bd=e;bi=k;}}
+      o.position.copy(p);o.lookAt(tr.P[bi].x,0,tr.P[bi].z);g.add(o);});
+    // rowing boats and big ships
+    clearOf(spots(14,6,26),18).forEach((p,i)=>{const b=rowBoat(CANDY[i%CANDY.length]);b.position.set(p.x,-.2,p.z);b.rotation.y=rnd(0,6);b.traverse(m=>{m.castShadow=false;});g.add(b);bob.push([b,-.2,rnd(0,6)]);});
+    [[-62,-70,.2,0xd8443c],[250,-70,3,0x2f5fa8],[92,-215,1.7,0x2f7d5b],[100,115,1.4,0xd8443c]].forEach(([x,z,r,col])=>{const o=new THREE.Group();
+      const hull=mesh(new THREE.SphereGeometry(1,20,10,0,Math.PI*2,Math.PI/2,Math.PI/2),std(col),false);hull.scale.set(6,7,18);hull.position.y=5;o.add(hull);
+      const dk=mesh(new THREE.CircleGeometry(1,24),RM.wood,false);dk.rotation.x=-Math.PI/2;dk.scale.set(6,18,1);dk.position.y=5;o.add(dk);
+      const band=mesh(new THREE.TorusGeometry(1,.05,6,32),RM.white,false);band.rotation.x=Math.PI/2;band.scale.set(6,18,8);band.position.y=5;o.add(band);
+      const cb=mesh(new THREE.BoxGeometry(6,4,9),RM.white,false);cb.position.set(0,7,-4);o.add(cb);
+      const c2=mesh(new THREE.BoxGeometry(4.5,2.6,5),RM.white,false);c2.position.set(0,10.2,-4);o.add(c2);
+      const wn=mesh(new THREE.BoxGeometry(6.1,1,7),RM.lamp,false);wn.position.set(0,7.4,-4);o.add(wn);
+      const fn=mesh(new THREE.CylinderGeometry(1.1,1.2,5,16),std(col),false);fn.position.set(0,13.6,-5);o.add(fn);
+      const ft=mesh(new THREE.CylinderGeometry(1.13,1.13,1,16),RM.white,false);ft.position.set(0,14.8,-5);o.add(ft);
+      const mast=mesh(new THREE.CylinderGeometry(.18,.22,12,8),RM.wood,false);mast.position.set(0,11,8);o.add(mast);
+      o.position.set(x,0,z);o.rotation.y=r;g.add(o);bob.push([o,0,rnd(0,6)]);});
+    // the lighthouse on its rock, with a turning beam
+    const lh=new THREE.Group();
+    const rk=mesh(new THREE.DodecahedronGeometry(1,1),std(0x7c7488,{flatShading:true,roughness:.95}),false);rk.scale.set(13,5,15);lh.add(rk);
+    const sn2=mesh(new THREE.SphereGeometry(1,18,10),M.snow,false);sn2.scale.set(9,2.4,10);sn2.position.y=3.9;lh.add(sn2);
+    for(let k=0;k<6;k++){const r0=3.6-k*.3,t=mesh(new THREE.CylinderGeometry(r0-.3,r0,4.4,24),k%2?RM.white:RM.red,false);t.position.y=7.6+k*4.4;lh.add(t);}
+    const gal=mesh(new THREE.CylinderGeometry(3,2.6,.6,24),std(0x2c4660),false);gal.position.y=32.2;lh.add(gal);
+    const lamp=mesh(new THREE.CylinderGeometry(1.5,1.5,2.8,16),new THREE.MeshBasicMaterial({color:0xfff3b8}),false);lamp.position.y=33.9;lh.add(lamp);
+    const cap=mesh(new THREE.ConeGeometry(2.4,2.2,24),RM.red,false);cap.position.y=36.4;lh.add(cap);
+    const beam=new THREE.Group();[0,Math.PI].forEach(a=>{const b=new THREE.Mesh(new THREE.ConeGeometry(6,60,20,1,true),new THREE.MeshBasicMaterial({color:0xfff0b0,transparent:true,opacity:.16,depthWrite:false,side:THREE.DoubleSide,fog:false}));
+      b.rotation.z=Math.PI/2;b.position.x=30;const w=new THREE.Group();w.add(b);w.rotation.y=a;beam.add(w);});
+    beam.position.y=34;lh.add(beam);lh.position.set(lx,0,lz);g.add(lh);
+    // whales that come up now and then
+    const wm=std(0x3c5a86,{roughness:.45}),whales=[[-34,-30],[-40,-110],[225,-20],[120,-190]].map(([x,z],i)=>{const o=new THREE.Group();
+      const b=mesh(new THREE.SphereGeometry(1,22,14),wm,false);b.scale.set(3.6,2.8,7.5);o.add(b);
+      const t=new THREE.Group();[-1,1].forEach(s=>{const f=mesh(new THREE.SphereGeometry(1,12,8),wm,false);f.scale.set(2.3,.35,1.1);f.position.set(s*1.7,0,0);f.rotation.y=s*.5;t.add(f);});t.position.set(0,1.8,-8.6);t.rotation.x=.5;o.add(t);
+      const sp2=new THREE.Mesh(new THREE.ConeGeometry(1.1,5,12,1,true),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.6,depthWrite:false,side:THREE.DoubleSide}));sp2.rotation.x=Math.PI;sp2.position.set(0,5,3);o.add(sp2);
+      o.position.set(x,-4,z);o.rotation.y=i*1.7;g.add(o);return{o,sp2,i};});
+    animate=dt=>{sn.offset.x+=dt*.012;sn.offset.y+=dt*.02;beam.rotation.y+=dt*.7;
+      bob.forEach(([o,y,a])=>{o.position.y=y+Math.sin(race.t*1.3+a)*.14;o.rotation.z=Math.sin(race.t*1.1+a)*.035;});
+      whales.forEach(w=>{const u=mod(race.t/9+w.i*.27,1),k=Math.sin(Math.min(1,u/.55)*Math.PI);w.o.position.y=-5.5+k*5;w.o.rotation.x=(u-.27)*.5;w.sp2.visible=u>.2&&u<.4;w.sp2.scale.y=Math.max(.05,Math.sin((u-.2)/.2*Math.PI));});};
+  }
+  if(funfair){
+    g.add(skyDome(c.x,c.z,[[0,'#ffd9ea'],[.1,'#ffd0e8'],[.4,'#d9c2f5'],[1,'#8fc4f7']]));
+    mounds(34);
+    const col=new THREE.Color(),FC=[0xff4d6d,0xff9f1c,0xffd60a,0x3ddc84,0x29b6f6,0x8e6cf0];
+    const tint=(im,n,list=FC)=>{for(let i=0;i<n;i++)im.setColorAt(i,col.setHex(list[i%list.length]));if(im.instanceColor)im.instanceColor.needsUpdate=true;};
+    // giant candy canes and party lights along the slide
+    const cp=sideSpots(22,1.7);
+    const place=(dx,y)=>f=>{q.setFromAxisAngle(up,Math.atan2(-f.t.x,-f.t.z)+(f.s>0?0:Math.PI));sc.setScalar(1.5);const v=new THREE.Vector3(dx*1.5,y*1.5,0).applyQuaternion(q);m4.compose(v.add(f.p),q,sc);};
+    cp.forEach((f,i)=>f.s=i%2?-1:1);
+    inst(caneGeo,caneMat,cp,place(0,1.2));inst(hookGeo,caneMat,cp,place(.42,2.4));
+    const lp=sideSpots(7,.85),lights=inst(new THREE.SphereGeometry(.24,10,8),new THREE.MeshBasicMaterial({color:0xffffff}),lp,f=>{q.identity();sc.setScalar(1);m4.compose(V().set(f.p.x,.85,f.p.z),q,sc);});tint(lights,lp.length);
+    // striped tents
+    const tentP=clearOf(spots(26,8,30),42),TW=[['#f0437f','#ffffff'],['#2f9be0','#ffffff'],['#ffb020','#fff6e6'],['#7a5be0','#ffffff']].map(([a,b])=>new THREE.MeshStandardMaterial({map:stripes(a,b,8),roughness:.8}));
+    tentP.forEach((p,i)=>{const o=new THREE.Group(),s=rnd(.8,1.5),m=TW[i%4];
+      const w=mesh(new THREE.CylinderGeometry(4,4.2,3.4,24,1,true),m,false);w.position.y=1.7;o.add(w);
+      const r=mesh(new THREE.ConeGeometry(5,3.6,24,1,true),m,false);r.position.y=5.2;o.add(r);
+      if(i%3===0){const pl=mesh(new THREE.CylinderGeometry(.07,.07,2,6),RM.white,false);pl.position.y=7.8;o.add(pl);
+      const fg=mesh(new THREE.ConeGeometry(.45,1.4,3),CANDY[i%CANDY.length],false);fg.rotation.z=-Math.PI/2;fg.position.set(.7,8.4,0);o.add(fg);}
+      o.scale.setScalar(s);o.position.copy(p);g.add(o);});
+    // sweets in the snow and bunches of balloons
+    clearOf(spots(46,4,26),40).forEach((p,i)=>{const o=i%2?lollipop():gumdrops();o.scale.multiplyScalar(1.7);o.position.set(p.x,0,p.z);g.add(o);});
+    const bp=[];clearOf(spots(26,4,26),38).forEach(p=>{const n=3+Math.floor(Math.random()*3);for(let k=0;k<n;k++)bp.push({x:p.x+rnd(-1.3,1.3),z:p.z+rnd(-1.3,1.3),y:rnd(5,8.5)});});
+    const bl=inst(new THREE.SphereGeometry(.85,14,10),std(0xffffff,{roughness:.25}),bp,p=>{q.identity();sc.set(1,1.2,1);m4.compose(V().set(p.x,p.y,p.z),q,sc);});tint(bl,bp.length);
+    inst(new THREE.CylinderGeometry(.025,.025,1,4),RM.white,bp,p=>{q.identity();sc.set(1,p.y-1,1);m4.compose(V().set(p.x,(p.y-1)/2,p.z),q,sc);});
+    const wheelM=[0xf0437f,0x2f9be0,0x7a5be0].map(k=>std(k)),pink=wheelM[0],whiteM=RM.white,bigTop=new THREE.MeshStandardMaterial({map:stripes('#e8344e','#fff6e6',14),roughness:.8});
+    // three big wheels, and a circus tent in the middle
+    const spins=[];big.forEach(([wx,wz],wi)=>{
+    const wheel=new THREE.Group(),spin=new THREE.Group(),wr=26,hub=31,pink=wheelM[wi],whiteM=RM.white;
+    [-2.4,2.4].forEach(z=>{[wr,wr*.72].forEach((r,k)=>{const t=mesh(new THREE.TorusGeometry(r,k?.28:.5,8,56),k?whiteM:pink,false);t.position.z=z;spin.add(t);});
+      for(let k=0;k<6;k++){const s=mesh(new THREE.CylinderGeometry(.18,.18,wr*2,6),whiteM,false);s.rotation.z=k*Math.PI/6;s.position.z=z;spin.add(s);}});
+    const rimB=[];for(let k=0;k<36;k++)rimB.push(k/36*Math.PI*2);
+    const rb=new THREE.InstancedMesh(new THREE.SphereGeometry(.55,8,6),new THREE.MeshBasicMaterial({color:0xffffff}),36);rimB.forEach((a,i)=>{m4.makeTranslation(Math.cos(a)*wr,Math.sin(a)*wr,3);rb.setMatrixAt(i,m4);});tint(rb,36);rb.frustumCulled=false;spin.add(rb);
+    const cabs=[];for(let k=0;k<9;k++){const a=k/9*Math.PI*2,o=new THREE.Group();
+      const b=mesh(new THREE.CylinderGeometry(1.7,1.4,1.8,12),CANDY[k%CANDY.length],false);b.position.y=-2.8;o.add(b);
+      const r=mesh(new THREE.ConeGeometry(2,1.2,12),whiteM,false);r.position.y=-1.3;o.add(r);
+      o.position.set(Math.cos(a)*wr,Math.sin(a)*wr,0);spin.add(o);cabs.push(o);}
+    const hb=mesh(new THREE.CylinderGeometry(2,2,6.4,20),std(0xffc93c),false);hb.rotation.x=Math.PI/2;spin.add(hb);
+    spin.position.y=hub;wheel.add(spin);
+    [-4,4].forEach(z=>[-1,1].forEach(s=>{const l=mesh(new THREE.CylinderGeometry(.5,.7,34,8),std(0x5b7bd5),false);l.position.set(s*6.8,hub/2,z);l.rotation.z=s*.42;wheel.add(l);}));
+    wheel.position.set(wx,0,wz);wheel.rotation.y=[Math.atan2(-.85,-.4),0,Math.atan2(.8,-.55)][wi];g.add(wheel);spins.push([spin,cabs,wi%2?-1:1]);});
+    {const o=new THREE.Group();const w=mesh(new THREE.CylinderGeometry(19,20,11,36,1,true),bigTop,false);w.position.y=5.5;o.add(w);
+      const r=mesh(new THREE.ConeGeometry(23,15,36,1,true),bigTop,false);r.position.y=18.5;o.add(r);
+      const r2=mesh(new THREE.ConeGeometry(7,11,24,1,true),bigTop,false);r2.position.y=27.5;o.add(r2);
+      const pl=mesh(new THREE.CylinderGeometry(.25,.25,9,8),RM.white,false);pl.position.y=36;o.add(pl);
+      const fl=mesh(new THREE.ConeGeometry(1.8,5.5,3),CANDY[3],false);fl.rotation.z=-Math.PI/2;fl.position.set(2.9,38.6,0);o.add(fl);
+      o.position.set(lx,0,lz);g.add(o);}
+    // two merry-go-rounds
+    const rides=clearOf(spots(3,11,14),46).map(p=>{const o=new THREE.Group(),t=new THREE.Group();
+      const f=mesh(new THREE.CylinderGeometry(6,6.2,.6,28),pink,false);f.position.y=.3;o.add(f);
+      const r=mesh(new THREE.ConeGeometry(6.8,3,28,1,true),TW[2],false);r.position.y=7.6;t.add(r);
+      const ct=mesh(new THREE.CylinderGeometry(1.3,1.3,6,16),whiteM,false);ct.position.y=3.3;t.add(ct);
+      const up2=[];for(let k=0;k<8;k++){const a=k/8*Math.PI*2,h=new THREE.Group();const po=mesh(new THREE.CylinderGeometry(.08,.08,6,6),RM.lamp,false);po.position.set(Math.cos(a)*4.6,3.3,Math.sin(a)*4.6);t.add(po);
+        const b=mesh(new THREE.SphereGeometry(.8,14,10),CANDY[k%CANDY.length],false);b.scale.set(.7,.8,1.2);h.add(b);const hd=mesh(new THREE.SphereGeometry(.45,12,8),whiteM,false);hd.position.set(0,.8,.8);h.add(hd);
+        h.position.set(Math.cos(a)*4.6,2.4,Math.sin(a)*4.6);h.rotation.y=-a;t.add(h);up2.push(h);}
+      o.add(t);o.position.copy(p);g.add(o);return{t,up2};});
+    // a roller coaster round the outside, with a little train
+    const rp=[];for(let k=0;k<20;k++){const a=k/20*Math.PI*2;rp.push(new THREE.Vector3(c.x+Math.cos(a)*226,12+(k%2?17:0)+8*Math.sin(a*3),c.z+Math.sin(a)*222));}
+    const rc=new THREE.CatmullRomCurve3(rp,true),railM=std(0xf0437f),sup=[];
+    [-1.1,1.1].forEach(o=>{const pts=[];for(let k=0;k<200;k++){const p=rc.getPointAt(k/200),t=rc.getTangentAt(k/200);pts.push(p.add(new THREE.Vector3(t.z,0,-t.x).normalize().multiplyScalar(o)));}
+      const m=mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,true),400,.35,6,true),railM,false);g.add(m);});
+    for(let k=0;k<80;k++)sup.push(rc.getPointAt(k/80));
+    inst(new THREE.CylinderGeometry(.35,.45,1,6),RM.white,sup,p=>{q.identity();sc.set(1,p.y,1);m4.compose(V().set(p.x,p.y/2-.3,p.z),q,sc);});
+    const train=[0,1,2,3,4].map(k=>{const o=mesh(rbox(3,2.2,4.6,.4),CANDY[k%CANDY.length],false);g.add(o);return o;}),tp=V(),tt=V();let tu=0;
+    // hot-air balloons
+    const air=[0,1,2,3,4,5].map(k=>{const o=new THREE.Group(),a=k/6*Math.PI*2+.4,r=k%2?120:60;
+      const b=mesh(new THREE.SphereGeometry(7,24,16),TW[k%4],false);b.scale.y=1.12;b.position.y=9;o.add(b);
+      const n=mesh(new THREE.CylinderGeometry(4.2,1.4,4,20,1,true),TW[k%4],false);n.position.y=2.2;o.add(n);
+      const bk=mesh(new THREE.BoxGeometry(2.2,1.6,2.2),RM.wood,false);bk.position.y=-1.6;o.add(bk);
+      o.position.set(c.x+Math.cos(a)*r*1.5,42+k*5,c.z+Math.sin(a)*r*1.5);g.add(o);return{o,y:42+k*5,k};});
+    animate=dt=>{spins.forEach(([sp,cb,dir])=>{sp.rotation.z+=dt*.16*dir;cb.forEach(o=>o.rotation.z=-sp.rotation.z);});
+      rides.forEach(r=>{r.t.rotation.y+=dt*.8;r.up2.forEach((h,i)=>h.position.y=2.4+Math.sin(race.t*2.4+i*1.6)*.7);});
+      air.forEach(a=>{a.o.position.y=a.y+Math.sin(race.t*.4+a.k)*2;});
+      tu=mod(tu+dt*.028,1);train.forEach((o,i)=>{const u=mod(tu-i*.0048,1);rc.getPointAt(u,tp);rc.getTangentAt(u,tt);o.position.copy(tp);o.position.y+=1.4;tt.add(o.position);o.lookAt(tt);});};
+  }
+  if(volcano){
+    g.add(skyDome(c.x,c.z,[[0,'#5a2424'],[.08,'#7a2f28'],[.25,'#5a2430'],[.55,'#33182c'],[1,'#190f20']]));
+    // the volcano: rock with streams of lava running down, and a moat of lava round it
+    const vt=canvasTex(1024,512,x=>{const gr=x.createLinearGradient(0,0,0,512);gr.addColorStop(0,'#6a3030');gr.addColorStop(.25,'#4a2a30');gr.addColorStop(1,'#37242b');x.fillStyle=gr;x.fillRect(0,0,1024,512);
+      for(let i=0;i<260;i++){x.fillStyle=Math.random()<.5?'rgba(20,12,18,.28)':'rgba(130,80,80,.2)';x.fillRect(Math.random()*1024,Math.random()*512,3+Math.random()*10,20+Math.random()*90);}
+      for(let i=0;i<13;i++){let a=(i+.5)/13*1024;const len=i%3===0?512:180+Math.random()*250,w=i%3===0?17:10;
+        for(const [col,k] of [['#8a2414',1.7],['#ff5a1c',1],['#ffc24a',.4]]){let px=a;x.strokeStyle=col;x.lineWidth=w*k;x.lineCap='round';x.beginPath();x.moveTo(px,-10);for(let y=0;y<=len;y+=24){px=a+Math.sin(y*.021+i*2)*16+Math.sin(y*.05+i)*6;x.lineTo(px,y);}x.stroke();}}});
+    const cone=new THREE.Mesh(new THREE.CylinderGeometry(13,70,74,56,1,true),new THREE.MeshBasicMaterial({map:vt,fog:false}));cone.position.set(lx,36.5,lz);g.add(cone);
+    const crater=new THREE.Mesh(new THREE.CircleGeometry(13,32),new THREE.MeshBasicMaterial({color:0xffb23e,fog:false}));crater.rotation.x=-Math.PI/2;crater.position.set(lx,72.5,lz);g.add(crater);
+    const lip=new THREE.Mesh(new THREE.TorusGeometry(13,1.3,8,40),new THREE.MeshBasicMaterial({color:0xff6a24,fog:false}));lip.rotation.x=Math.PI/2;lip.position.set(lx,73.5,lz);g.add(lip);
+    const vt2=vt.clone();vt2.needsUpdate=true;const vm=new THREE.MeshBasicMaterial({map:vt2,fog:false,color:0xd8c4cc}),glow=new THREE.MeshBasicMaterial({color:0xff8a30,fog:false});
+    big.forEach(([x,z],i)=>{const h=62+i*17%31;const o=new THREE.Mesh(new THREE.CylinderGeometry(9,56,h,44,1,true),vm);o.position.set(x,h/2-.5,z);o.rotation.y=i*2;g.add(o);
+      const l=new THREE.Mesh(new THREE.TorusGeometry(9,1.1,8,32),glow);l.rotation.x=Math.PI/2;l.position.set(x,h-.5,z);g.add(l);
+      const pl=new THREE.Sprite(new THREE.SpriteMaterial({map:puffTex,color:0xff7a30,transparent:true,opacity:.55,depthWrite:false,fog:false}));pl.position.set(x,h+4,z);pl.scale.set(52,34,1);g.add(pl);});
+    const lavaPlane=(geo,x,z,y=.01)=>{const u=geo.attributes.uv,p=geo.attributes.position;for(let i=0;i<u.count;i++)u.setXY(i,p.getX(i)/16,p.getY(i)/16);const m=new THREE.Mesh(geo,lavaMat);m.rotation.x=-Math.PI/2;m.position.set(x,y,z);g.add(m);};
+    lavaPlane(new THREE.RingGeometry(66,80,64),lx,lz);
+    // lava pools with rocky edges
+    clearOf(spots(20,7,34),92).forEach(p=>{const r=rnd(2.2,5);if(!far(p.x,p.z,r+2.5))return;lavaPlane(new THREE.CircleGeometry(r,20),p.x,p.z);
+      const e=mesh(new THREE.TorusGeometry(r,.5,5,14),RM.basalt,false);e.rotation.x=Math.PI/2;e.position.set(p.x,.05,p.z);g.add(e);});
+    // basalt columns in clumps, boulders, ash-grey snow and ice that hasn't melted yet
+    const colP=[];clearOf(spots(46,4.5,42),86).forEach(p=>{for(let k=0;k<5;k++)colP.push({x:p.x+rnd(-1.8,1.8),z:p.z+rnd(-1.8,1.8),h:rnd(1.5,8)});});
+    inst(new THREE.CylinderGeometry(1,1,1,6),RM.basalt,colP,p=>{q.setFromAxisAngle(up,rnd(0,1));sc.set(1,p.h,1);m4.compose(V().set(p.x,p.h/2-.1,p.z),q,sc);});
+    inst(new THREE.DodecahedronGeometry(1,0),RM.basalt,clearOf(spots(80,2.8,45),84),p=>{const s=rnd(.8,2.8);q.setFromAxisAngle(up,rnd(0,6));sc.set(s,s*.8,s);m4.compose(V().set(p.x,s*.3,p.z),q,sc);});
+    inst(new THREE.SphereGeometry(1,14,9),std(0xcbb8b8,{roughness:.95}),clearOf(spots(40,2.8,45),86),p=>{const s=rnd(1.4,3.8);q.identity();sc.set(s,s*.4,s*1.2);m4.compose(V().set(p.x,-.2,p.z),q,sc);});
+    inst(new THREE.ConeGeometry(.7,4,5),M.ice,clearOf(spots(30,3,40),86),p=>{const s=rnd(.7,1.6);q.setFromAxisAngle(up,rnd(0,6));sc.setScalar(s);m4.compose(V().set(p.x,2*s-.2,p.z),q,sc);});
+    // smaller peaks all round the horizon
+    inst(new THREE.ConeGeometry(1,1,7),std(0x43292f,{flatShading:true,roughness:.95}),clearOf(spots(60,50,60),60),p=>{const s=rnd(10,22),h=rnd(18,46);q.setFromAxisAngle(up,rnd(0,6));sc.set(s,h,s);m4.compose(V().set(p.x,h/2-1,p.z),q,sc);});
+    // torches along the slide
+    const tc=sideSpots(14,1.2);
+    inst(new THREE.CylinderGeometry(.13,.09,2.2,6),RM.wood,tc,f=>{q.identity();sc.setScalar(1);m4.compose(V().set(f.p.x,1.1,f.p.z),q,sc);});
+    inst(new THREE.ConeGeometry(.34,1,7),RM.hot,tc,f=>{q.identity();sc.setScalar(1);m4.compose(V().set(f.p.x,2.7,f.p.z),q,sc);});
+    // smoke, sparks from the crater and embers in the air
+    const smoke=[];for(let k=0;k<36;k++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:puffTex,color:k%3?0x6a4a52:0x8a4a3a,transparent:true,depthWrite:false,fog:false}));g.add(sp);smoke.push(sp);}
+    const nE=420,ep=new Float32Array(nE*3),es=[];for(let i=0;i<nE;i++){const fromTop=i<110;es.push({f:fromTop,a:rnd(0,6.28),r:fromTop?rnd(6,34):rnd(88,165),u:Math.random(),v:fromTop?rnd(.16,.3):rnd(.05,.12)});}
+    const eg=new THREE.BufferGeometry();eg.setAttribute('position',new THREE.BufferAttribute(ep,3));
+    const em=new THREE.Points(eg,new THREE.PointsMaterial({color:0xffa040,size:3,sizeAttenuation:false,fog:false,transparent:true,opacity:.95}));em.frustumCulled=false;g.add(em);
+    animate=dt=>{lavaT.offset.x+=dt*.012;lavaT.offset.y+=dt*.02;
+      smoke.forEach((s,k)=>{const u=mod(race.t*.045+k/6.1,1),v=k%6,[vx,vz]=v?big[v-1]:[lx,lz],vh=v?60+(v-1)*17%31:74;s.position.set(vx+u*46+Math.sin(k*2+u*4)*6,vh+u*70,vz+Math.cos(k*3)*8*u);s.scale.setScalar(16+u*46);s.material.opacity=.6*Math.min(1,u*6)*(1-u);});
+      for(let i=0;i<nE;i++){const e=es[i],u=e.u=mod(e.u+e.v*dt*2,1),j=i*3;
+        if(e.f){ep[j]=lx+Math.cos(e.a)*e.r*u;ep[j+1]=73+110*u*(1-u);ep[j+2]=lz+Math.sin(e.a)*e.r*u;}
+        else{ep[j]=lx+Math.cos(e.a)*e.r+Math.sin(u*9+i)*1.5;ep[j+1]=u*16;ep[j+2]=lz+Math.sin(e.a)*e.r;}}
+      eg.attributes.position.needsUpdate=true;};
+  }
   return{group:g,pads,hazards,fish,animate};
 }
 
@@ -2032,6 +2358,8 @@ function saveRaceBest(){try{localStorage.setItem('filda-race-best',JSON.stringif
 saveRaceBest();
 const bestOn=id=>{let b=0;for(const d in DIFF){const v=raceBest[id+':'+d];if(v&&(!b||v<b))b=v;}return b;};
 const isUnlocked=id=>{const i=TRACK_IDS.indexOf(id);if(i<=0)return true;const b=bestOn(TRACK_IDS[i-1]);return b>0&&b<=3;};
+// races with friends: the newest tracks are open to everyone straight away
+const openInRoom=id=>isUnlocked(id)||!!TRACKS[id].friends;
 try{const t=localStorage.getItem('filda-race-track');if(TRACKS[t]&&isUnlocked(t))race.trackId=t;}catch(e){}
 
 const trackData={},trackWorld={};
@@ -2057,8 +2385,8 @@ function openRaceSetup(){
   setTimeout(()=>$('raceGo').focus({preventScroll:true}),50);
 }
 // track cards and difficulty buttons, shared by the race screen and the results screen
-function trackCardsHTML(id){
-  return TRACK_IDS.map(t=>{const on=t===id,lk=!isUnlocked(t),b=bestOn(t);
+function trackCardsHTML(id,open=isUnlocked){
+  return TRACK_IDS.map(t=>{const on=t===id,lk=!open(t),b=bestOn(t);
     return `<button class="tcard${lk?' locked':''}" type="button" role="radio" aria-checked="${on}" tabindex="${on?0:-1}" data-id="${t}" aria-label="${TRACKS[t].name}${lk?', locked':''}">
       ${thumbSVG(t)}<span class="nm">${TRACKS[t].name}</span><span class="tag">${lk?LOCK_SVG+'Locked':b?'Best '+ORD[b-1]:'New'}</span></button>`;}).join('');
 }
@@ -2158,7 +2486,7 @@ function startRace(trackId,mp){
     // friends get their colour, and a pointer with their name floating above them
     race.racers.forEach(r=>{if(r.pname==null)return;r.pc=PCOL[r.slot];
       if(r.human){r.tagS=makeTag(r.name,r.pc);raceGroup.add(r.tagS);}});
-    race.count=Math.max(.7,(mp.startAt-netNow())/1000);
+    race.startAt=mp.startAt;race.count=Math.max(.7,(mp.startAt-netNow())/1000);
   }
   player.rotation.set(0,0,0);rig.rotation.set(0,Math.PI,0);pose.rotation.set(0,0,0);
   race.racers.forEach(r=>poseRacer(r,0));
@@ -2226,7 +2554,9 @@ function aiSteer(r,tr,dt){
   // steer round hazards (sometimes they don't notice in time)
   for(const h of race.world.hazards){const ahead=sDiff(tr,h.s,s);if(ahead>1&&ahead<30){
     const key='h'+h.s+'_'+lap;if(r.plan[key]===undefined)r.plan[key]=Math.random()>=D.miss;
-    if(r.plan[key]&&Math.abs(target-h.d)<2.6){let t2=h.d+(target>=h.d?2.8:-2.8);if(t2>hi||t2<lo)t2=h.d+(t2>h.d?-2.8:2.8);target=t2;}}}
+    // aim for where it will be when they get there
+    let hd=h.d;if(h.mv){const t=raceClock()+ahead/Math.max(8,r.v);if(!hazOn(h,t))continue;hd=hazD(h,t);}
+    if(r.plan[key]&&Math.abs(target-hd)<2.6){let t2=hd+(target>=hd?2.8:-2.8);if(t2>hi||t2<lo)t2=hd+(t2>hd?-2.8:2.8);target=t2;}}}
   // the odd wobble, so they can be beaten (not right at a fork)
   r.wobT-=dt;if(!nearSplit&&r.wobT<=0&&Math.random()<D.wobble*dt){r.wobT=.9;r.wobD=(Math.random()<.5?-1:1)*edge;}
   if(r.wobT>0&&!nearSplit)target=r.wobD;
@@ -2256,6 +2586,7 @@ function raceUpdate(dt){
   const going=race.phase!=='count';
   boostTex.offset.y-=dt*1.6;
   if(w.animate)w.animate(dt);
+  const clock=raceClock();moveHazards(w,clock);
 
   for(const r of race.racers){
     if(going)r.flop=Math.min(1,r.flop+dt/.35);
@@ -2288,14 +2619,16 @@ function raceUpdate(dt){
     if(r.air){r.vy-=GRAV*dt;r.y+=r.vy*dt;if(r.y<=0){r.y=0;r.vy=0;r.air=false;if(r.isMe)shake=Math.max(shake,.18);}}
     else{r.y=0;for(const sj of tr.jumps){const a0=sDiff(tr,sj,prevS),a1=sDiff(tr,sj,s);
       if(a1>0&&a1<4)r.y=.77*(1-a1/4);
-      if(a0>0&&a0<8&&a1<=0){r.air=true;r.y=.77;r.vy=5.5+r.v*.16;if(r.isMe)toast('Wheee!',.7);}}}
+      if(a0>0&&a0<8&&a1<=0){r.air=true;r.y=.77;r.vy=5.5+r.v*.16;if(r.isMe)toast('Wheee!',.7);}
+      // too slow to clear the lava: a hop gets you across
+      else if(tr.def.lava&&!r.air&&a1>3&&a1<9){r.air=true;r.y=.02;r.vy=6;if(r.isMe)toast('Hot hot hot!',.8);}}}
     const low=r.y<.5;
     // boost pads
     if(low)for(const pd of w.pads){if(Math.abs(sDiff(tr,pd.s,s))<2.3&&Math.abs(pd.d-r.d)<1.9&&r.boostT<1.1){
       r.boostT=1.4;r.v=Math.max(r.v,BOOST_V*.92);if(r.isMe){shake=Math.max(shake,.15);toast('Boost!',.7);}}}
     // hazards: a spin-out, never a wipe-out
-    if(low&&r.spinT<=0)for(const h of w.hazards){if(Math.abs(sDiff(tr,h.s,s))<h.r+.7&&Math.abs(h.d-r.d)<h.r+.6){
-      r.spinT=.9;r.v=Math.min(r.v,9);r.boostT=0;if(r.isMe){shake=.4;toast('Bonk!',.8);}break;}}
+    if(low&&r.spinT<=0)for(const h of w.hazards){if(h.on&&Math.abs(sDiff(tr,h.s,s))<h.r+.7&&Math.abs(h.d-r.d)<h.r+.6){
+      r.spinT=.9;r.v=Math.min(r.v,9);r.boostT=0;if(r.isMe){shake=.4;toast(h.gey?'Whoosh!':'Bonk!',.8);}break;}}
     // laps / finish
     if(!r.done&&r.p>=RACE_LAPS*tr.L){r.done=true;race.finishOrder.push(r);if(race.mp)netSend({t:'finish',id:r.nid});if(r.isMe)finishRace();}
   }
@@ -2577,13 +2910,13 @@ function renderLobby(){
   const waiting=net.players.filter(p=>p.id!==net.host&&!p.ready).map(p=>names[net.players.indexOf(p)]);
   $('lbHostPick').hidden=!host;$('lbGuest').hidden=host;
   if(host){
-    $('lbTracks').innerHTML=trackCardsHTML(net.track);
+    $('lbTracks').innerHTML=trackCardsHTML(net.track,openInRoom);
     $('lbDiffs').innerHTML=Object.entries(DIFF).map(([d,D])=>`<button class="diff" type="button" role="radio" aria-checked="${d===net.diff}" tabindex="${d===net.diff?0:-1}" data-id="${d}"><span class="nm">${D.name}</span></button>`).join('');
   }else{
     $('lbGuest').innerHTML=`${thumbSVG(net.track)}<div><b>${TRACKS[net.track].name}</b><span>${DIFF[net.diff].name} computer penguins · 3 laps</span></div>`;
   }
   const hostName=names[net.players.findIndex(p=>p.id===net.host)]||'the host';
-  const lock=host&&!isUnlocked(net.track);
+  const lock=host&&!openInRoom(net.track);
   const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
   $('lbInfo').textContent=busy?'Waiting for everyone to finish the last race…':
     lock?lockText(net.track):
@@ -2610,7 +2943,7 @@ $('lbTracks').addEventListener('click',e=>{const b=e.target.closest('.tcard');if
 $('lbDiffs').addEventListener('click',e=>{const b=e.target.closest('.diff');if(b)lobbySettings(net.track,b.dataset.id);});
 radioNav($('lbTracks'),TRACK_IDS,()=>net.track,t=>lobbySettings(t,net.diff));
 radioNav($('lbDiffs'),Object.keys(DIFF),()=>net.diff,d=>lobbySettings(net.track,d));
-$('lbStart').addEventListener('click',()=>{if(!isNetHost()||net.phase!=='lobby'||!isUnlocked(net.track))return;netSend({t:'start'});});
+$('lbStart').addEventListener('click',()=>{if(!isNetHost()||net.phase!=='lobby'||!openInRoom(net.track))return;netSend({t:'start'});});
 $('lbLeave').addEventListener('click',()=>{netLeave();openRaceSetup();});
 $('lbShare').addEventListener('click',async()=>{
   const link=location.origin+location.pathname+'#race='+net.code,text='Race me in Filda Go! Room '+net.code;
