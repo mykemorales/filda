@@ -8,9 +8,9 @@
 import { DurableObject } from "cloudflare:workers";
 
 const MAX_PLAYERS = 4;
-const TRACKS = ["meadow", "cave", "night", "harbor", "funfair", "volcano", "lagoon", "rainforest"];
+const TRACKS = ["meadow", "cave", "night", "harbor", "funfair", "volcano", "lagoon", "rainforest", "waterpark", "aquarium", "moon"];
 // cups: three races in a row for points (the game has the same list)
-const CUPS = { wild: ["lagoon", "rainforest", "volcano"] };
+const CUPS = { wild: ["lagoon", "rainforest", "volcano"], splash: ["waterpark", "aquarium", "moon"] };
 const CUP_PTS = [4, 3, 2, 1];
 const DIFFS = ["easy", "medium", "hard"];
 const SKINS = ["filda", "beba", "dyda", "birn", "kristalik", "rainbow", "gold", "emerald", "diamond", "rose"];
