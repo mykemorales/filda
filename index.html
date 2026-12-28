@@ -571,7 +571,6 @@ button.go.alt:active{box-shadow:0 1px 0 #2f7fb3}
     <div class="cups" id="cups" role="radiogroup" aria-label="Cup" hidden></div>
     <div class="tracks" id="tracks" role="radiogroup" aria-label="Track"></div>
     <p class="trackInfo" id="trackInfo"></p>
-    <p class="rivals" id="raceRivals"></p>
     <div class="eyebrow">How fast are the others?</div>
     <div class="diffs" id="diffs" role="radiogroup" aria-label="Difficulty"></div>
     </div>
@@ -2219,7 +2218,8 @@ const panelTex=()=>canvasTex(256,256,x=>{x.fillStyle='#66708f';x.fillRect(0,0,25
 const moonTex=()=>canvasTex(256,256,x=>{x.fillStyle='#b9bfce';x.fillRect(0,0,256,256);for(let i=0;i<900;i++){x.fillStyle=i%2?'rgba(140,146,165,.35)':'rgba(228,232,242,.35)';x.fillRect(Math.random()*256,Math.random()*256,2,2);}
   for(let i=0;i<22;i++){const a=Math.random()*256,b=Math.random()*256,r=4+Math.random()*16;x.fillStyle='rgba(132,138,158,.5)';x.beginPath();x.arc(a,b,r,0,7);x.fill();x.strokeStyle='rgba(236,240,250,.55)';x.lineWidth=2;x.beginPath();x.arc(a,b,r,2.4,5.4);x.stroke();}});
 const stripes=(a,b,n)=>canvasTex(64,8,x=>{for(let i=0;i<2;i++){x.fillStyle=i?b:a;x.fillRect(i*32,0,32,8);}},n,1);
-const puffTex=canvasTex(64,64,x=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);});
+const puffTex=(()=>{const n=64,d=new Uint8Array(n*n*4);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const k=(y*n+x)*4;d[k]=d[k+1]=d[k+2]=255;d[k+3]=Math.round(229*Math.max(0,1-Math.hypot(x-31.5,y-31.5)/32));}
+  const t=new THREE.DataTexture(d,n,n,THREE.RGBAFormat);t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t;})(); // pure white with a soft edge, not from a canvas: Safari can add colour specks to a canvas's faintest pixels
 function skyDome(x0,z0,stops){
   const t=canvasTex(4,256,x=>{const g=x.createLinearGradient(0,256,0,0);stops.forEach(([p,c])=>g.addColorStop(p,c));x.fillStyle=g;x.fillRect(0,0,4,256);});
   t.wrapT=THREE.ClampToEdgeWrapping;
@@ -2659,8 +2659,12 @@ function buildRaceWorld(tr){
   // helpers for the two island worlds
   const scat=(geo,mat,list,a,b,y=0)=>inst(geo,mat,list,p=>{const s=p.s=rnd(a,b);q.setFromAxisAngle(up,p.r=rnd(0,6.28));sc.setScalar(s);m4.compose(V().set(p.x,(p.y||0)+y,p.z),q,sc);});
   const tintI=(im,list)=>{im.material=im.material.clone();const c2=new THREE.Color();for(let i=0;i<im.count;i++)im.setColorAt(i,c2.setHex(list[i%list.length]));im.instanceColor.needsUpdate=true;return im;};
-  const cloudsAt=(n,y,r)=>{const o=new THREE.Group();for(let i=0;i<n;i++){const a=i/n*6.28+rnd(-.2,.2);for(let k=0;k<4;k++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:puffTex,color:0xffffff,transparent:true,opacity:.85,depthWrite:false,fog:false}));
-    sp.position.set(Math.cos(a)*r+(k-1.5)*17,y+rnd(-5,5)+i%3*16,Math.sin(a)*r+(k-1.5)*7);const w=rnd(38,58);sp.scale.set(w,w*.5,1);sp.renderOrder=-8;o.add(sp);}}o.position.set(c.x,0,c.z);g.add(o);return o;};
+  const cloudsAt=(n,y,r)=>{const o=new THREE.Group(),mat=new THREE.MeshBasicMaterial({vertexColors:true,fog:false,toneMapped:false}),lo=new THREE.Color(0xb9dcf5),hi=new THREE.Color(0xffffff),cc=new THREE.Color();
+    const shapes=[[[0,0,11],[-12,-2,8],[12,-1.5,8.5],[-21,-3.5,5],[21,-3.5,5.5],[5,5,8]],[[0,0,10],[-10,-1,8],[10,-2,7],[-18,-3.5,5],[-4,5,7.5]],[[0,0,9],[11,1,10],[-10,-2,7],[21,-3,6],[-18,-4,4.5],[4,5,7]]].map(L=>{
+      const m=mergeGeo(L.map(([x,cy,w],k)=>[ball(12),0xffffff,[x,cy,(k%3-1)*3],[0,0,0],[w,w*.78,w*.8]])),N=m.attributes.normal,P=m.attributes.position,C=m.attributes.color;
+      for(let i=0;i<P.count;i++){if(P.getY(i)<-5.5)P.setY(i,-5.5+(P.getY(i)+5.5)*.15);cc.copy(lo).lerp(hi,smooth((N.getY(i)+.75)/1.1));C.setXYZ(i,cc.r,cc.g,cc.b);}return m;});
+    for(let i=0;i<n;i++){const a=i/n*6.28+rnd(-.2,.2),m=new THREE.Mesh(shapes[i%3],mat);m.position.set(Math.cos(a)*r,y+rnd(-5,5)+i%3*16,Math.sin(a)*r);m.rotation.y=-a+Math.PI/2;m.scale.setScalar(rnd(.8,1.25));o.add(m);}
+    o.position.set(c.x,0,c.z);g.add(o);return o;};
   if(lagoon){
     g.add(skyDome(c.x,c.z,[[0,'#d8f7ee'],[.05,'#bdf0f2'],[.25,'#74d3f0'],[1,'#2f8fe0']]));
     const cl=cloudsAt(11,46,330);
@@ -2971,7 +2975,6 @@ function cupBestOf(id){let b=0;for(const d in DIFF){const v=cupBest[id+':'+d];if
 function cupsHTML(cur){return CUP_IDS.map(id=>{const C=CUPS[id],b=cupBestOf(id),on=id===cur;
   return `<button class="cupCard" type="button" role="radio" aria-checked="${on}" tabindex="${on?0:-1}" data-id="${id}"><span class="ct">${trophySVG(b)}<span>${C.name}</span><span class="tag">${b?'Best '+ORD[b-1]:'New'}</span></span><span class="cr">${C.tracks.map(t=>`<span>${thumbSVG(t)}<span>${TRACKS[t].name}</span></span>`).join('')}</span></button>`;}).join('');}
 function renderModes(el,cur){el.querySelectorAll('button').forEach(b=>{const on=b.dataset.id===cur;b.setAttribute('aria-checked',String(on));b.tabIndex=on?0:-1;});}
-const CUP_INFO='3 races, most points wins';
 // cup points are kept by place on the grid (slot 0-3), so a computer penguin can take over from a friend who leaves
 function newCup(id){return{id,i:0,pts:[0,0,0,0],last:null,skins:[],names:[],done:false};}
 // slots in order of points; the latest race decides a tie
@@ -3090,12 +3093,10 @@ function diffsHTML(id,from=raceBest){
 }
 const lockText=id=>'Finish in the top 3 on '+TRACKS[TRACK_IDS[TRACK_IDS.indexOf(id)-1]].name+' to unlock '+TRACKS[id].name;
 function renderRaceSetup(){
-  const cup=raceMode==='cup',id=race.trackId,def=TRACKS[id],lock=!cup&&!isUnlocked(id);
+  const cup=raceMode==='cup',id=race.trackId,lock=!cup&&!isUnlocked(id);
   renderModes($('modes'),raceMode);$('cups').hidden=!cup;$('tracks').hidden=cup;
   if(cup)$('cups').innerHTML=cupsHTML(cupPick);else $('tracks').innerHTML=trackCardsHTML(id);
-  $('trackInfo').textContent=cup?CUPS[cupPick].blurb+' · '+CUP_INFO:lock?lockText(id):def.blurb+' · 3 laps';
-  const others=rivalIds().map(k=>SKINS[k].name);
-  $('raceRivals').textContent='Racing '+others.slice(0,-1).join(', ')+' and '+others[others.length-1];
+  $('trackInfo').hidden=!lock;$('trackInfo').textContent=lock?lockText(id):''; // only says how to unlock a locked track
   $('diffs').innerHTML=diffsHTML(cup?cupPick:id,cup?cupBest:raceBest);
   const go=$('raceGo');
   if(lock){go.className='go cant';go.textContent='Locked';go.setAttribute('aria-disabled','true');}
@@ -3915,7 +3916,7 @@ function frameCharacter(dt){
 /* ---------- the 3D logo on the home screen ----------
    Real 3D letters, drawn over the scene in the place of the page's own title (which stays for screen readers,
    and shows as before if this can't be built). Letter shapes: Lilita One by Juan Montoreano, SIL Open Font License. */
-const LOGO_G={F:[472,'M424 700Q441 700 441 612Q441 523 424 523L241 523L241 409L363 409Q380 409 380 332Q380 254 364 254L241 254L241 13Q241 -1 204 -6Q166 -10 141 -10L94 -8Q45 -2 45 12L45 674Q45 690 52 695Q58 700 71 700'],i:[273,'M228 6Q228 -2 136 -2Q45 -2 45 5L45 496Q45 503 136 503Q228 503 228 497M228 556Q228 549 136 549Q45 549 45 555L45 699Q45 709 136 709Q228 709 228 703'],l:[272,'M227 8Q227 -1 125 -1Q45 0 45 7L45 688Q45 703 142 703Q227 700 227 693'],d:[565,'M298 694Q298 709 377 709Q404 709 440 706Q475 702 475 696L475 169L510 169Q535 169 543 124Q545 111 545 88Q545 66 531 34Q511 -10 467 -10Q434 -10 408 3Q383 16 374 30L365 43Q310 -10 227 -10Q144 -10 85 59Q26 128 26 252Q26 375 88 442Q150 510 243 510Q270 510 298 504M265 350Q209 350 209 249Q209 198 225 176Q241 153 260 153Q280 153 298 170L298 340Q281 350 265 350'],a:[517,'M108 363Q80 413 80 444Q80 476 97 485Q154 510 254 510Q353 510 394 464Q435 417 435 326L435 168L469 168Q486 168 496 148Q505 128 505 93Q505 58 488 24Q470 -10 440 -10Q386 -10 353 19Q338 31 330 48Q284 -10 187 -10Q114 -10 64 42Q14 94 14 165Q14 328 209 328L264 328L264 338Q264 364 256 372Q247 379 216 379Q178 379 108 363M188 179Q188 157 200 146Q212 134 230 134Q249 134 264 149L264 226L236 226Q188 226 188 179'],G:[621,'M420 209L422 345Q422 359 451 364Q480 368 499 368L538 365Q576 359 576 344L572 31Q552 17 492 4Q431 -10 353 -10Q208 -10 119 84Q30 178 30 360Q30 515 117 612Q204 709 358 709Q428 709 484 696Q541 682 562 659Q563 651 563 629Q563 607 548 566Q533 526 514 506Q495 486 486 486Q478 486 468 494Q459 501 431 510Q403 518 377 518Q315 518 276 478Q238 438 238 354Q238 270 278 226Q317 183 368 183Q420 183 420 209'],o:[513,'M88 59Q26 128 26 250Q26 372 88 441Q151 510 257 510Q363 510 425 441Q487 372 487 250Q487 128 425 59Q363 -10 257 -10Q151 -10 88 59M258 343Q201 343 201 251Q201 159 258 159Q314 159 314 251Q314 343 258 343']};
+const LOGO_G={F:[472,'M424 700Q441 700 441 612Q441 523 424 523L241 523L241 409L363 409Q380 409 380 332Q380 254 364 254L241 254L241 13Q241 -1 204 -6Q166 -10 141 -10L94 -8Q45 -2 45 12L45 674Q45 690 52 695Q58 700 71 700'],I:[429,'M116 172L116 528L45 528Q28 528 21 571Q18 592 18 614Q18 636 21 657Q28 700 45 700L381 700Q398 700 404 657Q408 636 408 614Q408 592 404 571Q398 528 381 528L314 528L314 172L384 172Q401 172 408 129Q412 108 412 86Q412 64 408 43Q401 0 384 0L47 0Q30 0 24 43Q20 64 20 86Q20 108 24 129Q30 172 47 172'],L:[435,'M40 59L40 681Q40 702 142 702Q243 702 243 681L243 191L397 191Q415 191 422 144Q425 121 425 97Q425 73 422 48Q414 0 396 0L88 0Q66 0 53 18Q40 36 40 59'],D:[616,'M50 46L50 646Q50 671 62 686Q75 700 95 700L262 700Q421 700 504 620Q586 540 586 368Q586 0 272 0L101 0Q50 0 50 46M242 510L242 211Q242 190 245 184Q248 179 263 179Q318 179 346 220Q375 261 375 356Q375 452 346 481Q316 510 252 510'],A:[655,'M520 -2Q433 -2 426 26L393 155L234 155L205 31Q199 0 109 0Q61 0 38 6Q15 11 15 14L192 691Q192 699 329 699Q466 699 466 691L639 13Q639 6 593 2Q547 -2 520 -2M259 282L364 282L319 489L313 489'],G:[621,'M420 209L422 345Q422 359 451 364Q480 368 499 368L538 365Q576 359 576 344L572 31Q552 17 492 4Q431 -10 353 -10Q208 -10 119 84Q30 178 30 360Q30 515 117 612Q204 709 358 709Q428 709 484 696Q541 682 562 659Q563 651 563 629Q563 607 548 566Q533 526 514 506Q495 486 486 486Q478 486 468 494Q459 501 431 510Q403 518 377 518Q315 518 276 478Q238 438 238 354Q238 270 278 226Q317 183 368 183Q420 183 420 209'],O:[696,'M348 -10Q207 -10 118 82Q30 174 30 350Q30 527 120 618Q209 709 350 709Q492 709 579 620Q666 530 666 348Q666 167 577 78Q488 -10 348 -10M348 517Q300 517 268 473Q235 429 235 350Q235 270 266 228Q297 185 348 185Q398 185 430 228Q461 271 461 351Q461 431 428 474Q396 517 348 517']};
 const logo3=(()=>{try{
   const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(24,1,10,9000),root=new THREE.Group();sc.add(root);
   sc.add(new THREE.HemisphereLight(0xffffff,0x9fb6d6,.62));
@@ -3927,26 +3928,29 @@ const logo3=(()=>{try{
     cs.forEach((k,i)=>{if(A[i]*big>0){const sh=new THREE.Shape();sh.curves=k.curves;out.push({sh,pts:k.getPoints(6)});}});
     cs.forEach((k,i)=>{if(A[i]*big<=0){const q=k.getPoints(6)[0];(out.find(o=>{let ins=false;const P=o.pts;for(let a=0,b=P.length-1;a<P.length;b=a++)if(P[a].y>q.y!==P[b].y>q.y&&q.x<(P[b].x-P[a].x)*(q.y-P[a].y)/(P[b].y-P[a].y)+P[a].x)ins=!ins;return ins;})||out[0]).sh.holes.push(k);}});
     return out.map(o=>o.sh);};
-  const L=[['F',0x29b6f6,-4],['i',0x3ddc84,3],['l',0xa07cf5,-3],['d',0xff5c8a,4],['a',0xffc83a,-2],0,['G',0xf4a81d,3],['o',0xff7a45,-4]];
+  // [letter, colour, tilt]: FILDA on the first line, GO on the second
+  const L=[['F',0xf4a81d,-4],['I',0xf4a81d,3],['L',0xf4a81d,-3],['D',0xf4a81d,4],['A',0xf4a81d,-2],0,['G',0x29b6f6,3],['O',0x29b6f6,-4]];
   const inkM=new THREE.MeshStandardMaterial({color:0x16324a,roughness:.5});
   let x=0;const ls=[];
   L.forEach(l=>{if(!l){x+=.3;return;}const [ch,col,rot]=l,[w,d]=LOGO_G[ch],S=shapes(d),W=w/1000,g=new THREE.Group(),in2=new THREE.Group();
     const face=new THREE.MeshPhysicalMaterial({color:col,roughness:.28,clearcoat:.8,clearcoatRoughness:.12,envMap:gemEnv,envMapIntensity:.35});
     const body=new THREE.Mesh(new THREE.ExtrudeGeometry(S,{depth:.13,bevelEnabled:true,bevelThickness:.05,bevelSize:.04,bevelOffset:-.04,bevelSegments:5,curveSegments:8}),face);body.position.z=.02;
-    const back=new THREE.Mesh(new THREE.ExtrudeGeometry(S,{depth:.2,bevelEnabled:true,bevelThickness:.02,bevelSize:.062,bevelSegments:2,curveSegments:8}),inkM);back.position.z=-.2;
-    in2.add(body,back);in2.position.set(-W/2,-.36,0);g.add(in2);g.position.x=x+W/2;root.add(g);ls.push({g,rot:rot*Math.PI/180,n:ls.length});x+=W+.02;});
-  ls.forEach(l=>l.g.position.x-=(x-.02)/2);
+    const solid=S.map(q=>{const n=new THREE.Shape();n.curves=q.curves;return n;}); // the border fills the letter's holes, so they stay crisp
+    const back=new THREE.Mesh(new THREE.ExtrudeGeometry(solid,{depth:.2,bevelEnabled:true,bevelThickness:.02,bevelSize:.105,bevelSegments:2,curveSegments:8}),inkM);back.position.z=-.2;
+    in2.add(body,back);in2.position.set(-W/2,-.36,0);g.add(in2);g.position.x=x+W/2;root.add(g);ls.push({g,rot:rot*Math.PI/180,n:ls.length});x+=W+.055;});
+  const mid=(a,b)=>(ls[a].g.position.x+ls[b].g.position.x)/2,m1=mid(0,4),m2=mid(5,6),logoW=ls[4].g.position.x-ls[0].g.position.x+.75;ls.forEach((l,i)=>{l.g.position.x-=i<5?m1:m2;l.y0=i<5?0:-.9;});
   const h1=document.querySelector('#start h1.logo'),still=matchMedia('(prefers-reduced-motion:reduce)');
   document.body.classList.add('logo3d');
   let T=0;
   return{draw(dt){
     if($('start').hidden)return;T+=dt;
-    const W=host.clientWidth||innerWidth,H=host.clientHeight||innerHeight,c=renderer.domElement.getBoundingClientRect(),r=h1.getBoundingClientRect(),em=parseFloat(getComputedStyle(h1).fontSize)*(W/H>.8?.88:1); // a little smaller on wide screens, clear of tall hats
+    const W=host.clientWidth||innerWidth,H=host.clientHeight||innerHeight,c=renderer.domElement.getBoundingClientRect(),r=h1.getBoundingClientRect(),wide=W/H>.8,
+      em=Math.min(wide?H*.142:parseFloat(getComputedStyle(h1).fontSize)*1.08,(W-22)/(logoW+.2)); // on wide screens it fills the sky down to the penguin's head (tall hats go behind it)
     const D=H/2/Math.tan(cam.fov*Math.PI/360);cam.aspect=W/H;cam.position.z=D;cam.near=D*.5;cam.far=D*1.6;cam.updateProjectionMatrix();
-    root.position.set(r.left+r.width/2-c.left-W/2,H/2-Math.max(r.top+r.height/2-c.top,em*.62+4),0);root.scale.setScalar(em);
+    root.position.set(r.left+r.width/2-c.left-W/2,H/2-Math.max(wide?0:r.top+r.height/2-c.top,em*.66+4),0);root.scale.setScalar(em);
     const m=still.matches?0:1;root.rotation.set(-.1+Math.sin(T*.9)*.05*m,m?Math.sin(T*.75)*.3:-.22,0);
     ls.forEach(l=>{const u=m?mod(T-l.n*.09,3.2)/3.2:0,h=u>.62&&u<.8?Math.sin((u-.62)/.18*Math.PI):0,k=u>.8&&u<.88?-Math.sin((u-.8)/.08*Math.PI)*.12:0;
-      l.g.position.y=h*.13+k*.12;l.g.rotation.set(-h*.25,h*.35,l.rot);l.g.scale.set(1-k*.4,1+k+h*.04,1);});
+      l.g.position.y=l.y0+h*.13+k*.12;l.g.rotation.set(-h*.25,h*.35,l.rot);l.g.scale.set(1-k*.4,1+k+h*.04,1);});
     renderer.autoClear=false;renderer.clearDepth();renderer.render(sc,cam);renderer.autoClear=true;
   }};
 }catch(e){return null;}})();
