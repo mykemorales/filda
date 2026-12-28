@@ -185,6 +185,15 @@ button.back:active{background:rgba(22,50,74,.08)}
 .mini .lg.l{left:9px;background:linear-gradient(90deg,var(--lo) 50%,var(--li) 50%)}
 .mini .lg.r{right:9px;background:linear-gradient(90deg,var(--li) 50%,var(--lo) 50%)}
 .mini .lg,.mini .bd,.mini .hd{outline:1px solid rgba(22,50,74,.1)}
+.logo3d #start h1.logo i{visibility:hidden} /* drawn in 3D instead */
+.tapStart{position:fixed;inset:0;z-index:30;width:100%;border:0;padding:0 16px calc(env(safe-area-inset-bottom,0px) + 11vh);background:transparent;display:grid;place-items:end center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.tapStart[hidden]{display:none}
+.tapStart span{font-family:var(--display);font-weight:600;font-size:26px;line-height:1;color:#3a2200;background:var(--beak);border-radius:999px;padding:18px 34px;box-shadow:0 5px 0 var(--beak-deep);animation:tapIn .3s .35s both,tapPulse 1.5s .7s ease-in-out infinite}
+.tapStart:focus{outline:none}.tapStart:focus-visible span{outline:3px solid var(--ink);outline-offset:4px}
+.welcome #start .card{visibility:hidden}
+@keyframes tapIn{from{opacity:0}to{opacity:1}}
+@keyframes tapPulse{50%{transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.tapStart span{animation:tapIn .01s .35s both}}
 .musicBtn{
   position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 14px);
   width:44px;height:44px;border:0;border-radius:50%;background:var(--frost);color:var(--ink);
@@ -418,6 +427,9 @@ button.go.alt:active{box-shadow:0 1px 0 #2f7fb3}
     <button class="textBtn" id="aboutBtn" type="button">About</button>
   </div>
 </div>
+
+<!-- WELCOME: browsers (Safari above all) only allow sound after a tap, so the first tap starts the theme song -->
+<button class="tapStart" id="tapStart" type="button" hidden><span>Tap to play</span></button>
 
 <!-- ABOUT -->
 <div class="overlay" id="about" hidden>
@@ -1688,7 +1700,7 @@ function haptic(){
 function syncMusicBtn(){musicBtn.setAttribute('aria-pressed',String(musicOn));musicBtn.setAttribute('aria-label',musicOn?'Mute music':'Play music');}
 function toggleMusic(){
   musicOn=!musicOn;try{localStorage.setItem('filda-music',musicOn?'on':'off');}catch(e){}
-  syncMusicBtn();if(musicOn){unlock();playMusic();}else stopMusic(300);
+  syncMusicBtn();endWelcome();if(musicOn){unlock();playMusic();}else stopMusic(300);
 }
 syncMusicBtn();
 musicBtn.addEventListener('click',()=>{toggleMusic();musicBtn.blur();});
@@ -1705,7 +1717,24 @@ GESTURES.forEach(g=>window.addEventListener(g,onGesture,true));
 // Load the menu music as soon as the page opens. Browsers only let a page make sound after the
 // first tap or key press, so it's ready to start instantly then (and plays straight away where allowed).
 if(musicOn&&!document.hidden){if(FROM_DISK)playFallback();else if(ensureCtx())playMusic();}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMusic(150);else playMusic();});
+// Where sound is blocked until a tap, a welcome screen comes first: the tap that opens the menu also starts
+// the theme song. It goes away by itself if the browser does allow sound (and isn't shown with the music
+// off, or when a friend's invite link opens the game).
+const tapStart=$('tapStart');
+function endWelcome(){if(tapStart.hidden)return;tapStart.hidden=true;document.body.classList.remove('welcome');}
+if(musicOn&&!FROM_DISK&&actx&&actx.state!=='running'&&!location.hash){
+  tapStart.hidden=false;document.body.classList.add('welcome');
+  actx.addEventListener('statechange',()=>{if(actx.state==='running'&&!tapPress)endWelcome();});
+}
+let tapPress=false; // mid-tap: wait for the click, so it can't land on a menu button underneath
+tapStart.addEventListener('pointerdown',()=>{tapPress=true;});
+window.addEventListener('pointercancel',()=>{tapPress=false;});
+tapStart.addEventListener('click',()=>{tapPress=false;endWelcome();});
+window.addEventListener('keydown',e=>{if(tapStart.hidden||['Tab','Shift','Control','Alt','Meta','Escape'].includes(e.key)||e.metaKey||e.ctrlKey)return;
+  e.preventDefault();e.stopImmediatePropagation();endWelcome();$('raceBtn').focus({preventScroll:true});},true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopMusic(150);return;}playMusic();
+  // Safari can refuse to carry on after the page was in the background: then the next tap brings the music back
+  setTimeout(()=>{if(musicOn&&actx&&actx.state!=='running')GESTURES.forEach(g=>window.addEventListener(g,onGesture,true));},400);});
 window.addEventListener('keydown',e=>{if((e.key==='m'||e.key==='M')&&!e.repeat)toggleMusic();});
 
 /* ---------- input ---------- */
@@ -3883,9 +3912,47 @@ function frameCharacter(dt){
   if(Math.abs(frameOff.x)>.3||Math.abs(frameOff.y)>.3||Math.abs(frameOff.z-1)>.001){
     camera.zoom=frameOff.z;camera.setViewOffset(W,H,-frameOff.x,-frameOff.y,W,H);camera.updateProjectionMatrix();}
 }
+/* ---------- the 3D logo on the home screen ----------
+   Real 3D letters, drawn over the scene in the place of the page's own title (which stays for screen readers,
+   and shows as before if this can't be built). Letter shapes: Lilita One by Juan Montoreano, SIL Open Font License. */
+const LOGO_G={F:[472,'M424 700Q441 700 441 612Q441 523 424 523L241 523L241 409L363 409Q380 409 380 332Q380 254 364 254L241 254L241 13Q241 -1 204 -6Q166 -10 141 -10L94 -8Q45 -2 45 12L45 674Q45 690 52 695Q58 700 71 700'],i:[273,'M228 6Q228 -2 136 -2Q45 -2 45 5L45 496Q45 503 136 503Q228 503 228 497M228 556Q228 549 136 549Q45 549 45 555L45 699Q45 709 136 709Q228 709 228 703'],l:[272,'M227 8Q227 -1 125 -1Q45 0 45 7L45 688Q45 703 142 703Q227 700 227 693'],d:[565,'M298 694Q298 709 377 709Q404 709 440 706Q475 702 475 696L475 169L510 169Q535 169 543 124Q545 111 545 88Q545 66 531 34Q511 -10 467 -10Q434 -10 408 3Q383 16 374 30L365 43Q310 -10 227 -10Q144 -10 85 59Q26 128 26 252Q26 375 88 442Q150 510 243 510Q270 510 298 504M265 350Q209 350 209 249Q209 198 225 176Q241 153 260 153Q280 153 298 170L298 340Q281 350 265 350'],a:[517,'M108 363Q80 413 80 444Q80 476 97 485Q154 510 254 510Q353 510 394 464Q435 417 435 326L435 168L469 168Q486 168 496 148Q505 128 505 93Q505 58 488 24Q470 -10 440 -10Q386 -10 353 19Q338 31 330 48Q284 -10 187 -10Q114 -10 64 42Q14 94 14 165Q14 328 209 328L264 328L264 338Q264 364 256 372Q247 379 216 379Q178 379 108 363M188 179Q188 157 200 146Q212 134 230 134Q249 134 264 149L264 226L236 226Q188 226 188 179'],G:[621,'M420 209L422 345Q422 359 451 364Q480 368 499 368L538 365Q576 359 576 344L572 31Q552 17 492 4Q431 -10 353 -10Q208 -10 119 84Q30 178 30 360Q30 515 117 612Q204 709 358 709Q428 709 484 696Q541 682 562 659Q563 651 563 629Q563 607 548 566Q533 526 514 506Q495 486 486 486Q478 486 468 494Q459 501 431 510Q403 518 377 518Q315 518 276 478Q238 438 238 354Q238 270 278 226Q317 183 368 183Q420 183 420 209'],o:[513,'M88 59Q26 128 26 250Q26 372 88 441Q151 510 257 510Q363 510 425 441Q487 372 487 250Q487 128 425 59Q363 -10 257 -10Q151 -10 88 59M258 343Q201 343 201 251Q201 159 258 159Q314 159 314 251Q314 343 258 343']};
+const logo3=(()=>{try{
+  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(24,1,10,9000),root=new THREE.Group();sc.add(root);
+  sc.add(new THREE.HemisphereLight(0xffffff,0x9fb6d6,.62));
+  const key=new THREE.DirectionalLight(0xffffff,.64);key.position.set(-.5,.9,1);sc.add(key);
+  const rim=new THREE.DirectionalLight(0xbfe6ff,.35);rim.position.set(1,-.4,.5);sc.add(rim);
+  const shapes=str=>{const cs=[];let c=null;for(const m of str.matchAll(/([MLQC])([-\d ]+)/g)){const n=m[2].trim().split(' ').map(v=>v/1000);
+      if(m[1]==='M'){c=new THREE.Path();c.moveTo(n[0],n[1]);cs.push(c);}else if(m[1]==='L')c.lineTo(n[0],n[1]);else if(m[1]==='Q')c.quadraticCurveTo(...n);else c.bezierCurveTo(...n);}
+    const A=cs.map(k=>THREE.ShapeUtils.area(k.getPoints(6))),big=A.reduce((a,b)=>Math.abs(b)>Math.abs(a)?b:a),out=[];
+    cs.forEach((k,i)=>{if(A[i]*big>0){const sh=new THREE.Shape();sh.curves=k.curves;out.push({sh,pts:k.getPoints(6)});}});
+    cs.forEach((k,i)=>{if(A[i]*big<=0){const q=k.getPoints(6)[0];(out.find(o=>{let ins=false;const P=o.pts;for(let a=0,b=P.length-1;a<P.length;b=a++)if(P[a].y>q.y!==P[b].y>q.y&&q.x<(P[b].x-P[a].x)*(q.y-P[a].y)/(P[b].y-P[a].y)+P[a].x)ins=!ins;return ins;})||out[0]).sh.holes.push(k);}});
+    return out.map(o=>o.sh);};
+  const L=[['F',0x29b6f6,-4],['i',0x3ddc84,3],['l',0xa07cf5,-3],['d',0xff5c8a,4],['a',0xffc83a,-2],0,['G',0xf4a81d,3],['o',0xff7a45,-4]];
+  const inkM=new THREE.MeshStandardMaterial({color:0x16324a,roughness:.5});
+  let x=0;const ls=[];
+  L.forEach(l=>{if(!l){x+=.3;return;}const [ch,col,rot]=l,[w,d]=LOGO_G[ch],S=shapes(d),W=w/1000,g=new THREE.Group(),in2=new THREE.Group();
+    const face=new THREE.MeshPhysicalMaterial({color:col,roughness:.28,clearcoat:.8,clearcoatRoughness:.12,envMap:gemEnv,envMapIntensity:.35});
+    const body=new THREE.Mesh(new THREE.ExtrudeGeometry(S,{depth:.13,bevelEnabled:true,bevelThickness:.05,bevelSize:.04,bevelOffset:-.04,bevelSegments:5,curveSegments:8}),face);body.position.z=.02;
+    const back=new THREE.Mesh(new THREE.ExtrudeGeometry(S,{depth:.2,bevelEnabled:true,bevelThickness:.02,bevelSize:.062,bevelSegments:2,curveSegments:8}),inkM);back.position.z=-.2;
+    in2.add(body,back);in2.position.set(-W/2,-.36,0);g.add(in2);g.position.x=x+W/2;root.add(g);ls.push({g,rot:rot*Math.PI/180,n:ls.length});x+=W+.02;});
+  ls.forEach(l=>l.g.position.x-=(x-.02)/2);
+  const h1=document.querySelector('#start h1.logo'),still=matchMedia('(prefers-reduced-motion:reduce)');
+  document.body.classList.add('logo3d');
+  let T=0;
+  return{draw(dt){
+    if($('start').hidden)return;T+=dt;
+    const W=host.clientWidth||innerWidth,H=host.clientHeight||innerHeight,c=renderer.domElement.getBoundingClientRect(),r=h1.getBoundingClientRect(),em=parseFloat(getComputedStyle(h1).fontSize)*(W/H>.8?.88:1); // a little smaller on wide screens, clear of tall hats
+    const D=H/2/Math.tan(cam.fov*Math.PI/360);cam.aspect=W/H;cam.position.z=D;cam.near=D*.5;cam.far=D*1.6;cam.updateProjectionMatrix();
+    root.position.set(r.left+r.width/2-c.left-W/2,H/2-Math.max(r.top+r.height/2-c.top,em*.62+4),0);root.scale.setScalar(em);
+    const m=still.matches?0:1;root.rotation.set(-.1+Math.sin(T*.9)*.05*m,m?Math.sin(T*.75)*.3:-.22,0);
+    ls.forEach(l=>{const u=m?mod(T-l.n*.09,3.2)/3.2:0,h=u>.62&&u<.8?Math.sin((u-.62)/.18*Math.PI):0,k=u>.8&&u<.88?-Math.sin((u-.8)/.08*Math.PI)*.12:0;
+      l.g.position.y=h*.13+k*.12;l.g.rotation.set(-h*.25,h*.35,l.rot);l.g.scale.set(1-k*.4,1+k+h*.04,1);});
+    renderer.autoClear=false;renderer.clearDepth();renderer.render(sc,cam);renderer.autoClear=true;
+  }};
+}catch(e){return null;}})();
 function frame(){
   const dt=Math.min(.05,clock.getDelta());
-  update(dt);updateRainbow(t);renderer.render(scene,camera);
+  update(dt);updateRainbow(t);renderer.render(scene,camera);if(logo3)logo3.draw(dt);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
