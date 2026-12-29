@@ -4,6 +4,7 @@
   WebSocket connections of up to 4 players, keeps the lobby list, picks the start time,
   passes each penguin's position on to the others and decides the finishing order.
   Nothing is saved about the players: rooms are emptied when everyone has left.
+  It also counts visits to the game: one total per day, with nothing about who visited (/stats shows them).
 */
 import { DurableObject } from "cloudflare:workers";
 
@@ -50,6 +51,13 @@ export default {
       const stub = env.RACE_ROOM.get(env.RACE_ROOM.idFromName("room-" + m[1]));
       return stub.fetch(request);
     }
+    // the game calls this once when it opens; only the day's total goes up
+    if (url.pathname === "/visit" && request.method === "POST") {
+      if (!originAllowed(request, env)) return new Response("This site may not use the counter", { status: 403 });
+      await env.VISITS.get(env.VISITS.idFromName("all")).add();
+      return new Response(null, { status: 204, headers: cors });
+    }
+    if (url.pathname === "/stats") return statsPage(await env.VISITS.get(env.VISITS.idFromName("all")).totals());
     return new Response("Filda Go race server is running.", { headers: { "content-type": "text/plain; charset=utf-8", ...cors } });
   },
 };
@@ -66,6 +74,44 @@ function originAllowed(request, env) {
 function corsHeaders(request, env) {
   const o = request.headers.get("Origin") || "";
   return originAllowed(request, env) && o ? { "Access-Control-Allow-Origin": o, Vary: "Origin" } : {};
+}
+
+// today's date in Prague, as 2026-12-29
+const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Prague", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+
+// one row per day: the date and how many times the game was opened. No addresses, devices or names.
+export class VisitCounter extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.sql = ctx.storage.sql;
+    this.sql.exec("CREATE TABLE IF NOT EXISTS visits (day TEXT PRIMARY KEY, n INTEGER NOT NULL)");
+  }
+  add() { this.sql.exec("INSERT INTO visits VALUES (?, 1) ON CONFLICT(day) DO UPDATE SET n = n + 1", today()); }
+  totals() {
+    const all = this.sql.exec("SELECT COALESCE(SUM(n), 0) AS n, MIN(day) AS since FROM visits").one();
+    const byDay = Object.fromEntries(this.sql.exec("SELECT day, n FROM visits ORDER BY day DESC LIMIT 30").toArray().map((r) => [r.day, r.n]));
+    const now = today(), days = [];
+    for (let i = 0; i < 30; i++) {
+      const d = new Date(now + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - i);
+      const day = d.toISOString().slice(0, 10);
+      if (all.since && day >= all.since) days.push({ day, n: byDay[day] || 0 });
+    }
+    return { total: all.n, since: all.since, days };
+  }
+}
+
+function statsPage({ total, days }) {
+  const sum = (k) => days.slice(0, k).reduce((a, d) => a + d.n, 0);
+  const nice = (day) => new Date(day + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+  const box = (label, n) => `<div><b>${n}</b>${label}</div>`;
+  const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Filda Go visits</title>
+<style>body{margin:0 auto;max-width:520px;padding:24px 18px;background:#cfe8f3;color:#16324a;font:17px/1.5 system-ui,sans-serif}h1{margin:0 0 16px;font-size:30px}
+.boxes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}.boxes div,table{background:#f6fbfd;border-radius:14px}.boxes div{padding:12px 16px}.boxes b{display:block;font-size:32px;line-height:1.1}
+table{width:100%;border-collapse:collapse}td{padding:8px 16px;border-top:1px solid #d6e6ee}tr:first-child td{border:0}td+td{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}</style>
+<h1>Filda Go visits</h1><div class="boxes">${box("today", sum(1))}${box("last 7 days", sum(7))}${box("last 30 days", sum(30))}${box("all time", total)}</div>
+${days.length ? `<table>${days.map((d) => `<tr><td>${nice(d.day)}</td><td>${d.n}</td></tr>`).join("")}</table>` : "<p>No visits counted yet.</p>"}
+<p>A visit is one opening of the game, not one person. The same child playing twice counts as two.</p></html>`;
+  return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 }
 
 export class RaceRoom extends DurableObject {

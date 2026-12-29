@@ -13,6 +13,15 @@ No accounts or messages are stored. A room only holds who is connected (with the
 name and penguin they picked) while they're in it, and it's emptied when everyone has left.
 Names are limited to 12 letters or numbers, and a short list of rude words is blocked.
 
+## Visit count
+
+The game tells the server each time it's opened, and the server adds one to that day's
+total. Only the date and the total are saved. Open `/stats` on the server's address to
+see the numbers. Anyone with that address can see them too.
+
+Cloudflare's logs are switched off in `wrangler.jsonc`, because they would keep players'
+names and internet addresses. If you turn them on, update `privacy.html` first.
+
 ## Setting it up on Cloudflare
 
 1. Sign in at dash.cloudflare.com (a free account is enough).

@@ -5,13 +5,20 @@
   "main": "src/index.js",
   "compatibility_date": "2025-11-01",
   "durable_objects": {
-    "bindings": [{ "name": "RACE_ROOM", "class_name": "RaceRoom" }]
+    "bindings": [
+      { "name": "RACE_ROOM", "class_name": "RaceRoom" },
+      { "name": "VISITS", "class_name": "VisitCounter" }
+    ]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RaceRoom"] }],
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["RaceRoom"] },
+    { "tag": "v2", "new_sqlite_classes": ["VisitCounter"] }
+  ],
   "vars": {
     // only the game's own web addresses may connect
     "ALLOWED_ORIGINS": "https://filda.uk,https://www.filda.uk,https://mykemorales.github.io",
     "ALLOW_LOCALHOST": "false"
   },
-  "observability": { "enabled": true }
+  // logs stay off: they would keep players' names and internet addresses (see privacy.html)
+  "observability": { "enabled": false }
 }
