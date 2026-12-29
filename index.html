@@ -210,6 +210,9 @@ button.go{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .textBtn:hover{color:var(--ink)}
 .textBtn:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
 #about{place-items:center}
+.homeLinks{display:flex;justify-content:center;flex-wrap:wrap}
+.homeLinks .textBtn{padding:6px 8px}
+@media (max-width:374px){.homeLinks{justify-content:flex-start}} /* keeps Privacy clear of the music button */
 .aboutCard{text-align:left;max-width:380px;box-sizing:border-box;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;gap:12px}
 .aboutCard h2{text-align:center}
 .aboutCard p{margin:0;font-weight:600;font-size:15px;line-height:1.45;color:var(--ink)}
@@ -424,7 +427,7 @@ button.go.alt:active{box-shadow:0 1px 0 #2f7fb3}
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8L5 8Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M9 10V7a3 3 0 0 1 6 0v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
         Shop
       </button>
-    <button class="textBtn" id="aboutBtn" type="button">About</button>
+    <div class="homeLinks"><button class="textBtn" id="aboutBtn" type="button">About</button><a class="textBtn" href="grown-ups.html">For grown-ups</a><a class="textBtn" href="privacy.html">Privacy</a></div>
   </div>
 </div>
 
@@ -3732,6 +3735,14 @@ function checkInvite(){const m=location.hash.match(/race=(\d{4})/);
   if(!m||!RACE_SERVER)return;history.replaceState(null,'',location.pathname+location.search);
   if(race.on||net.on)return;setTimeout(()=>openFriends(m[1]),300);}
 checkInvite();window.addEventListener('hashchange',checkInvite);
+
+// Visit count: adds one to today's total on our server. Nothing about the player is sent or saved (see privacy.html).
+// Refreshing, or coming back from the Privacy or For grown-ups page, isn't counted again.
+(()=>{try{
+  const nav=performance.getEntriesByType('navigation')[0];
+  if(!RACE_SERVER||(nav&&nav.type!=='navigate')||document.referrer.startsWith(location.origin+'/'))return;
+  fetch(RACE_SERVER.replace(/\/$/,'')+'/visit',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer'}).catch(()=>{});
+}catch(e){}})();
 
 /* ---------- during a race with friends ---------- */
 // where another device's penguin was 150 ms ago, smoothed between its updates
